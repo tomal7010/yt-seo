@@ -1,26 +1,34 @@
-import type { User as FirebaseUser } from 'firebase/auth';
-
-export interface FirebaseConfig {
-  apiKey: string;
-  authDomain: string;
-  projectId: string;
-  storageBucket?: string;
-  messagingSenderId?: string;
-  appId?: string;
-  measurementId?: string;
+export interface TokenEntry {
+  token: string;
+  user: string;
+  active: boolean;
+  role?: string;
 }
 
-export type AuthUser = FirebaseUser;
+export interface TokenDatabase {
+  tokens: TokenEntry[];
+}
+
+export interface AuthSessionUser {
+  token: string;
+  user: string;
+  active: boolean;
+  loginAt: string;
+  uid: string;
+}
+
+export interface AuthValidationResult {
+  valid: boolean;
+  user?: AuthSessionUser;
+  error?: string;
+}
 
 export interface AuthContextType {
-  user: AuthUser | null;
+  isAuthenticated: boolean;
+  user: AuthSessionUser | null;
   loading: boolean;
-  isConfigured: boolean;
-  authError: string | null;
-  config: FirebaseConfig | null;
-  loginWithGoogle: () => Promise<void>;
-  logout: () => Promise<void>;
-  saveConfig: (config: FirebaseConfig) => boolean;
-  clearConfig: () => void;
-  clearError: () => void;
+  loginWithToken: (secretToken: string) => Promise<{ success: boolean; error?: string }>;
+  logout: () => void;
+  availableTokens: TokenEntry[];
+  reloadTokens: () => Promise<void>;
 }

@@ -1,7 +1,6 @@
 import React from 'react';
-import { Flame, Bookmark, Code2, Key, UserCheck } from 'lucide-react';
+import { Flame, Bookmark, Code2, Key, LogOut, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { GoogleIcon } from '../icons/GoogleIcon';
 
 interface NavbarProps {
   savedCount: number;
@@ -10,7 +9,7 @@ interface NavbarProps {
   onToggleSaved: () => void;
   onOpenCodeModal: () => void;
   onOpenApiModal: () => void;
-  onOpenAuthModal: () => void;
+  onLogout: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -20,7 +19,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleSaved,
   onOpenCodeModal,
   onOpenApiModal,
-  onOpenAuthModal,
+  onLogout,
 }) => {
   const { user } = useAuth();
 
@@ -52,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Saved Ideas Toggle */}
           <button
             onClick={onToggleSaved}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium border transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
               showSavedOnly
                 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                 : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-slate-700'
@@ -69,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Backend Formula & Code Guide Button */}
           <button
             onClick={onOpenCodeModal}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 transition-all"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 transition-all cursor-pointer"
           >
             <Code2 className="w-4 h-4 text-purple-400" />
             <span className="hidden sm:inline">
@@ -81,7 +80,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Connect Real YouTube API Button */}
           <button
             onClick={onOpenApiModal}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all shadow-lg ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all shadow-lg cursor-pointer ${
               isLiveMode
                 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-emerald-500/10'
                 : 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 border-transparent hover:brightness-110 shadow-cyan-500/20'
@@ -96,39 +95,40 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="sm:hidden">API</span>
           </button>
 
-          {/* Google Login / Firebase User Profile Button */}
-          {user ? (
-            <button
-              onClick={onOpenAuthModal}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/95 hover:bg-slate-800/90 border border-cyan-500/40 text-slate-200 text-xs transition-all shadow-sm cursor-pointer hover:border-cyan-400"
-              title={`Logged in as ${user.displayName || user.email}`}
-            >
-              {user.photoURL ? (
-                <img
-                  src={user.photoURL}
-                  alt={user.displayName || 'User'}
-                  className="w-6 h-6 rounded-full border border-cyan-400 object-cover"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <div className="w-6 h-6 rounded-full bg-cyan-500 flex items-center justify-center text-[11px] font-bold text-slate-950">
-                  {(user.displayName || user.email || 'U')[0].toUpperCase()}
+          {/* Authenticated Token Profile Badge */}
+          {user && (
+            <div className="flex items-center gap-2 bg-slate-900/95 border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-sm">
+              <div className="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
+                <User className="w-3.5 h-3.5" />
+              </div>
+              <div className="flex flex-col text-left">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-semibold text-white leading-tight">
+                    {user.user}
+                  </span>
+                  <span
+                    className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"
+                    title="Active Token"
+                  />
                 </div>
-              )}
-              <span className="max-w-[100px] truncate font-medium text-white">
-                {user.displayName?.split(' ')[0] || user.email?.split('@')[0]}
-              </span>
-              <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
-            </button>
-          ) : (
-            <button
-              onClick={onOpenAuthModal}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-slate-900 border border-white transition-all shadow-md cursor-pointer hover:shadow-cyan-500/10"
-            >
-              <GoogleIcon className="w-4 h-4" />
-              <span>Google লগইন</span>
-            </button>
+                <span className="text-[10px] font-mono text-cyan-400/80 leading-tight">
+                  {user.token}
+                </span>
+              </div>
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 ml-1 hidden sm:inline" />
+            </div>
           )}
+
+          {/* Logout Button */}
+          <button
+            onClick={onLogout}
+            title="টোকেন সেশন শেষ করুন ও লগআউট হন"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 border border-rose-500/30 transition-all cursor-pointer active:scale-95"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">লগআউট</span>
+            <span className="sm:hidden">Exit</span>
+          </button>
         </div>
       </div>
     </header>

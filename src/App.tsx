@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { AlertCircle } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 
 import type {
   VideoItem,
@@ -23,10 +23,25 @@ import { VideoTable } from './components/video/VideoTable';
 import { VideoDetailModal } from './components/modals/VideoDetailModal';
 import { ApiKeyModal } from './components/modals/ApiKeyModal';
 import { CodeModal } from './components/modals/CodeModal';
-import { AuthModal } from './components/modals/AuthModal';
+import { TokenGateway } from './components/auth/TokenGateway';
+
+function resolveCurrentPath(): string {
+  if (typeof window === 'undefined') return '/';
+  const pathname = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase().replace(/^#\/?/, '/');
+
+  if (pathname === '/dashboard' || hash === '/dashboard') {
+    return '/dashboard';
+  }
+  return pathname || '/';
+}
 
 export default function App(): React.JSX.Element {
-  const { user } = useAuth();
+  const { isAuthenticated, user, loading, logout } = useAuth();
+
+  // Navigation & Route Guard State
+  const [currentRoute, setCurrentRoute] = useState<string>(() => resolveCurrentPath());
+  const [guardNotice, setGuardNotice] = useState<string | null>(null);
 
   // Data State
   const [videos, setVideos] = useState<VideoItem[]>(() =>
@@ -48,7 +63,6 @@ export default function App(): React.JSX.Element {
   const [showSavedOnly, setShowSavedOnly] = useState<boolean>(false);
 
   // Modals & Live API State
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isApiModalOpen, setIsApiModalOpen] = useState<boolean>(false);
   const [isCodeModalOpen, setIsCodeModalOpen] = useState<boolean>(false);
   const [apiKey, setApiKey] = useState<string>('');
@@ -57,6 +71,72 @@ export default function App(): React.JSX.Element {
   const [isLoadingLive, setIsLoadingLive] = useState<boolean>(false);
   const [apiError, setApiError] = useState<string>('');
   const [isLiveMode, setIsLiveMode] = useState<boolean>(false);
+
+  const navigateTo = useCallback((targetPath: string) => {
+    try {
+      window.history.pushState(null, '', targetPath);
+    } catch {
+      // Ignore in sandbox
+    }
+    setCurrentRoute(targetPath);
+  }, []);
+
+  // Strict Route Guard & URL Synchronization
+  useEffect(() => {
+    if (loading) return;
+
+    const path = resolveCurrentPath();
+
+    if (!isAuthenticated) {
+      if (path !== '/') {
+        // Intercept unauthorized access to dashboard or any internal route
+        setGuardNotice('অ্যাক্সেস সংরক্ষিত: ড্যাশবোর্ডে প্রবেশ করতে অনুগ্রহ করে ভ্যালিড টোকেন প্রদান করুন।');
+        try {
+          window.history.replaceState(null, '', '/');
+        } catch {
+          // Ignore
+        }
+        setCurrentRoute('/');
+      } else {
+        setCurrentRoute('/');
+      }
+    } else {
+      // Authenticated user
+      setGuardNotice(null);
+      if (path === '/') {
+        // Seamlessly direct authenticated user to the main dashboard
+        try {
+          window.history.replaceState(null, '', '/dashboard');
+        } catch {
+          // Ignore
+        }
+        setCurrentRoute('/dashboard');
+      } else {
+        setCurrentRoute(path);
+      }
+    }
+  }, [isAuthenticated, loading]);
+
+  // Handle browser back/forward buttons
+  useEffect(() => {
+    const handlePopState = () => {
+      const target = resolveCurrentPath();
+      if (!isAuthenticated && target !== '/') {
+        setGuardNotice('অ্যাক্সেস সংরক্ষিত: ড্যাশবোর্ডে প্রবেশ করতে অনুগ্রহ করে ভ্যালিড টোকেন প্রদান করুন।');
+        try {
+          window.history.replaceState(null, '', '/');
+        } catch {
+          // Ignore
+        }
+        setCurrentRoute('/');
+      } else {
+        setCurrentRoute(target);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [isAuthenticated]);
 
   // Sync saved videos from browser storage per authenticated user or guest
   useEffect(() => {
@@ -226,6 +306,37 @@ export default function App(): React.JSX.Element {
     searchQuery
   );
 
+  const handleLogout = () => {
+    logout();
+    setGuardNotice(null);
+    navigateTo('/');
+  };
+
+  // Initial loading splash screen
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#070A11] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4 text-cyan-400">
+          <Loader2 className="w-9 h-9 animate-spin text-cyan-400" />
+          <p className="text-xs font-mono text-slate-400 tracking-wider">
+            টোকেন সিকিউরিটি গেটওয়ে ইনিশিয়ালাইজ হচ্ছে...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Route Guard: Root Gatekeeper View
+  if (!isAuthenticated || currentRoute === '/') {
+    return (
+      <TokenGateway
+        onSuccess={() => navigateTo('/dashboard')}
+        blockedNotice={guardNotice}
+      />
+    );
+  }
+
+  // Protected Main Dashboard
   return (
     <div className="min-h-screen bg-[#0B0F17] text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950">
       {/* Top Navigation */}
@@ -236,7 +347,7 @@ export default function App(): React.JSX.Element {
         onToggleSaved={() => setShowSavedOnly(!showSavedOnly)}
         onOpenCodeModal={() => setIsCodeModalOpen(true)}
         onOpenApiModal={() => setIsApiModalOpen(true)}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
+        onLogout={handleLogout}
       />
 
       {/* Main Content */}
@@ -335,12 +446,6 @@ export default function App(): React.JSX.Element {
       <CodeModal
         isOpen={isCodeModalOpen}
         onClose={() => setIsCodeModalOpen(false)}
-      />
-
-      {/* Firebase Authentication & Google Login Modal */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
       />
     </div>
   );

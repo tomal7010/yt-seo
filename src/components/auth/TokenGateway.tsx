@@ -3,10 +3,8 @@ import {
   Flame,
   KeyRound,
   ArrowRight,
-  AlertCircle,
   CheckCircle2,
   Lock,
-  Sparkles,
   ShieldAlert,
   Loader2,
   X,
@@ -22,7 +20,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
   onSuccess,
   blockedNotice,
 }) => {
-  const { loginWithToken, availableTokens } = useAuth();
+  const { loginWithToken } = useAuth();
   const [tokenInput, setTokenInput] = useState<string>('');
   const [error, setError] = useState<string | null>(blockedNotice || null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -58,11 +56,6 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleSelectSample = (sampleToken: string) => {
-    setTokenInput(sampleToken);
-    setError(null);
   };
 
   return (

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Flame, Bookmark, Code2, Key, LogOut, ShieldCheck, User } from 'lucide-react';
+import { Flame, Bookmark, Key, LogOut, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 interface NavbarProps {
@@ -7,7 +7,7 @@ interface NavbarProps {
   showSavedOnly: boolean;
   isLiveMode: boolean;
   onToggleSaved: () => void;
-  onOpenCodeModal: () => void;
+  onOpenCodeModal?: () => void;
   onOpenApiModal: () => void;
   onLogout: () => void;
 }
@@ -17,7 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   showSavedOnly,
   isLiveMode,
   onToggleSaved,
-  onOpenCodeModal,
+  onOpenCodeModal: _onOpenCodeModal,
   onOpenApiModal,
   onLogout,
 }) => {
@@ -34,14 +34,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
-                vidIQ <span className="text-cyan-400">Most Viewed</span>
+                BBT <span className="text-cyan-400">Youtube SEO</span>
               </h1>
               <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                 PRO Research
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              সবচেয়ে বেশি দেখা ও ভাইরাল আউটলায়ার ভিডিও রিসার্চ টুল
+              Research Tool
             </p>
           </div>
         </div>
@@ -65,7 +65,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>Saved ({savedCount})</span>
           </button>
 
-          {/* Backend Formula & Code Guide Button */}
+          {/* Backend Formula & Code Guide Button 
           <button
             onClick={onOpenCodeModal}
             className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 transition-all cursor-pointer"
@@ -75,22 +75,22 @@ export const Navbar: React.FC<NavbarProps> = ({
               কিভাবে কাজ করে? (Algorithm & Code)
             </span>
             <span className="sm:hidden">Code</span>
-          </button>
+          </button>*/}
 
           {/* Connect Real YouTube API Button */}
           <button
             onClick={onOpenApiModal}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all shadow-lg cursor-pointer ${
               isLiveMode
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-emerald-500/10'
-                : 'bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 border-transparent hover:brightness-110 shadow-cyan-500/20'
+                ? 'bg-red-500/20 text-red-300 border-red-500/40 shadow-emerald-500/10'
+                : 'bg-gradient-to-r from-green-500 to-green-600 text-slate-950 border-transparent hover:brightness-110 shadow-cyan-500/20'
             }`}
           >
             <Key className="w-4 h-4" />
             <span className="hidden sm:inline">
               {isLiveMode
-                ? 'Live YouTube API'
-                : 'Connect YouTube API'}
+                ? 'Live BBT Secret Code'
+                : 'Input BBT Secret Code'}
             </span>
             <span className="sm:hidden">API</span>
           </button>

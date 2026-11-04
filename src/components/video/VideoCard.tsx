@@ -1,5 +1,5 @@
 import React from 'react';
-import { Zap, Bookmark, Flame, ChevronRight } from 'lucide-react';
+import { Zap, Bookmark, Flame, ChevronRight, Play } from 'lucide-react';
 import type { VideoItem } from '../../types/video';
 import { formatNumber, getRelativeTime, getOutlierBadgeStyle } from '../../utils/formatters';
 
@@ -29,9 +29,25 @@ export const VideoCard: React.FC<VideoCardProps> = ({
           <img
             src={video.thumbnail}
             alt={video.title}
+            onError={(e) => {
+              const target = e.currentTarget;
+              const ytId = video.youtubeVideoId || video.id;
+              if (target.src.includes('maxresdefault.jpg')) {
+                target.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+              } else if (target.src.includes('hqdefault.jpg')) {
+                target.src = `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`;
+              }
+            }}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-black/30" />
+
+          {/* Centered Play Button Overlay on Hover */}
+          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 backdrop-blur-[2px]">
+            <div className="w-12 h-12 rounded-full bg-red-600/90 text-white flex items-center justify-center shadow-xl shadow-red-600/40 group-hover:scale-110 transition-transform">
+              <Play className="w-5 h-5 fill-white ml-0.5" />
+            </div>
+          </div>
 
           {/* Rank Badge */}
           <div className="absolute top-3 left-3 flex items-center gap-1.5">

@@ -39,6 +39,15 @@ export const VideoTable: React.FC<VideoTableProps> = ({ videos, onSelectVideo })
                     <img
                       src={video.thumbnail}
                       alt=""
+                      onError={(e) => {
+                        const target = e.currentTarget;
+                        const ytId = video.youtubeVideoId || video.id;
+                        if (target.src.includes('maxresdefault.jpg')) {
+                          target.src = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+                        } else if (target.src.includes('hqdefault.jpg')) {
+                          target.src = `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`;
+                        }
+                      }}
                       className="w-24 h-14 object-cover rounded-lg shrink-0 border border-slate-800"
                     />
                     <div className="min-w-0">

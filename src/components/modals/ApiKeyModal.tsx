@@ -50,10 +50,10 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-white">
-                YouTube Data API v3 কানেক্ট করুন
+                BBT Secret Code দিয়ে YouTube কানেক্ট করুন
               </h3>
               <p className="text-xs text-slate-400">
-                সরাসরি ইউটিউব থেকে রিয়েল-টাইম Most Viewed ডেটা আনুন
+                সরাসরি ইউটিউব থেকে রিয়েল-টাইম ডেটা আনুন
               </p>
             </div>
           </div>
@@ -68,18 +68,17 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
         <div className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              আপনার YouTube Data API v3 Key দিন:
+              Input BBT Secret Code:
             </label>
             <input
               type="password"
               value={apiKey}
               onChange={(e) => onApiKeyChange(e.target.value)}
-              placeholder="AIzaSyBxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-cyan-500"
             />
             <p className="text-[11px] text-slate-400 mt-1">
-              * আপনার API Key কোথাও সেভ করা হয় না, এটি শুধুমাত্র আপনার
-              ব্রাউজার থেকে সরাসরি Google API-তে রিকোয়েস্ট পাঠায়।
+              * এই সিক্রেট কোড দিলে সরাসরি ইউটিউব  ডাটা দেখতে পারবেন এই কোড কখনো হারাবেন না। *
             </p>
           </div>
 
@@ -140,7 +139,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
                 </>
               ) : (
                 <>
-                  <Zap className="w-4 h-4 fill-current" /> Fetch Live Most Viewed Videos
+                  <Zap className="w-4 h-4 fill-current" /> Fetch Trending Videos
                 </>
               )}
             </button>

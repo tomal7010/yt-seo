@@ -21,6 +21,10 @@ export interface RawVideoItem {
   thumbnail: string;
   tags: string[];
   vphHistory: VphHistoryItem[];
+  embedUrl?: string;
+  description?: string;
+  channelId?: string;
+  youtubeVideoId?: string;
   outlierScore?: number;
   engagementRate?: number;
   viewsPerSub?: number;

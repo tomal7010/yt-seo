@@ -8,6 +8,8 @@ import {
   Download,
   ExternalLink,
   Sparkles,
+  Play,
+  Image as ImageIcon,
 } from 'lucide-react';
 import type { VideoItem } from '../../types/video';
 import { formatNumber, getOutlierBadgeStyle } from '../../utils/formatters';
@@ -20,12 +22,20 @@ interface VideoDetailModalProps {
 
 export const VideoDetailModal: React.FC<VideoDetailModalProps> = ({ video, onClose }) => {
   const [copiedText, setCopiedText] = useState<string>('');
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     setCopiedText(label);
     setTimeout(() => setCopiedText(''), 2000);
   };
+
+  const isYouTubeId = /^[a-zA-Z0-9_-]{11}$/.test(video.id);
+  const realVideoId = video.youtubeVideoId || (isYouTubeId ? video.id : '0YzK-eU8ow0');
+  const hasPlayableId = Boolean(video.youtubeVideoId || isYouTubeId);
+  const watchUrl = hasPlayableId
+    ? `https://www.youtube.com/watch?v=${realVideoId}`
+    : `https://www.youtube.com/results?search_query=${encodeURIComponent(video.title)}`;
 
   return (
     <div
@@ -40,11 +50,14 @@ export const VideoDetailModal: React.FC<VideoDetailModalProps> = ({ video, onClo
         <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
-              <BarChart3 className="w-4 h-4" /> vidIQ Deep Video Breakdown
+              <BarChart3 className="w-4 h-4" /> BBT Deep Video Breakdown
             </span>
             <h2 className="text-lg font-bold text-white mt-1 leading-snug">
               {video.title}
             </h2>
+            <p className="text-xs text-slate-400 mt-1">
+              চ্যানেল: <strong className="text-slate-200">{video.channelName}</strong>
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -54,30 +67,72 @@ export const VideoDetailModal: React.FC<VideoDetailModalProps> = ({ video, onClo
           </button>
         </div>
 
-        {/* Thumbnail & Quick Actions */}
+        {/* Thumbnail & Video Player Area */}
         <div className="space-y-3">
-          <div className="relative aspect-video rounded-xl overflow-hidden border border-slate-800">
-            <img
-              src={video.thumbnail}
-              alt={video.title}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute bottom-3 left-3 flex items-center gap-2">
-              <span className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1">
-                <Flame className="w-4 h-4 fill-slate-950" />
-                {formatNumber(video.vph)} Views / Hour
-              </span>
-              <span
-                className={`px-3 py-1 rounded-lg font-bold text-xs border backdrop-blur-md ${getOutlierBadgeStyle(
-                  video.outlierScore
-                )}`}
-              >
-                {video.outlierScore}x Outlier
-              </span>
-            </div>
+          <div className="relative aspect-video rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
+            {isPlaying && hasPlayableId ? (
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${realVideoId}?autoplay=1`}
+                title={video.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            ) : (
+              <>
+                <img
+                  src={video.thumbnail}
+                  alt={video.title}
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (target.src.includes('maxresdefault.jpg')) {
+                      target.src = `https://i.ytimg.com/vi/${realVideoId}/hqdefault.jpg`;
+                    }
+                  }}
+                  className="w-full h-full object-cover"
+                />
+                {/* Play Button Overlay */}
+                <button
+                  onClick={() => setIsPlaying(true)}
+                  className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-red-600/90 hover:bg-red-600 text-white flex items-center justify-center shadow-2xl shadow-red-600/50 hover:scale-110 transition-transform cursor-pointer"
+                  title="Play YouTube Video"
+                >
+                  <Play className="w-7 h-7 fill-white ml-1" />
+                </button>
+                <div className="absolute bottom-3 left-3 flex items-center gap-2">
+                  <span className="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1">
+                    <Flame className="w-4 h-4 fill-slate-950" />
+                    {formatNumber(video.vph)} Views / Hour
+                  </span>
+                  <span
+                    className={`px-3 py-1 rounded-lg font-bold text-xs border backdrop-blur-md ${getOutlierBadgeStyle(
+                      video.outlierScore
+                    )}`}
+                  >
+                    {video.outlierScore}x Outlier
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-2">
+            {hasPlayableId && (
+              <button
+                onClick={() => setIsPlaying(!isPlaying)}
+                className="py-2 px-3 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 text-xs font-semibold flex items-center justify-center gap-1.5 border border-cyan-500/40 cursor-pointer"
+              >
+                {isPlaying ? (
+                  <>
+                    <ImageIcon className="w-4 h-4" /> থাম্বনেইল ভিউ
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-4 h-4 fill-current" /> ভিডিও প্লে করুন
+                  </>
+                )}
+              </button>
+            )}
             <button
               onClick={() => handleCopy(video.title, 'TITLE')}
               className="flex-1 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center justify-center gap-1.5 border border-slate-700 cursor-pointer"
@@ -93,7 +148,7 @@ export const VideoDetailModal: React.FC<VideoDetailModalProps> = ({ video, onClo
               )}
             </button>
             <a
-              href={video.thumbnail}
+              href={`https://i.ytimg.com/vi/${realVideoId}/maxresdefault.jpg`}
               target="_blank"
               rel="noreferrer"
               className="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center justify-center gap-1.5 border border-slate-700"
@@ -101,9 +156,7 @@ export const VideoDetailModal: React.FC<VideoDetailModalProps> = ({ video, onClo
               <Download className="w-4 h-4 text-purple-400" /> থাম্বনেইল HD
             </a>
             <a
-              href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
-                video.title
-              )}`}
+              href={watchUrl}
               target="_blank"
               rel="noreferrer"
               className="py-2 px-3 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-xs font-medium flex items-center justify-center gap-1.5"

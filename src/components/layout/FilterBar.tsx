@@ -80,18 +80,25 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   return (
     <div className="bg-slate-900/80 border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl">
       {/* Search Input + Quick Topic Pills */}
-      <div className="flex flex-col md:flex-row gap-3">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onLiveSearch();
+        }}
+        className="flex flex-col md:flex-row gap-3"
+      >
         <div className="relative flex-1">
           <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="যেকোনো টপিক, কীওয়ার্ড বা চ্যানেলের নাম লিখে সার্চ করুন (যেমন: AI, Biryani, Smartphone, Vlog)..."
+            placeholder="যেকোনো টপিক, কীওয়ার্ড বা সরাসরি YouTube ভিডিও লিংক/ID পেস্ট করুন (যেমন: https://youtu.be/...)"
             className="w-full pl-11 pr-10 py-3 bg-slate-950/90 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => onSearchChange('')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
             >
@@ -100,19 +107,17 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           )}
         </div>
 
-        {isLiveMode && (
-          <button
-            onClick={onLiveSearch}
-            disabled={isLoadingLive}
-            className="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`w-4 h-4 ${isLoadingLive ? 'animate-spin' : ''}`}
-            />
-            <span>YouTube লাইভ সার্চ</span>
-          </button>
-        )}
-      </div>
+        <button
+          type="submit"
+          disabled={isLoadingLive}
+          className="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-lg shadow-cyan-500/20 shrink-0"
+        >
+          <RefreshCw
+            className={`w-4 h-4 ${isLoadingLive ? 'animate-spin' : ''}`}
+          />
+          <span>{isLiveMode ? 'YouTube লাইভ সার্চ' : 'সার্চ ও অ্যানালাইজ'}</span>
+        </button>
+      </form>
 
       {/* Trending Topic Pills */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">

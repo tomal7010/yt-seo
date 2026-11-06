@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import type { VideoItem } from '../../types/video';
 import { VideoCard } from './VideoCard';

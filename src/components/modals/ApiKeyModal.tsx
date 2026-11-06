@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Key, X, AlertCircle, RefreshCw, Zap } from 'lucide-react';
 
@@ -131,7 +133,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
             <button
               onClick={onFetch}
               disabled={isLoadingLive}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="flex-1 py-2.5 px-4 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {isLoadingLive ? (
                 <>

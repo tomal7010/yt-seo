@@ -440,7 +440,9 @@ export function getActiveApiKey(customKey?: string): string {
   if (customKey && customKey.trim()) {
     return customKey.trim();
   }
-  const envKey = import.meta.env.VITE_YOUTUBE_API_KEY;
+  const envKey =
+    process.env.NEXT_PUBLIC_YOUTUBE_API_KEY ||
+    (typeof process !== 'undefined' && process.env ? process.env.VITE_YOUTUBE_API_KEY : undefined);
   if (typeof envKey === 'string' && envKey.trim()) {
     return envKey.trim();
   }
@@ -578,7 +580,7 @@ export interface FetchVideosOptions {
  * Main YouTube Fetching Service
  * Supports:
  * 1. Searching by YouTube Video URL or ID (returns exact video analyzed)
- * 2. Primary Method: YouTube Data API v3 using `apiKey` or `import.meta.env.VITE_YOUTUBE_API_KEY`
+ * 2. Primary Method: YouTube Data API v3 using `apiKey` or `process.env.NEXT_PUBLIC_YOUTUBE_API_KEY`
  * 3. Fallback / Free Method: Real YouTube videos enriched via live oEmbed endpoints
  */
 export async function fetchYouTubeVideosService(

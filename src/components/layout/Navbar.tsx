@@ -1,6 +1,27 @@
-import React from 'react';
-import { Flame, Bookmark, Key, LogOut, ShieldCheck, User } from 'lucide-react';
+'use client';
+
+import React, { useState } from 'react';
+import {
+  Flame,
+  Bookmark,
+  Key,
+  LogOut,
+  ShieldCheck,
+  User,
+  Clock,
+  AlertTriangle,
+  Sparkles,
+  Crown,
+  RefreshCw,
+  Code2,
+} from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { calculateDaysRemaining } from '../../services/tokenAuth';
+import {
+  SubscriptionOrderModal,
+  type PlanDetails,
+} from '../subscription/SubscriptionOrderModal';
+import { SUBSCRIPTION_PLANS } from '../subscription/SubscriptionPlans';
 
 interface NavbarProps {
   savedCount: number;
@@ -17,120 +38,268 @@ export const Navbar: React.FC<NavbarProps> = ({
   showSavedOnly,
   isLiveMode,
   onToggleSaved,
-  onOpenCodeModal: _onOpenCodeModal,
+  onOpenCodeModal,
   onOpenApiModal,
   onLogout,
 }) => {
   const { user } = useAuth();
+  const [isRenewModalOpen, setIsRenewModalOpen] = useState<boolean>(false);
+  const [selectedPlanForRenew, setSelectedPlanForRenew] = useState<PlanDetails>(
+    SUBSCRIPTION_PLANS[1] // Monthly Pro default
+  );
+
+  // Calculate live countdown metrics
+  const daysRemaining = user
+    ? typeof user.daysRemaining === 'number'
+      ? user.daysRemaining
+      : calculateDaysRemaining(user.expiresAt)
+    : 0;
+
+  const isExpiringSoon = daysRemaining <= 3;
+  const planName = user?.plan || 'Monthly Pro';
+  const isYearly = planName.toLowerCase().includes('yearly') || planName.toLowerCase().includes('vip');
+  const isTrial = planName.toLowerCase().includes('trial');
+
+  const handleOpenRenew = () => {
+    // Select matched plan in modal
+    const matched = SUBSCRIPTION_PLANS.find(
+      (p) => p.name.toLowerCase() === planName.toLowerCase()
+    );
+    setSelectedPlanForRenew(matched || SUBSCRIPTION_PLANS[1]);
+    setIsRenewModalOpen(true);
+  };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0B0F17]/90 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        {/* Brand Logo */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-            <Flame className="w-6 h-6 text-white fill-white/20" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
-                BBT <span className="text-cyan-400">Youtube SEO</span>
-              </h1>
-              <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                PRO Research
-              </span>
+    <>
+      <header className="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-[#0B0F17]/95 backdrop-blur-xl">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          {/* 1. Left: Brand Logo & Title */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-linear-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0 ring-1 ring-cyan-300/30">
+              <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-white fill-white/20" />
             </div>
-            <p className="text-xs text-slate-400">
-              Research Tool
-            </p>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2.5 flex-wrap">
-          {/* Saved Ideas Toggle */}
-          <button
-            onClick={onToggleSaved}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
-              showSavedOnly
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-slate-700'
-            }`}
-          >
-            <Bookmark
-              className={`w-4 h-4 ${
-                showSavedOnly ? 'fill-amber-400 text-amber-400' : ''
-              }`}
-            />
-            <span>Saved ({savedCount})</span>
-          </button>
-
-          {/* Backend Formula & Code Guide Button 
-          <button
-            onClick={onOpenCodeModal}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-800 transition-all cursor-pointer"
-          >
-            <Code2 className="w-4 h-4 text-purple-400" />
-            <span className="hidden sm:inline">
-              কিভাবে কাজ করে? (Algorithm & Code)
-            </span>
-            <span className="sm:hidden">Code</span>
-          </button>*/}
-
-          {/* Connect Real YouTube API Button */}
-          <button
-            onClick={onOpenApiModal}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all shadow-lg cursor-pointer ${
-              isLiveMode
-                ? 'bg-red-500/20 text-red-300 border-red-500/40 shadow-emerald-500/10'
-                : 'bg-gradient-to-r from-green-500 to-green-600 text-slate-950 border-transparent hover:brightness-110 shadow-cyan-500/20'
-            }`}
-          >
-            <Key className="w-4 h-4" />
-            <span className="hidden sm:inline">
-              {isLiveMode
-                ? 'Live BBT Secret Code'
-                : 'Input BBT Secret Code'}
-            </span>
-            <span className="sm:hidden">API</span>
-          </button>
-
-          {/* Authenticated Token Profile Badge */}
-          {user && (
-            <div className="flex items-center gap-2 bg-slate-900/95 border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-sm">
-              <div className="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
-                <User className="w-3.5 h-3.5" />
-              </div>
-              <div className="flex flex-col text-left">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-white leading-tight">
-                    {user.user}
-                  </span>
-                  <span
-                    className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"
-                    title="Active Token"
-                  />
-                </div>
-                <span className="text-[10px] font-mono text-cyan-400/80 leading-tight">
-                  {user.token}
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-base sm:text-lg font-extrabold tracking-tight text-white whitespace-nowrap">
+                  BBT <span className="text-cyan-400">SEO TOOL</span>
+                </span>
+                <span className="hidden sm:inline-flex items-center text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  PRO Radar
                 </span>
               </div>
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 ml-1 hidden sm:inline" />
+              <p className="text-[10px] sm:text-[11px] text-slate-400 hidden xs:block">
+                Viral & Outlier Analytics
+              </p>
             </div>
-          )}
+          </div>
 
-          {/* Logout Button */}
-          <button
-            onClick={onLogout}
-            title="টোকেন সেশন শেষ করুন ও লগআউট হন"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 border border-rose-500/30 transition-all cursor-pointer active:scale-95"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">লগআউট</span>
-            <span className="sm:hidden">Exit</span>
-          </button>
+          {/* 2. Center: Navigation & Quick Shortcuts */}
+          <nav className="hidden md:flex items-center gap-2">
+            {/* Saved Ideas Toggle */}
+            <button
+              type="button"
+              onClick={onToggleSaved}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                showSavedOnly
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-sm shadow-amber-500/10'
+                  : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+              }`}
+            >
+              <Bookmark
+                className={`w-3.5 h-3.5 ${
+                  showSavedOnly ? 'fill-amber-400 text-amber-400' : 'text-slate-400'
+                }`}
+              />
+              <span>Saved</span>
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none ${
+                  showSavedOnly
+                    ? 'bg-amber-400/30 text-amber-200'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {savedCount}
+              </span>
+            </button>
+
+            {/* YouTube Data API Key Status / Trigger */}
+            <button
+              type="button"
+              onClick={onOpenApiModal}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shadow-sm cursor-pointer ${
+                isLiveMode
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
+                  : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white'
+              }`}
+            >
+              <Key
+                className={`w-3.5 h-3.5 ${
+                  isLiveMode ? 'text-emerald-400' : 'text-cyan-400'
+                }`}
+              />
+              <span>{isLiveMode ? 'BBT Secret Code Live' : 'BBT Secret Code Setup'}</span>
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isLiveMode ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
+                }`}
+              />
+            </button>
+
+ 
+          </nav>
+
+          {/* 3. Right: Live Subscription Status Badge + User + Logout */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Mobile Tool Shortcuts */}
+            <div className="flex md:hidden items-center gap-1">
+              <button
+                type="button"
+                onClick={onToggleSaved}
+                className={`p-2 rounded-xl text-xs border transition-all cursor-pointer relative ${
+                  showSavedOnly
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                    : 'bg-slate-900/90 text-slate-300 border-slate-800'
+                }`}
+                title={`Saved Videos (${savedCount})`}
+              >
+                <Bookmark
+                  className={`w-4 h-4 ${
+                    showSavedOnly ? 'fill-amber-400 text-amber-400' : ''
+                  }`}
+                />
+                {savedCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-slate-950 font-bold text-[9px] flex items-center justify-center">
+                    {savedCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={onOpenApiModal}
+                className={`p-2 rounded-xl text-xs border transition-all cursor-pointer ${
+                  isLiveMode
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                    : 'bg-slate-900/90 text-slate-300 border-slate-800'
+                }`}
+                title="YouTube API Key"
+              >
+                <Key className="w-4 h-4 text-cyan-400" />
+              </button>
+            </div>
+
+            {/* Live Subscription Status Badge & Countdown */}
+            {user && (
+              <div
+                className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl border transition-all ${
+                  isExpiringSoon
+                    ? 'bg-linear-to-r from-rose-950/60 via-amber-950/40 to-slate-900 border-rose-500/50 text-rose-200 shadow-md shadow-rose-500/10'
+                    : 'bg-slate-900/90 border-slate-800 text-slate-200'
+                }`}
+              >
+                {/* Plan Badge */}
+                <div
+                  className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold border ${
+                    isYearly
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-400/30'
+                      : isTrial
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30'
+                      : 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30'
+                  }`}
+                >
+                  {isYearly ? (
+                    <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 shrink-0" />
+                  ) : (
+                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-cyan-400 shrink-0" />
+                  )}
+                  <span className="truncate max-w-[70px] sm:max-w-none">{planName}</span>
+                </div>
+
+                {/* Countdown Display */}
+                <div className="flex items-center gap-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap">
+                  {isExpiringSoon ? (
+                    <div className="flex items-center gap-1 text-rose-300 font-bold">
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 animate-bounce" />
+                      <span suppressHydrationWarning>
+                        {daysRemaining <= 0
+                          ? 'Expired'
+                          : daysRemaining === 1
+                          ? '1 Day Left'
+                          : `${daysRemaining}d Left`}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1 text-slate-300 font-medium">
+                      <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-cyan-400 shrink-0" />
+                      <span suppressHydrationWarning>{daysRemaining}d Left</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Quick Renew Button */}
+                {isExpiringSoon ? (
+                  <button
+                    type="button"
+                    onClick={handleOpenRenew}
+                    className="ml-0.5 px-2 py-0.5 rounded-lg bg-linear-to-r from-rose-500 to-amber-500 hover:brightness-110 text-slate-950 font-black text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer shadow-sm animate-pulse"
+                    title="Renew subscription"
+                  >
+                    <RefreshCw className="w-2.5 h-2.5" />
+                    <span className="hidden xs:inline">Renew</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleOpenRenew}
+                    className="ml-0.5 px-1.5 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-[10px] hidden sm:inline-flex items-center gap-1 transition-colors cursor-pointer"
+                    title="Upgrade or Extend Plan"
+                  >
+                    <span>Extend</span>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Authenticated User Identity Pill (Desktop XL) */}
+            {user && (
+              <div className="hidden xl:flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5 text-left">
+                <div className="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300 shrink-0">
+                  <User className="w-3.5 h-3.5" />
+                </div>
+                <div className="flex flex-col text-left">
+                  <span className="text-[11px] font-semibold text-slate-200 leading-none truncate max-w-[110px]">
+                    {user.user}
+                  </span>
+                  <span className="text-[9px] font-mono text-cyan-400/80 leading-none mt-0.5">
+                    {user.maskedToken || user.token}
+                  </span>
+                </div>
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 ml-0.5 shrink-0" />
+              </div>
+            )}
+
+            {/* Logout Button */}
+            <button
+              onClick={onLogout}
+              title="টোকেন সেশন শেষ করুন ও লগআউট হন"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 border border-rose-500/30 transition-all cursor-pointer active:scale-95 shrink-0"
+            >
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">লগআউট</span>
+              <span className="sm:hidden text-[11px]">Exit</span>
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Subscription Renewal Modal for Dashboard users */}
+      <SubscriptionOrderModal
+        isOpen={isRenewModalOpen}
+        onClose={() => setIsRenewModalOpen(false)}
+        selectedPlan={selectedPlanForRenew}
+        onSelectPlan={(p) => setSelectedPlanForRenew(p)}
+        allPlans={SUBSCRIPTION_PLANS}
+      />
+    </>
   );
 };

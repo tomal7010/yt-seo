@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import {
   Search,
@@ -110,7 +112,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         <button
           type="submit"
           disabled={isLoadingLive}
-          className="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-lg shadow-cyan-500/20 shrink-0"
+          className="px-5 py-3 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-lg shadow-cyan-500/20 shrink-0"
         >
           <RefreshCw
             className={`w-4 h-4 ${isLoadingLive ? 'animate-spin' : ''}`}

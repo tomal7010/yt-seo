@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Zap, Bookmark, Flame, ChevronRight, Play } from 'lucide-react';
 import type { VideoItem } from '../../types/video';
@@ -40,7 +42,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
             }}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-black/30" />
+          <div className="absolute inset-0 bg-linear-to-t from-slate-950 via-transparent to-black/30" />
 
           {/* Centered Play Button Overlay on Hover */}
           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 backdrop-blur-[2px]">
@@ -100,7 +102,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
           {/* Channel Info */}
           <div className="flex items-center justify-between text-xs text-slate-400">
             <div className="flex items-center gap-2 truncate">
-              <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-[11px] font-bold text-slate-950 shrink-0">
+              <div className="w-6 h-6 rounded-full bg-linear-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-[11px] font-bold text-slate-950 shrink-0">
                 {video.channelName.charAt(0)}
               </div>
               <span className="text-slate-300 font-medium truncate">
@@ -138,7 +140,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
         </div>
 
         <div className="flex items-center justify-between text-[11px] text-slate-400">
-          <span>📅 {getRelativeTime(video.publishedAt)}</span>
+          <span suppressHydrationWarning>📅 {getRelativeTime(video.publishedAt)}</span>
           <span className="text-cyan-400 font-medium flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
             ট্যাগ ও অ্যানালিটিক্স <ChevronRight className="w-3.5 h-3.5" />
           </span>

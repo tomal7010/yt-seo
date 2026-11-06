@@ -37,8 +37,9 @@ git diff --stat
 
 ### Step 3: Dependency & Toolchain Audit
 Verify that packages are installed and aligned with `package.json`:
-* Core libraries: `react` (^19.3.1), `react-dom` (^19.3.1), `lucide-react` (^1.66.0), `recharts` (^3.10.1).
-* Build tool: `vite` (^8.3.5), `@vitejs/plugin-react` (^6.1.2).
+* Framework: `next` (^16.4.5, App Router).
+* Core libraries: `react` (^19.3.1), `react-dom` (^19.3.1), `lucide-react` (^1.66.0), `recharts` (^3.10.1), `mongodb` (^7.8.0).
+* CSS: `tailwindcss` (^4.3.3), `@tailwindcss/postcss` (^4.3.4), `postcss` (^8.5.32).
 * Linter: `oxlint` (^1.89.0).
 * TypeScript: `typescript` (~7.0.2).
 
@@ -48,11 +49,7 @@ Establish the existing state of the codebase before writing code.
    ```cmd
    cmd /c npm run lint
    ```
-2. Run TypeScript check:
-   ```cmd
-   cmd /c npx tsc -b
-   ```
-3. Run Production Build:
+2. Run Production Build:
    ```cmd
    cmd /c npm run build
    ```
@@ -73,23 +70,29 @@ Read and understand the domain model:
 ## 📊 Project Architecture & Deep-Dive Analysis
 
 ### 1. High-Level Overview
-The application is a single-page web app built with React 19 and Vite 8, presenting a comprehensive analytics dashboard for discovering trending, breakout, and viral YouTube videos.
+The application is a web app built with Next.js (App Router), React 19, Tailwind CSS, and MongoDB Atlas, presenting a comprehensive analytics dashboard for discovering trending, breakout, and viral YouTube videos.
 
 ```
-E:\Subroto\Video\
+D:\Projects\yt-seo\
 ├── public/                 # Static assets (favicons, icons)
 ├── src/
-│   ├── assets/             # Images and SVG assets (hero.png, vite.svg)
-│   ├── App.css             # Starter template CSS styles
-│   ├── App.tsx             # Main Monolith (~1,750 lines: state, logic, UI)
-│   ├── index.css           # Global typography & root styles
-│   └── main.tsx            # React root mount point (createRoot)
-├── index.html              # HTML entry point
+│   ├── app/
+│   │   ├── api/verify-token/route.ts # Native Next.js MongoDB token verification API
+│   │   ├── layout.tsx      # Root HTML layout & AuthProvider wrapper
+│   │   └── page.tsx        # Dashboard entry page
+│   ├── components/         # Modular UI components
+│   ├── context/            # AuthContext & state providers
+│   ├── data/               # Mock datasets & topics
+│   ├── lib/                # MongoDB Atlas connection pooling
+│   ├── services/           # Token authentication & YouTube Data API
+│   ├── types/              # Strict TypeScript interfaces
+│   ├── utils/              # Metrics & formatters
+│   ├── App.tsx             # Main dashboard orchestrator
+│   └── index.css           # Global typography & Tailwind styles
+├── next.config.ts          # Next.js configuration
+├── postcss.config.mjs      # Tailwind CSS PostCSS configuration
 ├── package.json            # Scripts & dependencies
-├── tsconfig.json           # Composite TypeScript references
-├── tsconfig.app.json       # Strict App TypeScript configuration
-├── tsconfig.node.json      # Node/Vite config TypeScript rules
-├── vite.config.ts          # Vite build configuration
+├── tsconfig.json           # Next.js TypeScript configuration
 └── _oxlintrc.json          # Oxlint configuration
 ```
 
@@ -147,19 +150,22 @@ src/
 ├── utils/
 │   ├── formatters.ts        # formatNumber, getRelativeTime, parseISO8601Duration
 │   └── metrics.ts           # calculateMetrics (VPH, Outlier Score, Engagement)
-├── App.tsx                  # Root orchestrator & context provider (~250 lines)
-├── index.css                # Global stylesheet & Tailwind v4 directives
-└── main.tsx                 # App mount
+├── App.tsx                  # Root orchestrator & context provider
+├── app/
+│   ├── api/verify-token/route.ts # Native Next.js token verification API
+│   ├── layout.tsx           # Next.js Root Layout & Provider wrapper
+│   └── page.tsx             # Next.js main entry page
+└── index.css                # Global stylesheet & Tailwind v4 directives
 ```
 
 ### 2. Strict Type Safety
-* All data entities adhere to explicit TypeScript interfaces in [`src/types/video.ts`](file:///E:/Subroto/Video/src/types/video.ts).
+* All data entities adhere to explicit TypeScript interfaces in [`src/types/video.ts`](file:///D:/Projects/yt-seo/src/types/video.ts).
 * Zero `any`, zero implicit casts, and zero `never[]` state errors.
-* `tsc -b` compiles cleanly without warnings or errors.
+* Next.js production build (`next build`) and oxlint compile cleanly without warnings or errors.
 
 ### 3. Tailwind CSS Integration
-* Powered by `@tailwindcss/vite` and `tailwindcss` v4.
-* `@import "tailwindcss";` in [`src/index.css`](file:///E:/Subroto/Video/src/index.css) ensures all utility classes render properly.
+* Powered by `@tailwindcss/postcss` and `tailwindcss` v4.
+* `@import "tailwindcss";` in [`src/index.css`](file:///D:/Projects/yt-seo/src/index.css) ensures all utility classes render properly.
 
 ### 4. Windows Script Execution Policy
 * Windows security policy blocks direct execution of PowerShell `.ps1` wrappers for npm.
@@ -181,11 +187,8 @@ Every code change must be validated through these quality gates:
 :: 1. Oxlint Lint Check (Super fast linter)
 cmd /c npm run lint
 
-:: 2. TypeScript Compiler Check
-cmd /c npx tsc -b
-
-:: 3. Vite Production Build Verification
-cmd /c npx vite build
+:: 2. Next.js Production Build Verification
+cmd /c npm run build
 ```
 
 ---

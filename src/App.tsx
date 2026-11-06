@@ -1,4 +1,7 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+'use client';
+
+import React, { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { AlertCircle, Loader2, RefreshCw, ChevronDown } from 'lucide-react';
 
 import type {
@@ -13,6 +16,7 @@ import type {
 import { QUICK_TOPICS } from './data/topics';
 import { fetchYouTubeVideosService, extractYouTubeVideoId } from './services/youtubeService';
 import { useAuth } from './context/AuthContext';
+import { isValidSessionProof } from './services/tokenAuth';
 
 import { Navbar } from './components/layout/Navbar';
 import { KpiStatsBar } from './components/analytics/KpiStatsBar';
@@ -22,25 +26,10 @@ import { VideoTable } from './components/video/VideoTable';
 import { VideoDetailModal } from './components/modals/VideoDetailModal';
 import { ApiKeyModal } from './components/modals/ApiKeyModal';
 import { CodeModal } from './components/modals/CodeModal';
-import { TokenGateway } from './components/auth/TokenGateway';
-
-function resolveCurrentPath(): string {
-  if (typeof window === 'undefined') return '/';
-  const pathname = window.location.pathname.toLowerCase();
-  const hash = window.location.hash.toLowerCase().replace(/^#\/?/, '/');
-
-  if (pathname === '/dashboard' || hash === '/dashboard') {
-    return '/dashboard';
-  }
-  return pathname || '/';
-}
 
 export default function App(): React.JSX.Element {
-  const { isAuthenticated, user, loading, logout } = useAuth();
-
-  // Navigation & Route Guard State
-  const [currentRoute, setCurrentRoute] = useState<string>(() => resolveCurrentPath());
-  const [guardNotice, setGuardNotice] = useState<string | null>(null);
+  const router = useRouter();
+  const { isAuthenticated, user, loading, logout, reverifySession } = useAuth();
 
   // Data State - Real YouTube Videos
   const [videos, setVideos] = useState<VideoItem[]>([]);
@@ -64,81 +53,33 @@ export default function App(): React.JSX.Element {
   // Modals & Live API State
   const [isApiModalOpen, setIsApiModalOpen] = useState<boolean>(false);
   const [isCodeModalOpen, setIsCodeModalOpen] = useState<boolean>(false);
-  const [apiKey, setApiKey] = useState<string>(() => {
-    try {
-      return localStorage.getItem('youtube_api_key') || '';
-    } catch {
-      return '';
-    }
-  });
+  const [apiKey, setApiKey] = useState<string>('');
+  const [isMounted, setIsMounted] = useState<boolean>(false);
   const [liveSearchTopic, setLiveSearchTopic] = useState<string>('Bangla Tech Tutorial');
   const [liveRegionCode, setLiveRegionCode] = useState<string>('BD');
   const [isLoadingLive, setIsLoadingLive] = useState<boolean>(false);
   const [apiError, setApiError] = useState<string>('');
   const [isLiveMode, setIsLiveMode] = useState<boolean>(false);
 
-  const navigateTo = useCallback((targetPath: string) => {
+  // Hydration safety: read localStorage strictly after mount
+  useEffect(() => {
+    setIsMounted(true);
     try {
-      window.history.pushState(null, '', targetPath);
+      const stored = localStorage.getItem('youtube_api_key');
+      if (stored && stored.trim()) {
+        setApiKey(stored.trim());
+      }
     } catch {
-      // Ignore in sandbox
+      // Ignore
     }
-    setCurrentRoute(targetPath);
   }, []);
 
-  // Strict Route Guard & URL Synchronization
+  // Route Guard: Ensure user has a valid active token; otherwise redirect to /
   useEffect(() => {
-    if (loading) return;
-
-    const path = resolveCurrentPath();
-
-    if (!isAuthenticated) {
-      if (path !== '/') {
-        setGuardNotice('অ্যাক্সেস সংরক্ষিত: ড্যাশবোর্ডে প্রবেশ করতে অনুগ্রহ করে ভ্যালিড টোকেন প্রদান করুন।');
-        try {
-          window.history.replaceState(null, '', '/');
-        } catch {
-          // Ignore
-        }
-        setCurrentRoute('/');
-      } else {
-        setCurrentRoute('/');
-      }
-    } else {
-      setGuardNotice(null);
-      if (path === '/') {
-        try {
-          window.history.replaceState(null, '', '/dashboard');
-        } catch {
-          // Ignore
-        }
-        setCurrentRoute('/dashboard');
-      } else {
-        setCurrentRoute(path);
-      }
+    if (isMounted && !loading && (!isAuthenticated || !isValidSessionProof(user))) {
+      router.replace('/');
     }
-  }, [isAuthenticated, loading]);
-
-  // Handle browser back/forward buttons
-  useEffect(() => {
-    const handlePopState = () => {
-      const target = resolveCurrentPath();
-      if (!isAuthenticated && target !== '/') {
-        setGuardNotice('অ্যাক্সেস সংরক্ষিত: ড্যাশবোর্ডে প্রবেশ করতে অনুগ্রহ করে ভ্যালিড টোকেন প্রদান করুন।');
-        try {
-          window.history.replaceState(null, '', '/');
-        } catch {
-          // Ignore
-        }
-        setCurrentRoute('/');
-      } else {
-        setCurrentRoute(target);
-      }
-    };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [isAuthenticated]);
+  }, [isMounted, isAuthenticated, user, loading, router]);
 
   // Persist API key to localStorage when updated
   const handleApiKeyChange = (newKey: string) => {
@@ -220,6 +161,12 @@ export default function App(): React.JSX.Element {
 
   // Dynamic YouTube Fetcher (Handles Keywords, Topics, or Direct URLs)
   const handleFetchVideos = async (customQuery?: string) => {
+    // Action guard: verify active token in MongoDB before performing search/fetch
+    if (isAuthenticated) {
+      const isValid = await reverifySession();
+      if (!isValid) return;
+    }
+
     const queryToUse = customQuery !== undefined ? customQuery : (searchQuery || liveSearchTopic || 'Bangla');
     setIsLoadingLive(true);
     setApiError('');
@@ -255,6 +202,11 @@ export default function App(): React.JSX.Element {
 
   // Reset to Real Default YouTube Videos
   const handleResetToRealDefault = async () => {
+    if (isAuthenticated) {
+      const isValid = await reverifySession();
+      if (!isValid) return;
+    }
+
     setIsLoadingLive(true);
     setApiError('');
     try {
@@ -367,6 +319,37 @@ export default function App(): React.JSX.Element {
     showSavedOnly,
   ]);
 
+  // Strict Real-Time Token Enforcement: Re-verify against MongoDB on major user actions (filtering/searching)
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+    const timer = setTimeout(() => {
+      reverifySession();
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [
+    searchQuery,
+    selectedTopic,
+    timeframe,
+    minVph,
+    minOutlier,
+    maxSubs,
+    videoType,
+    sortBy,
+    showSavedOnly,
+    isAuthenticated,
+    user,
+    reverifySession,
+  ]);
+
+  // Real-time Session Heartbeat: periodically verify against MongoDB so expired or deleted tokens immediately log out
+  useEffect(() => {
+    if (!isAuthenticated || !user) return;
+    const heartbeatTimer = setInterval(() => {
+      reverifySession();
+    }, 15000);
+    return () => clearInterval(heartbeatTimer);
+  }, [isAuthenticated, user, reverifySession]);
+
   // Paginated slice for 60fps rendering without DOM bloat
   const displayedVideos = useMemo(() => {
     return filteredVideos.slice(0, visibleCount);
@@ -411,31 +394,34 @@ export default function App(): React.JSX.Element {
 
   const handleLogout = () => {
     logout();
-    setGuardNotice(null);
-    navigateTo('/');
+    router.replace('/');
   };
 
-  // Initial loading splash screen
-  if (loading) {
+  // Initial loading splash screen (identical during SSR and initial client hydration)
+  if (loading || !isMounted) {
     return (
       <div className="min-h-screen bg-[#070A11] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4 text-cyan-400">
           <Loader2 className="w-9 h-9 animate-spin text-cyan-400" />
           <p className="text-xs font-mono text-slate-400 tracking-wider">
-            টোকেন সিকিউরিটি গেটওয়ে ইনিশিয়ালাইজ হচ্ছে...
+            ড্যাশবোর্ড নিরাপত্তা যাচাই করা হচ্ছে...
           </p>
         </div>
       </div>
     );
   }
 
-  // Route Guard: Root Gatekeeper View
-  if (!isAuthenticated || currentRoute === '/') {
+  // Route Guard: Redirect to / if not authenticated
+  if (!isAuthenticated || !isValidSessionProof(user)) {
     return (
-      <TokenGateway
-        onSuccess={() => navigateTo('/dashboard')}
-        blockedNotice={guardNotice}
-      />
+      <div className="min-h-screen bg-[#070A11] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4 text-cyan-400">
+          <Loader2 className="w-9 h-9 animate-spin text-cyan-400" />
+          <p className="text-xs font-mono text-slate-400 tracking-wider">
+            লগইন পেজে রিডাইরেক্ট করা হচ্ছে...
+          </p>
+        </div>
+      </div>
     );
   }
 
@@ -557,7 +543,7 @@ export default function App(): React.JSX.Element {
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                   <button
                     onClick={() => setVisibleCount((prev) => Math.min(filteredVideos.length, prev + 24))}
-                    className="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/20 cursor-pointer"
+                    className="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/20 cursor-pointer"
                   >
                     <ChevronDown className="w-4 h-4" />
                     <span>আরও ২৪টি ভিডিও লোড করুন (Load More)</span>

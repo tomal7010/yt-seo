@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import {
   BarChart3,
@@ -237,7 +239,7 @@ export const VideoDetailModal: React.FC<VideoDetailModalProps> = ({ video, onClo
         </div>
 
         {/* AI Content Idea Suggestion */}
-        <div className="bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-purple-500/10 border border-cyan-500/30 rounded-2xl p-4 space-y-2">
+        <div className="bg-linear-to-r from-cyan-500/10 via-blue-500/10 to-purple-500/10 border border-cyan-500/30 rounded-2xl p-4 space-y-2">
           <h4 className="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
             <Sparkles className="w-4 h-4" /> ক্রিয়েটর অ্যাকশন টিপস (Why This Video Went Viral)
           </h4>

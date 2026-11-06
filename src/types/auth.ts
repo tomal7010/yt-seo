@@ -1,34 +1,50 @@
-export interface TokenEntry {
-  token: string;
-  user: string;
-  active: boolean;
-  role?: string;
-}
-
-export interface TokenDatabase {
-  tokens: TokenEntry[];
-}
+export type SubscriptionPlan = 'Trial (7 Days)' | 'Monthly Pro' | 'Yearly VIP' | string;
 
 export interface AuthSessionUser {
-  token: string;
   user: string;
+  plan: SubscriptionPlan;
+  expiresAt: string;
+  daysRemaining: number;
+  token: string;
+  maskedToken: string;
   active: boolean;
   loginAt: string;
   uid: string;
+  sessionProof: string;
+  sessionSignature?: string;
+  role?: string;
 }
 
 export interface AuthValidationResult {
   valid: boolean;
   user?: AuthSessionUser;
   error?: string;
+  expired?: boolean;
+  message?: string;
+  plan?: string;
+  expiresAt?: string;
+  daysRemaining?: number;
+  sessionSignature?: string;
+  sessionProof?: string;
+}
+
+export interface HashedTokenEntry {
+  hash: string;
+  user: string;
+  plan: SubscriptionPlan;
+  expiresAt: string;
+  active: boolean;
+  role?: string;
+  maskedToken: string;
 }
 
 export interface AuthContextType {
   isAuthenticated: boolean;
   user: AuthSessionUser | null;
   loading: boolean;
-  loginWithToken: (secretToken: string) => Promise<{ success: boolean; error?: string }>;
-  logout: () => void;
-  availableTokens: TokenEntry[];
-  reloadTokens: () => Promise<void>;
+  expiredNotice: string | null;
+  loginWithToken: (secretToken: string) => Promise<{ success: boolean; error?: string; expired?: boolean }>;
+  logout: (reason?: string) => void;
+  clearExpiredNotice: () => void;
+  reverifySession: () => Promise<boolean>;
 }

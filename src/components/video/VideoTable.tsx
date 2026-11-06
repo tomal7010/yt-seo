@@ -1,3 +1,5 @@
+'use client';
+
 import React from 'react';
 import { Flame } from 'lucide-react';
 import type { VideoItem } from '../../types/video';
@@ -55,7 +57,7 @@ export const VideoTable: React.FC<VideoTableProps> = ({ videos, onSelectVideo })
                         {video.title}
                       </p>
                       <p className="text-xs text-slate-400 mt-0.5">
-                        {video.channelName} • {getRelativeTime(video.publishedAt)}
+                        {video.channelName} • <span suppressHydrationWarning>{getRelativeTime(video.publishedAt)}</span>
                       </p>
                     </div>
                   </div>

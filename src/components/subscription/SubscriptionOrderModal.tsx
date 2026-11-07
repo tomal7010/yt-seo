@@ -13,7 +13,7 @@ import {
   Clock,
   ShieldCheck,
 } from 'lucide-react';
-import type { SubscriptionPlan } from '../../types/auth';
+import type { SubscriptionPlan } from '@/types';
 
 export interface PlanDetails {
   id: string;
@@ -45,7 +45,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
 
   if (!isOpen || !selectedPlan) return null;
 
-  // Contact configurations (can be configured by admin)
+  // Contact configurations
   const WHATSAPP_NUMBER = '+8801700000000'; // Admin WhatsApp
   const TELEGRAM_USERNAME = 'bbt_support'; // Admin Telegram
   const BKASH_NAGAD_NUMBER = '01700000000'; // Personal / Merchant number
@@ -68,25 +68,25 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-[#0D1321] border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-xl bg-white dark:bg-[#0D1321] border border-slate-200 dark:border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-colors duration-250">
         {/* Glow Header Accent */}
         <div className="h-1 bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-500" />
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/60">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400">
+            <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-600 dark:text-cyan-400">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>গেট সাবস্ক্রিপশন টোকেন</span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
                   Instant Key Delivery
                 </span>
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 পছন্দের পেমেন্ট মাধ্যম বেছে নিয়ে সরাসরি টোকেন বুঝে নিন
               </p>
             </div>
@@ -94,7 +94,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -104,7 +104,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
         <div className="p-6 space-y-5 overflow-y-auto">
           {/* Plan Selector / Switcher */}
           {allPlans && allPlans.length > 1 && onSelectPlan && (
-            <div className="flex rounded-xl bg-slate-950/80 p-1 border border-slate-800 gap-1">
+            <div className="flex rounded-xl bg-slate-100 dark:bg-slate-950/80 p-1 border border-slate-200 dark:border-slate-800 gap-1">
               {allPlans.map((p) => {
                 const isActive = p.id === selectedPlan.id;
                 return (
@@ -115,7 +115,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                     className={`flex-1 py-2 px-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                       isActive
                         ? 'bg-linear-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-md font-bold'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-900/60'
                     }`}
                   >
                     {p.name}
@@ -126,31 +126,31 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
           )}
 
           {/* Selected Plan Summary Banner */}
-          <div className="p-4 rounded-xl bg-linear-to-r from-cyan-950/40 via-blue-950/30 to-indigo-950/40 border border-cyan-500/30 flex items-center justify-between">
+          <div className="p-4 rounded-xl bg-linear-to-r from-cyan-50 via-blue-50 to-indigo-50 dark:from-cyan-950/40 dark:via-blue-950/30 dark:to-indigo-950/40 border border-cyan-200 dark:border-cyan-500/30 flex items-center justify-between">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-white">{selectedPlan.name}</span>
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+                <span className="text-sm font-bold text-slate-900 dark:text-white">{selectedPlan.name}</span>
+                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-400/30">
                   {selectedPlan.badge}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-cyan-400" />
+              <p className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                 <span>মেয়াদ: {selectedPlan.period}</span>
               </p>
             </div>
             <div className="text-right">
-              <div className="text-xl font-extrabold text-cyan-400 tracking-tight">
+              <div className="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 tracking-tight">
                 {selectedPlan.priceBDT}
               </div>
-              <div className="text-[11px] text-slate-400">বা {selectedPlan.priceUSD}</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">বা {selectedPlan.priceUSD}</div>
             </div>
           </div>
 
           {/* Quick Channels */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <PhoneCall className="w-3.5 h-3.5 text-cyan-400" />
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <PhoneCall className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
               <span>ধাপ ১: সরাসরি যোগাযোগ করুন (Fastest Option)</span>
             </h4>
 
@@ -160,20 +160,20 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between p-3.5 rounded-xl bg-emerald-950/30 hover:bg-emerald-900/40 border border-emerald-500/30 hover:border-emerald-400/60 text-emerald-200 transition-all group cursor-pointer"
+                className="flex items-center justify-between p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200 transition-all group cursor-pointer"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform">
                     <MessageCircle className="w-5 h-5" />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs font-bold text-white">WhatsApp এ অর্ডার করুন</div>
-                    <div className="text-[11px] text-emerald-400 font-mono">
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">WhatsApp এ অর্ডার করুন</div>
+                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">
                       {WHATSAPP_NUMBER}
                     </div>
                   </div>
                 </div>
-                <span className="text-xs font-semibold px-2 py-1 rounded bg-emerald-500/20 text-emerald-300">
+                <span className="text-xs font-semibold px-2 py-1 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
                   ইনস্ট্যান্ট চ্যাট ↗
                 </span>
               </a>
@@ -183,18 +183,18 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                 href={telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between p-3.5 rounded-xl bg-sky-950/30 hover:bg-sky-900/40 border border-sky-500/30 hover:border-sky-400/60 text-sky-200 transition-all group cursor-pointer"
+                className="flex items-center justify-between p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/30 hover:bg-sky-100 dark:hover:bg-sky-900/40 border border-sky-200 dark:border-sky-500/30 text-sky-800 dark:text-sky-200 transition-all group cursor-pointer"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400 group-hover:scale-105 transition-transform">
+                  <div className="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-600 dark:text-sky-400 group-hover:scale-105 transition-transform">
                     <Send className="w-5 h-5" />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs font-bold text-white">Telegram এ যোগাযোগ</div>
-                    <div className="text-[11px] text-sky-400 font-mono">@{TELEGRAM_USERNAME}</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Telegram এ যোগাযোগ</div>
+                    <div className="text-[11px] text-sky-600 dark:text-sky-400 font-mono">@{TELEGRAM_USERNAME}</div>
                   </div>
                 </div>
-                <span className="text-xs font-semibold px-2 py-1 rounded bg-sky-500/20 text-sky-300">
+                <span className="text-xs font-semibold px-2 py-1 rounded bg-sky-500/20 text-sky-700 dark:text-sky-300">
                   চ্যাট করুন ↗
                 </span>
               </a>
@@ -202,28 +202,28 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
           </div>
 
           {/* Bangladesh Mobile Banking Payment Details */}
-          <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-3">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                <CreditCard className="w-3.5 h-3.5 text-pink-400" />
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <CreditCard className="w-3.5 h-3.5 text-pink-500 dark:text-pink-400" />
                 <span>বিকাশ / নগদ (Personal Send Money)</span>
               </span>
-              <span className="text-[11px] text-slate-400">বাংলাদেশ ক্রিয়েটর</span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">বাংলাদেশ ক্রিয়েটর</span>
             </div>
 
-            <div className="flex items-center justify-between bg-slate-900/90 border border-slate-700/80 rounded-lg px-3.5 py-2.5">
-              <div className="font-mono text-sm text-cyan-300 tracking-wider">
+            <div className="flex items-center justify-between bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-lg px-3.5 py-2.5">
+              <div className="font-mono text-sm text-cyan-700 dark:text-cyan-300 font-bold tracking-wider">
                 {BKASH_NAGAD_NUMBER}
               </div>
               <button
                 type="button"
                 onClick={() => handleCopy(BKASH_NAGAD_NUMBER, 'bkash')}
-                className="flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
               >
                 {copiedType === 'bkash' ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-400">কপি হয়েছে!</span>
+                    <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                    <span className="text-emerald-600 dark:text-emerald-400">কপি হয়েছে!</span>
                   </>
                 ) : (
                   <>
@@ -234,9 +234,9 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
               </button>
             </div>
 
-            <ol className="text-xs text-slate-400 space-y-1 list-decimal list-inside leading-relaxed">
+            <ol className="text-xs text-slate-600 dark:text-slate-400 space-y-1 list-decimal list-inside leading-relaxed">
               <li>
-                উপরের নাম্বারে <strong className="text-slate-200">{selectedPlan.priceBDT}</strong> টাকা
+                উপরের নাম্বারে <strong className="text-slate-900 dark:text-slate-200">{selectedPlan.priceBDT}</strong> টাকা
                 সেন্ড মানি করুন।
               </li>
               <li>রেফারেন্সে আপনার নাম বা ইমেইল লিখুন।</li>
@@ -248,8 +248,8 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
           </div>
 
           {/* International Note */}
-          <div className="text-[11px] text-slate-400 flex items-center gap-2 bg-slate-900/40 p-2.5 rounded-lg border border-slate-800">
-            <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
+          <div className="text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-2 bg-slate-100 dark:bg-slate-900/40 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <ShieldCheck className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
             <span>
               International Creator? We also accept PayPal, Binance USDT, and Cards. Contact us via
               WhatsApp/Telegram.
@@ -258,11 +258,11 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-3.5 border-t border-slate-800 bg-slate-900/80 flex items-center justify-end">
+        <div className="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex items-center justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
           >
             বন্ধ করুন (Close)
           </button>

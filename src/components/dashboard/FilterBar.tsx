@@ -1,0 +1,300 @@
+'use client';
+
+import React from 'react';
+import {
+  Search,
+  X,
+  RefreshCw,
+  Sparkles,
+  Clock,
+  Flame,
+  TrendingUp,
+  Users,
+  Smartphone,
+  SlidersHorizontal,
+  LayoutGrid,
+  List,
+} from 'lucide-react';
+import type {
+  TimeframeFilter,
+  MaxSubsFilter,
+  VideoTypeFilter,
+  SortByFilter,
+  ViewMode,
+  QuickTopic,
+} from '@/types';
+
+interface FilterBarProps {
+  searchQuery: string;
+  onSearchChange: (val: string) => void;
+  isLiveMode: boolean;
+  isLoadingLive: boolean;
+  onLiveSearch: () => void;
+  selectedTopic: string;
+  onSelectTopic: (val: string) => void;
+  quickTopics: QuickTopic[];
+  timeframe: TimeframeFilter;
+  onTimeframeChange: (val: TimeframeFilter) => void;
+  minVph: number;
+  onMinVphChange: (val: number) => void;
+  minOutlier: number;
+  onMinOutlierChange: (val: number) => void;
+  maxSubs: MaxSubsFilter;
+  onMaxSubsChange: (val: MaxSubsFilter) => void;
+  videoType: VideoTypeFilter;
+  onVideoTypeChange: (val: VideoTypeFilter) => void;
+  sortBy: SortByFilter;
+  onSortByChange: (val: SortByFilter) => void;
+  filteredCount: number;
+  hasActiveFilters: boolean;
+  onResetFilters: () => void;
+  viewMode: ViewMode;
+  onViewModeChange: (val: ViewMode) => void;
+}
+
+export const FilterBar: React.FC<FilterBarProps> = ({
+  searchQuery,
+  onSearchChange,
+  isLiveMode,
+  isLoadingLive,
+  onLiveSearch,
+  selectedTopic,
+  onSelectTopic,
+  quickTopics,
+  timeframe,
+  onTimeframeChange,
+  minVph,
+  onMinVphChange,
+  minOutlier,
+  onMinOutlierChange,
+  maxSubs,
+  onMaxSubsChange,
+  videoType,
+  onVideoTypeChange,
+  sortBy,
+  onSortByChange,
+  filteredCount,
+  hasActiveFilters,
+  onResetFilters,
+  viewMode,
+  onViewModeChange,
+}) => {
+  return (
+    <div className="bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl backdrop-blur-xl transition-colors duration-250">
+      {/* 1. Search Bar & Primary Actions */}
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && searchQuery.trim()) {
+                onLiveSearch();
+              }
+            }}
+            placeholder="ভিডিও টাইটেল, ট্যাগ, চ্যানেল অথবা যেকোনো YouTube Video URL পেস্ট করুন..."
+            className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500/80 transition-all font-sans"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => onSearchChange('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Live Search Trigger button */}
+        <button
+          onClick={onLiveSearch}
+          disabled={isLoadingLive}
+          className="px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
+        >
+          {isLoadingLive ? (
+            <>
+              <RefreshCw className="w-3.5 h-3.5 animate-spin text-slate-950" />
+              <span>সার্চ হচ্ছে...</span>
+            </>
+          ) : (
+            <>
+              <Sparkles className="w-3.5 h-3.5 text-slate-950" />
+              <span>{isLiveMode ? 'Live Search' : 'Quick Search'}</span>
+            </>
+          )}
+        </button>
+
+        {/* View Mode Toggle: Grid vs Table */}
+        <div className="flex items-center rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1 shrink-0">
+          <button
+            onClick={() => onViewModeChange('GRID')}
+            className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+              viewMode === 'GRID'
+                ? 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-400'
+                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+            }`}
+            title="Grid View"
+          >
+            <LayoutGrid className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => onViewModeChange('TABLE')}
+            className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+              viewMode === 'TABLE'
+                ? 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-400'
+                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+            }`}
+            title="Table View"
+          >
+            <List className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* 2. Quick Topic Chips */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+          <Sparkles className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> টপিক:
+        </span>
+        {quickTopics.map((topic) => (
+          <button
+            key={topic.value}
+            onClick={() => onSelectTopic(topic.value)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
+              selectedTopic === topic.value
+                ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-sm shadow-cyan-500/30'
+                : 'bg-slate-100 dark:bg-slate-950/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-950 dark:hover:text-white'
+            }`}
+          >
+            {topic.label}
+          </button>
+        ))}
+      </div>
+
+      {/* 3. Deep Filters Row */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800/80 text-xs">
+        {/* Timeframe Filter */}
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
+            <Clock className="w-3 h-3 text-slate-400" /> সময়সীমা
+          </label>
+          <select
+            value={timeframe}
+            onChange={(e) => onTimeframeChange(e.target.value as TimeframeFilter)}
+            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+          >
+            <option value="ALL">সব সময় (All Time)</option>
+            <option value="24H">গত ২৪ ঘণ্টা</option>
+            <option value="7D">গত ৭ দিন</option>
+            <option value="30D">গত ৩০ দিন</option>
+          </select>
+        </div>
+
+        {/* Min Outlier Multiplier Filter */}
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
+            <TrendingUp className="w-3 h-3 text-emerald-500 dark:text-emerald-400" /> আউটলায়ার স্কোর
+          </label>
+          <select
+            value={minOutlier}
+            onChange={(e) => onMinOutlierChange(Number(e.target.value))}
+            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+          >
+            <option value={1}>যেকোনো স্কোর (1x+)</option>
+            <option value={3}>৩ গুণ ভাইরাল (3x+)</option>
+            <option value={5}>৫ গুণ ভাইরাল (5x+)</option>
+            <option value={10}>১০ গুণ মেগা ভাইরাল (10x+)</option>
+            <option value={20}>২০ গুণ সুপার আউটলায়ার (20x+)</option>
+          </select>
+        </div>
+
+        {/* Min VPH (Velocity) Filter */}
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
+            <Flame className="w-3 h-3 text-amber-500 dark:text-amber-400" /> সর্বনিম্ন VPH গতি
+          </label>
+          <select
+            value={minVph}
+            onChange={(e) => onMinVphChange(Number(e.target.value))}
+            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+          >
+            <option value={0}>যেকোনো স্পিড (0+)</option>
+            <option value={200}>200+ VPH</option>
+            <option value={500}>500+ VPH</option>
+            <option value={1000}>1,000+ VPH (Fast)</option>
+            <option value={2500}>2,500+ VPH (Viral)</option>
+            <option value={5000}>5,000+ VPH (Rocket)</option>
+          </select>
+        </div>
+
+        {/* Channel Subscriber Size Filter */}
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
+            <Users className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> চ্যানেল সাইজ
+          </label>
+          <select
+            value={maxSubs}
+            onChange={(e) => onMaxSubsChange(e.target.value as MaxSubsFilter)}
+            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+          >
+            <option value="ALL">সব চ্যানেল (All Subs)</option>
+            <option value="UNDER_10K">ছোট চ্যানেল (&lt; 10K Subs)</option>
+            <option value="UNDER_50K">মিডিয়াম চ্যানেল (&lt; 50K Subs)</option>
+            <option value="UNDER_100K">&lt; 100K Subs</option>
+          </select>
+        </div>
+
+        {/* Video Type (Shorts vs Long Form) */}
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
+            <Smartphone className="w-3 h-3 text-pink-500 dark:text-pink-400" /> ভিডিও ফরম্যাট
+          </label>
+          <select
+            value={videoType}
+            onChange={(e) => onVideoTypeChange(e.target.value as VideoTypeFilter)}
+            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+          >
+            <option value="ALL">সব ভিডিও (All Formats)</option>
+            <option value="LONG">লং ভিডিও (Standard)</option>
+            <option value="SHORTS">শর্টস ভিডিও (Shorts)</option>
+          </select>
+        </div>
+
+        {/* Sort By Filter */}
+        <div className="space-y-1">
+          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
+            <SlidersHorizontal className="w-3 h-3 text-indigo-500 dark:text-indigo-400" /> সাজান (Sort By)
+          </label>
+          <select
+            value={sortBy}
+            onChange={(e) => onSortByChange(e.target.value as SortByFilter)}
+            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+          >
+            <option value="VIEWS">সর্বোচ্চ ভিউ (Views)</option>
+            <option value="VPH">সর্বোচ্চ VPH স্পিড</option>
+            <option value="OUTLIER">সবচেয়ে বড় আউটলায়ার (Outlier Score)</option>
+            <option value="ENGAGEMENT">টপ এনগেজমেন্ট (Likes/Comments)</option>
+            <option value="RECENT">নতুন আপলোড (Recently Published)</option>
+          </select>
+        </div>
+      </div>
+
+      {/* 4. Active Filters Status & Reset Bar */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800/80 text-xs">
+        <span className="text-slate-600 dark:text-slate-400">
+          দেখানো হচ্ছে: <strong className="text-slate-900 dark:text-white font-mono">{filteredCount.toLocaleString()}</strong> টি ভাইরাল ভিডিও
+        </span>
+        {hasActiveFilters && (
+          <button
+            onClick={onResetFilters}
+            className="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-medium flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <X className="w-3.5 h-3.5" /> ফিল্টার রিসেট করুন
+          </button>
+        )}
+      </div>
+    </div>
+  );
+};

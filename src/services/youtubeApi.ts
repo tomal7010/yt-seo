@@ -1,4 +1,4 @@
-import type { VideoItem } from '../types/video';
+import type { VideoItem } from '@/types';
 import { fetchYouTubeVideosService, extractYouTubeVideoId, fetchRealVideoById } from './youtubeService';
 
 export { extractYouTubeVideoId, fetchRealVideoById };

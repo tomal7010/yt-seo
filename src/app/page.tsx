@@ -3,28 +3,33 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { hydrateAuthThunk } from '@/store/slices/authSlice';
 import { isValidSessionProof } from '@/services/tokenAuth';
 import { TokenGateway } from '@/components/auth/TokenGateway';
 
 export default function RootGatewayPage(): React.JSX.Element {
   const router = useRouter();
-  const { isAuthenticated, user, loading, expiredNotice } = useAuth();
+  const dispatch = useAppDispatch();
+  const { isAuthenticated, user, loading, expiredNotice, isHydrated } = useAppSelector(
+    (state) => state.auth
+  );
   const [isMounted, setIsMounted] = useState<boolean>(false);
 
   useEffect(() => {
     setIsMounted(true);
-  }, []);
+    dispatch(hydrateAuthThunk());
+  }, [dispatch]);
 
   // If already authenticated with a valid token, redirect to /dashboard
   useEffect(() => {
-    if (isMounted && !loading && isAuthenticated && isValidSessionProof(user)) {
+    if (isMounted && isHydrated && !loading && isAuthenticated && isValidSessionProof(user)) {
       router.replace('/dashboard');
     }
-  }, [isMounted, isAuthenticated, user, loading, router]);
+  }, [isMounted, isHydrated, isAuthenticated, user, loading, router]);
 
   // Consistently render identical loading state during SSR and initial hydration
-  if (loading || !isMounted) {
+  if (!isMounted || !isHydrated || loading) {
     return (
       <div className="min-h-screen bg-[#070A11] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4 text-cyan-400">

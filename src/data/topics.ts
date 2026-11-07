@@ -1,4 +1,4 @@
-import type { QuickTopic } from '../types/video';
+import type { QuickTopic } from '@/types';
 
 export const QUICK_TOPICS: QuickTopic[] = [
   { label: 'সব (All)', value: 'ALL' },

@@ -1,4 +1,4 @@
-import type { RawVideoItem, VideoItem, VphHistoryItem } from '../types/video';
+import type { RawVideoItem, VideoItem, VphHistoryItem } from '@/types';
 import { calculateMetrics } from '../utils/metrics';
 import { parseISO8601Duration } from '../utils/formatters';
 import { generate1000ViralVideos } from './videoDataset';

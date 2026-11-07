@@ -1,4 +1,4 @@
-import type { VideoItem, RawVideoItem, VphHistoryItem } from '../types/video';
+import type { VideoItem, RawVideoItem, VphHistoryItem } from '@/types';
 import { calculateMetrics } from '../utils/metrics';
 
 // Curated verified YouTube Video IDs for authentic thumbnail rendering & iframe playback

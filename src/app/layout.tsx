@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
-import '../index.css';
-import { AuthProvider } from '../context/AuthContext';
+import './globals.css';
+import { ReduxProvider } from '@/store/ReduxProvider';
 
 export const metadata: Metadata = {
   title: 'BBT SEO - YouTube Outlier & Viral Video Analytics Dashboard',
   description: 'AI-Powered YouTube Viral & Outlier Video Intelligence Platform for Content Creators',
   icons: {
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+    ],
   },
 };
 
@@ -16,11 +19,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="bg-[#0B0F17] text-slate-100 min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200" suppressHydrationWarning>
-        <AuthProvider>
+    <html lang="bn" className="dark" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('yt_seo_theme');if(t==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}})();`,
+          }}
+        />
+      </head>
+      <body
+        className="bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-800 dark:selection:bg-amber-500/30 dark:selection:text-amber-200"
+        suppressHydrationWarning
+      >
+        <ReduxProvider>
           {children}
-        </AuthProvider>
+        </ReduxProvider>
       </body>
     </html>
   );

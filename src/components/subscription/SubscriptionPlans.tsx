@@ -77,14 +77,14 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
     <div className={`space-y-6 ${className}`}>
       {/* Plans Section Header */}
       <div className="text-center space-y-1.5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 text-xs font-semibold tracking-wide uppercase">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 text-xs font-semibold tracking-wide uppercase">
           <Zap className="w-3.5 h-3.5" />
           <span>Subscription Plans & Pricing</span>
         </div>
-        <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+        <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
           সাবস্ক্রিপশন প্ল্যানসমূহ বেছে নিন
         </h2>
-        <p className="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto">
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
           আপনার ইউটিউব চ্যানেলের ভিউ ও ভাইরাল ভিডিও দ্রুত আবিষ্কার করতে সেরা প্ল্যানটি সিলেক্ট করুন।
         </p>
       </div>
@@ -99,17 +99,17 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
       >
         {SUBSCRIPTION_PLANS.map((plan) => {
           const isMonthly = plan.id === 'monthly-pro';
-          const isYearly = plan.id === 'yearly-vip';
+          const isYearly = plan.id === 'vip' || plan.id === 'yearly-vip';
 
           return (
             <div
               key={plan.id}
               className={`relative rounded-2xl flex flex-col justify-between transition-all duration-300 ${
                 isMonthly
-                  ? 'bg-linear-to-b from-slate-900/95 via-cyan-950/20 to-slate-900/95 border-2 border-cyan-500/60 shadow-xl shadow-cyan-500/15 sm:-translate-y-1.5'
+                  ? 'bg-linear-to-b from-cyan-50/90 via-white to-cyan-50/90 dark:from-slate-900/95 dark:via-cyan-950/20 dark:to-slate-900/95 border-2 border-cyan-500/60 shadow-xl shadow-cyan-500/10 dark:shadow-cyan-500/15 sm:-translate-y-1.5'
                   : isYearly
-                  ? 'bg-linear-to-b from-slate-900/90 via-amber-950/15 to-slate-900/90 border border-amber-500/40 shadow-lg shadow-amber-500/10'
-                  : 'bg-slate-900/80 border border-slate-800 shadow-md hover:border-slate-700'
+                  ? 'bg-linear-to-b from-amber-50/90 via-white to-amber-50/90 dark:from-slate-900/90 dark:via-amber-950/15 dark:to-slate-900/90 border border-amber-400 dark:border-amber-500/40 shadow-lg shadow-amber-500/10'
+                  : 'bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-md hover:border-slate-300 dark:hover:border-slate-700'
               } p-5 sm:p-6 backdrop-blur-xl group`}
             >
               {/* Badge */}
@@ -127,21 +127,21 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <h3 className="text-base font-bold text-white flex items-center gap-1.5">
-                      {isYearly && <Crown className="w-4 h-4 text-amber-400" />}
-                      {isMonthly && <Sparkles className="w-4 h-4 text-cyan-400" />}
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                      {isYearly && <Crown className="w-4 h-4 text-amber-500 dark:text-amber-400" />}
+                      {isMonthly && <Sparkles className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />}
                       <span>{plan.name}</span>
                     </h3>
-                    <p className="text-[11px] font-medium text-slate-400">{plan.period}</p>
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{plan.period}</p>
                   </div>
 
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                       isMonthly
-                        ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40'
+                        ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-400/40'
                         : isYearly
-                        ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
-                        : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+                        ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/40'
+                        : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/40'
                     }`}
                   >
                     {plan.badge}
@@ -149,27 +149,27 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                 </div>
 
                 {/* Price Display */}
-                <div className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/80">
+                <div className="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                    <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                       {plan.priceBDT}
                     </span>
-                    <span className="text-xs text-slate-400 font-medium">/ {plan.period}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">/ {plan.period}</span>
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">বা {plan.priceUSD} (International)</div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">বা {plan.priceUSD} (International)</div>
                 </div>
 
                 {/* Features List */}
                 <ul className="space-y-2.5 pt-2">
                   {plan.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-300 leading-snug">
+                    <li key={idx} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300 leading-snug">
                       <div
                         className={`w-4 h-4 rounded-full shrink-0 flex items-center justify-center mt-0.5 ${
                           isMonthly
-                            ? 'bg-cyan-500/20 text-cyan-400'
+                            ? 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-400'
                             : isYearly
-                            ? 'bg-amber-500/20 text-amber-400'
-                            : 'bg-emerald-500/20 text-emerald-400'
+                            ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                            : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                         }`}
                       >
                         <Check className="w-2.5 h-2.5 stroke-3" />
@@ -190,7 +190,7 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                       ? 'bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 shadow-lg shadow-cyan-500/25 border border-cyan-400/40'
                       : isYearly
                       ? 'bg-linear-to-r from-amber-500 via-yellow-500 to-amber-600 hover:brightness-110 text-slate-950 shadow-lg shadow-amber-500/25 border border-amber-300/40'
-                      : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'
+                      : 'bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   <span>Get Subscription / Renew Now</span>
@@ -203,17 +203,17 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
       </div>
 
       {/* Trust Badges */}
-      <div className="pt-2 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs text-slate-400">
+      <div className="pt-2 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs text-slate-600 dark:text-slate-400">
         <div className="flex items-center gap-1.5">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <span>ইন্সট্যান্ট অ্যাক্সেস টোকেন ডেলিভারি</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Sparkles className="w-4 h-4 text-cyan-400" />
+          <Sparkles className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
           <span>বিকাশ, নগদ, কার্ড ও পেপাল সমর্থিত</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Zap className="w-4 h-4 text-amber-400" />
+          <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           <span>কোন লুকানো বা অটো-রিনিউ চার্জ নেই</span>
         </div>
       </div>

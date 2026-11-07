@@ -1,4 +1,4 @@
-import type { RawVideoItem, VideoItem } from '../types/video';
+import type { RawVideoItem, VideoItem } from '@/types';
 
 export const calculateMetrics = (video: RawVideoItem): VideoItem => {
   const outlierRaw = video.views / Math.max(1, video.channelAvgViews || 5000);

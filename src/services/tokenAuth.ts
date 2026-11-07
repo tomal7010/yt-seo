@@ -2,7 +2,7 @@ import type {
   AuthSessionUser,
   AuthValidationResult,
   SubscriptionPlan,
-} from '../types/auth';
+} from '@/types';
 
 export const SESSION_STORAGE_KEY = 'vidiq_token_auth_session';
 

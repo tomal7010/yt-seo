@@ -3,7 +3,7 @@
 import React from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Flame } from 'lucide-react';
-import type { VphHistoryItem } from '../../types/video';
+import type { VphHistoryItem } from '@/types';
 
 interface VphChartProps {
   vphHistory: VphHistoryItem[];
@@ -12,12 +12,12 @@ interface VphChartProps {
 
 export const VphChart: React.FC<VphChartProps> = ({ vphHistory, currentVph }) => {
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+    <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-xs transition-colors duration-250">
       <div className="flex items-center justify-between">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-          <Flame className="w-4 h-4 text-amber-400" /> VPH (Views Per Hour) গ্রোথ গ্রাফ
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+          <Flame className="w-4 h-4 text-amber-500 dark:text-amber-400" /> VPH (Views Per Hour) গ্রোথ গ্রাফ
         </h4>
-        <span className="text-xs text-amber-400 font-semibold">
+        <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold font-mono">
           Current: {currentVph} VPH
         </span>
       </div>
@@ -30,7 +30,7 @@ export const VphChart: React.FC<VphChartProps> = ({ vphHistory, currentVph }) =>
                 <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.3} />
             <XAxis dataKey="hour" stroke="#64748b" fontSize={11} />
             <YAxis stroke="#64748b" fontSize={11} />
             <Tooltip
@@ -39,6 +39,7 @@ export const VphChart: React.FC<VphChartProps> = ({ vphHistory, currentVph }) =>
                 borderColor: '#334155',
                 borderRadius: '10px',
                 fontSize: '12px',
+                color: '#f8fafc',
               }}
             />
             <Area

@@ -53,6 +53,21 @@ export interface AuthContextType {
   reverifySession: () => Promise<boolean>;
 }
 
+export interface SubscriptionCtaConfig {
+  buttonText: string;
+  badgeText: string;
+  subText?: string;
+  ctaLink?: string;
+  whatsappNumber: string;
+  whatsappUrl?: string;
+  telegramUsername: string;
+  telegramUrl?: string;
+  bkashNumber: string;
+  paymentInstructions?: string;
+  modalDescription?: string;
+  cardButtonText?: string;
+}
+
 export interface PlanDetails {
   id: string;
   name: SubscriptionPlan;
@@ -60,8 +75,18 @@ export interface PlanDetails {
   priceBDT: string;
   priceUSD: string;
   period: string;
+  days?: number;
+  order?: number;
   features: string[];
   popular?: boolean;
+  active?: boolean;
+  contactUrl?: string;
+  ctaLink?: string;
+  telegramUrl?: string;
+  telegramUsername?: string;
+  buttonText?: string;
+  createdAt?: string | Date;
+  updatedAt?: string | Date;
 }
 
 // ==========================================

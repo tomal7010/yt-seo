@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Flame,
   Bookmark,
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleTheme } from '@/store/slices/themeSlice';
+import { fetchSubscriptionPlans } from '@/store/slices/planSlice';
 import { calculateDaysRemaining } from '@/services/tokenAuth';
 import {
   SubscriptionOrderModal,
@@ -48,10 +49,19 @@ export const Navbar: React.FC<NavbarProps> = ({
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const theme = useAppSelector((state) => state.theme.theme);
+  const dynamicPlans = useAppSelector((state) => state.plan.plans);
+  const ctaConfig = useAppSelector((state) => state.plan.ctaConfig);
+  const activePlans = dynamicPlans.length > 0 ? dynamicPlans : SUBSCRIPTION_PLANS;
+
+  useEffect(() => {
+    if (dynamicPlans.length === 0) {
+      dispatch(fetchSubscriptionPlans());
+    }
+  }, [dispatch, dynamicPlans.length]);
 
   const [isRenewModalOpen, setIsRenewModalOpen] = useState<boolean>(false);
   const [selectedPlanForRenew, setSelectedPlanForRenew] = useState<PlanDetails>(
-    SUBSCRIPTION_PLANS[1] // Monthly Pro default
+    () => activePlans.find((p) => p.popular) || activePlans[0] || SUBSCRIPTION_PLANS[0]
   );
 
   // Calculate live countdown metrics
@@ -67,10 +77,12 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isTrial = planName.toLowerCase().includes('trial');
 
   const handleOpenRenew = () => {
-    const matched = SUBSCRIPTION_PLANS.find(
-      (p) => p.name.toLowerCase() === planName.toLowerCase()
+    const matched = activePlans.find(
+      (p) =>
+        p.name.toLowerCase() === planName.toLowerCase() ||
+        p.id.toLowerCase() === planName.toLowerCase()
     );
-    setSelectedPlanForRenew(matched || SUBSCRIPTION_PLANS[1]);
+    setSelectedPlanForRenew(matched || activePlans.find((p) => p.popular) || activePlans[0]);
     setIsRenewModalOpen(true);
   };
 
@@ -346,7 +358,8 @@ export const Navbar: React.FC<NavbarProps> = ({
         onClose={() => setIsRenewModalOpen(false)}
         selectedPlan={selectedPlanForRenew}
         onSelectPlan={(p) => setSelectedPlanForRenew(p)}
-        allPlans={SUBSCRIPTION_PLANS}
+        allPlans={activePlans}
+        ctaConfig={ctaConfig}
       />
     </>
   );

@@ -1,7 +1,7 @@
-import { MongoClient, type Db, type Collection } from 'mongodb';
+import { MongoClient, type Db, type Collection, type ObjectId } from 'mongodb';
 
 export interface TokenDocument {
-  _id?: unknown;
+  _id?: ObjectId | string | unknown;
   token: string;
   userName?: string;
   user?: string;
@@ -11,6 +11,47 @@ export interface TokenDocument {
   createdAt?: Date | string;
   expiresAt: Date | string;
   notes?: string;
+}
+
+export interface PlanDocument {
+  _id?: ObjectId | string;
+  id: string;
+  name: string;
+  badge: string;
+  priceBDT: string;
+  priceUSD: string;
+  period: string;
+  days: number;
+  order: number;
+  features: string[];
+  popular: boolean;
+  active: boolean;
+  contactUrl?: string;
+  ctaLink?: string;
+  telegramUrl?: string;
+  telegramUsername?: string;
+  buttonText?: string;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+}
+
+export interface SubscriptionCtaConfigDocument {
+  _id?: ObjectId | string;
+  key?: string;
+  buttonText: string;
+  badgeText: string;
+  subText?: string;
+  ctaLink?: string;
+  whatsappNumber: string;
+  whatsappUrl?: string;
+  telegramUsername: string;
+  telegramUrl?: string;
+  bkashNumber: string;
+  paymentInstructions?: string;
+  modalDescription?: string;
+  cardButtonText?: string;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
 }
 
 declare global {
@@ -54,4 +95,14 @@ export async function getDatabase(): Promise<Db> {
 export async function getTokensCollection(): Promise<Collection<TokenDocument>> {
   const db = await getDatabase();
   return db.collection<TokenDocument>('tokens');
+}
+
+export async function getPlansCollection(): Promise<Collection<PlanDocument>> {
+  const db = await getDatabase();
+  return db.collection<PlanDocument>('plans');
+}
+
+export async function getSettingsCollection(): Promise<Collection<SubscriptionCtaConfigDocument>> {
+  const db = await getDatabase();
+  return db.collection<SubscriptionCtaConfigDocument>('settings');
 }

@@ -13,18 +13,10 @@ import {
   Clock,
   ShieldCheck,
 } from 'lucide-react';
-import type { SubscriptionPlan } from '@/types';
+import { useAppSelector } from '@/store/hooks';
+import type { PlanDetails, SubscriptionCtaConfig } from '@/types';
 
-export interface PlanDetails {
-  id: string;
-  name: SubscriptionPlan;
-  badge: string;
-  priceBDT: string;
-  priceUSD: string;
-  period: string;
-  features: string[];
-  popular?: boolean;
-}
+export type { PlanDetails };
 
 interface SubscriptionOrderModalProps {
   isOpen: boolean;
@@ -32,6 +24,7 @@ interface SubscriptionOrderModalProps {
   selectedPlan: PlanDetails | null;
   onSelectPlan?: (plan: PlanDetails) => void;
   allPlans?: PlanDetails[];
+  ctaConfig?: SubscriptionCtaConfig;
 }
 
 export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
@@ -40,22 +33,37 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
   selectedPlan,
   onSelectPlan,
   allPlans,
+  ctaConfig: ctaProp,
 }) => {
   const [copiedType, setCopiedType] = useState<string | null>(null);
+  const reduxCtaConfig = useAppSelector((state) => state.plan.ctaConfig);
+  const cta = ctaProp || reduxCtaConfig;
 
   if (!isOpen || !selectedPlan) return null;
 
-  // Contact configurations
-  const WHATSAPP_NUMBER = '+8801700000000'; // Admin WhatsApp
-  const TELEGRAM_USERNAME = 'bbt_support'; // Admin Telegram
-  const BKASH_NAGAD_NUMBER = '01700000000'; // Personal / Merchant number
+  // Contact configurations from MongoDB dynamic settings
+  const whatsappNumber = cta.whatsappNumber || '+8801700000000';
+  const telegramUsername = (
+    selectedPlan.telegramUsername ||
+    cta.telegramUsername ||
+    'bbt_support'
+  ).replace(/^@/, '');
+  const bkashNumber = cta.bkashNumber || '01700000000';
 
   const whatsappMessage = encodeURIComponent(
     `Hello! I would like to buy/renew the "${selectedPlan.name}" (${selectedPlan.priceBDT} / ${selectedPlan.priceUSD}) on BBT Youtube SEO. Please provide payment details and send my access token.`
   );
 
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER.replace(/[^0-9]/g, '')}?text=${whatsappMessage}`;
-  const telegramUrl = `https://t.me/${TELEGRAM_USERNAME}`;
+  const whatsappUrl =
+    selectedPlan.ctaLink ||
+    selectedPlan.contactUrl ||
+    cta.whatsappUrl ||
+    `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, '')}?text=${whatsappMessage}`;
+
+  const telegramUrl =
+    selectedPlan.telegramUrl ||
+    cta.telegramUrl ||
+    `https://t.me/${telegramUsername}`;
 
   const handleCopy = (text: string, type: string) => {
     try {
@@ -81,13 +89,13 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span>গেট সাবস্ক্রিপশন টোকেন</span>
+                <span>{cta.buttonText || 'গেট সাবস্ক্রিপশন টোকেন'}</span>
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
-                  Instant Key Delivery
+                  {cta.badgeText || 'Instant Key Delivery'}
                 </span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                পছন্দের পেমেন্ট মাধ্যম বেছে নিয়ে সরাসরি টোকেন বুঝে নিন
+                {cta.modalDescription || 'পছন্দের পেমেন্ট মাধ্যম বেছে নিয়ে সরাসরি টোকেন বুঝে নিন'}
               </p>
             </div>
           </div>
@@ -147,6 +155,13 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
             </div>
           </div>
 
+          {/* Dynamic Instructions Notice if present */}
+          {cta.paymentInstructions && (
+            <div className="p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-xs text-cyan-900 dark:text-cyan-200 leading-relaxed">
+              {cta.paymentInstructions}
+            </div>
+          )}
+
           {/* Quick Channels */}
           <div className="space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
@@ -169,7 +184,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                   <div className="text-left">
                     <div className="text-xs font-bold text-slate-900 dark:text-white">WhatsApp এ অর্ডার করুন</div>
                     <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">
-                      {WHATSAPP_NUMBER}
+                      {whatsappNumber}
                     </div>
                   </div>
                 </div>
@@ -191,7 +206,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                   </div>
                   <div className="text-left">
                     <div className="text-xs font-bold text-slate-900 dark:text-white">Telegram এ যোগাযোগ</div>
-                    <div className="text-[11px] text-sky-600 dark:text-sky-400 font-mono">@{TELEGRAM_USERNAME}</div>
+                    <div className="text-[11px] text-sky-600 dark:text-sky-400 font-mono">@{telegramUsername}</div>
                   </div>
                 </div>
                 <span className="text-xs font-semibold px-2 py-1 rounded bg-sky-500/20 text-sky-700 dark:text-sky-300">
@@ -213,11 +228,11 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
 
             <div className="flex items-center justify-between bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-lg px-3.5 py-2.5">
               <div className="font-mono text-sm text-cyan-700 dark:text-cyan-300 font-bold tracking-wider">
-                {BKASH_NAGAD_NUMBER}
+                {bkashNumber}
               </div>
               <button
                 type="button"
-                onClick={() => handleCopy(BKASH_NAGAD_NUMBER, 'bkash')}
+                onClick={() => handleCopy(bkashNumber, 'bkash')}
                 className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
               >
                 {copiedType === 'bkash' ? (
@@ -241,7 +256,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
               </li>
               <li>রেফারেন্সে আপনার নাম বা ইমেইল লিখুন।</li>
               <li>
-                পেমেন্টের TrxID এবং স্ক্রিনশট হোয়াটসঅ্যাপ বা টেলিগ্রামে পাঠান।
+                পেমেন্টের TrxID এবং স্ক্রিনশট হোয়াটসঅ্যাপ বা টেলিগ্রামে (@{telegramUsername}) পাঠান।
               </li>
               <li>৫ মিনিটের মধ্যে আপনার ব্যক্তিগত সিক্রেট অ্যাক্সেস টোকেন প্রদান করা হবে।</li>
             </ol>
@@ -252,7 +267,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
             <ShieldCheck className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
             <span>
               International Creator? We also accept PayPal, Binance USDT, and Cards. Contact us via
-              WhatsApp/Telegram.
+              WhatsApp or Telegram (@{telegramUsername}).
             </span>
           </div>
         </div>

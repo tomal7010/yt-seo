@@ -1,0 +1,127 @@
+import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
+import type { PlanDetails, SubscriptionCtaConfig } from '@/types';
+
+export const DEFAULT_CTA_CONFIG: SubscriptionCtaConfig = {
+  buttonText: 'গেট সাবস্ক্রিপশন টোকেন',
+  badgeText: 'Instant Key Delivery',
+  subText: 'ইন্সট্যান্ট কী ডেলিভারি',
+  modalDescription: 'পছন্দের পেমেন্ট মাধ্যম বেছে নিয়ে সরাসরি টোকেন বুঝে নিন',
+  cardButtonText: 'Get Subscription / Renew Now',
+  whatsappNumber: '+8801700000000',
+  whatsappUrl: 'https://wa.me/8801700000000',
+  telegramUsername: 'bbt_support',
+  telegramUrl: 'https://t.me/bbt_support',
+  bkashNumber: '01700000000',
+  paymentInstructions:
+    'উপরের নাম্বারে সেন্ড মানি করে TrxID হোয়াটসঅ্যাপ বা টেলিগ্রামে পাঠান। ৫ মিনিটের মধ্যে আপনার টোকেন পৌঁছে যাবে।',
+  ctaLink: 'https://wa.me/8801700000000',
+};
+
+export interface PlanState {
+  plans: PlanDetails[];
+  ctaConfig: SubscriptionCtaConfig;
+  loading: boolean;
+  error: string | null;
+  selectedPlan: PlanDetails | null;
+}
+
+const initialState: PlanState = {
+  plans: [],
+  ctaConfig: DEFAULT_CTA_CONFIG,
+  loading: false,
+  error: null,
+  selectedPlan: null,
+};
+
+export interface FetchPlansResponse {
+  plans: PlanDetails[];
+  ctaConfig?: Partial<SubscriptionCtaConfig>;
+}
+
+/**
+ * Async Thunk: Fetch dynamic subscription plans and CTA config from Next.js MongoDB backend
+ */
+export const fetchSubscriptionPlans = createAsyncThunk<
+  FetchPlansResponse,
+  void,
+  { rejectValue: string }
+>('plan/fetchSubscriptionPlans', async (_, { rejectWithValue }) => {
+  try {
+    const response = await fetch('/api/plans', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      cache: 'no-store',
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      return rejectWithValue(
+        errorData?.error || `Server responded with status ${response.status}`
+      );
+    }
+
+    const data = await response.json();
+    let plans: PlanDetails[] = [];
+    if (data && Array.isArray(data.plans)) {
+      plans = data.plans as PlanDetails[];
+    } else if (Array.isArray(data)) {
+      plans = data as PlanDetails[];
+    }
+
+    const ctaConfig = data?.ctaConfig as Partial<SubscriptionCtaConfig> | undefined;
+    return { plans, ctaConfig };
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : 'Network error fetching subscription plans';
+    return rejectWithValue(message);
+  }
+});
+
+export const planSlice = createSlice({
+  name: 'plan',
+  initialState,
+  reducers: {
+    setSelectedPlan: (state, action: PayloadAction<PlanDetails | null>) => {
+      state.selectedPlan = action.payload;
+    },
+    setCtaConfig: (state, action: PayloadAction<Partial<SubscriptionCtaConfig>>) => {
+      state.ctaConfig = { ...state.ctaConfig, ...action.payload };
+    },
+    clearPlanError: (state) => {
+      state.error = null;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchSubscriptionPlans.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(
+        fetchSubscriptionPlans.fulfilled,
+        (state, action: PayloadAction<FetchPlansResponse>) => {
+          state.loading = false;
+          state.plans = action.payload.plans;
+          if (action.payload.ctaConfig) {
+            state.ctaConfig = {
+              ...state.ctaConfig,
+              ...action.payload.ctaConfig,
+            };
+          }
+          if (!state.selectedPlan && action.payload.plans.length > 0) {
+            state.selectedPlan =
+              action.payload.plans.find((p) => p.popular) || action.payload.plans[0];
+          }
+        }
+      )
+      .addCase(fetchSubscriptionPlans.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || 'Failed to fetch subscription plans';
+      });
+  },
+});
+
+export const { setSelectedPlan, setCtaConfig, clearPlanError } = planSlice.actions;
+export default planSlice.reducer;

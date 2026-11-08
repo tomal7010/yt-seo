@@ -15,6 +15,8 @@ import {
   RefreshCw,
   Sun,
   Moon,
+  MessageCircle,
+  Send,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { verifyTokenThunk, clearExpiredNotice } from '@/store/slices/authSlice';
@@ -41,6 +43,11 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
   const reduxExpiredNotice = useAppSelector((state) => state.auth.expiredNotice);
   const reduxAuthError = useAppSelector((state) => state.auth.error);
   const theme = useAppSelector((state) => state.theme.theme);
+  const dynamicPlans = useAppSelector((state) => state.plan.plans);
+  const ctaConfig = useAppSelector((state) => state.plan.ctaConfig);
+
+  const activePlans = dynamicPlans.length > 0 ? dynamicPlans : SUBSCRIPTION_PLANS;
+  const defaultSelectedPlan = activePlans.find((p) => p.popular) || activePlans[0];
 
   const [tokenInput, setTokenInput] = useState<string>('');
   const [error, setError] = useState<string | null>(blockedNotice || null);
@@ -57,9 +64,14 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
 
   // State for Purchase & Order Modal
   const [isOrderModalOpen, setIsOrderModalOpen] = useState<boolean>(false);
-  const [selectedPlanForOrder, setSelectedPlanForOrder] = useState<PlanDetails | null>(
-    SUBSCRIPTION_PLANS[1] // Default to Monthly Pro
-  );
+  const [selectedPlanForOrder, setSelectedPlanForOrder] = useState<PlanDetails | null>(null);
+
+  // Update selected plan if not yet chosen or defaulted
+  useEffect(() => {
+    if (!selectedPlanForOrder && defaultSelectedPlan) {
+      setSelectedPlanForOrder(defaultSelectedPlan);
+    }
+  }, [defaultSelectedPlan, selectedPlanForOrder]);
 
   // Sync blockedNotice changes from props or Redux
   useEffect(() => {
@@ -79,7 +91,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
     if (plan) {
       setSelectedPlanForOrder(plan);
     } else {
-      setSelectedPlanForOrder(SUBSCRIPTION_PLANS[1]);
+      setSelectedPlanForOrder(defaultSelectedPlan || SUBSCRIPTION_PLANS[0]);
     }
     setIsOrderModalOpen(true);
   };
@@ -230,11 +242,11 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
                   {/* Direct Call to Action Button */}
                   <button
                     type="button"
-                    onClick={() => handleOpenOrder(SUBSCRIPTION_PLANS[1])}
+                    onClick={() => handleOpenOrder()}
                     className="w-full py-2.5 px-4 rounded-lg bg-linear-to-r from-rose-500 via-amber-500 to-rose-600 hover:brightness-110 text-slate-950 font-black text-xs uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Renew Subscription Now / এখনই নবায়ন করুন</span>
+                    <span>{ctaConfig.buttonText} / Renew Subscription Now</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -351,18 +363,21 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
             </div>
 
             {/* Need a Token Callout */}
-            <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 text-center space-y-2 transition-colors duration-250">
+            <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 text-center space-y-3 transition-colors duration-250">
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                টোকেন নেই? ড্যাশবোর্ডে প্রবেশ করতে সরাসরি অ্যাডমিনের সাথে যোগাযোগ করে টোকেন নিন।
+                {ctaConfig.modalDescription || 'টোকেন নেই? ড্যাশবোর্ডে প্রবেশ করতে সরাসরি অ্যাডমিনের সাথে যোগাযোগ করে টোকেন নিন।'}
               </p>
-              <button
-                type="button"
-                onClick={() => handleOpenOrder()}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 cursor-pointer"
-              >
-                <span>সাবস্ক্রিপশন প্ল্যান ও পেমেন্ট বিবরণ দেখুন</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => handleOpenOrder()}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 cursor-pointer"
+                >
+                  <span>{ctaConfig.buttonText} — {ctaConfig.badgeText}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
             </div>
           </div>
 
@@ -379,7 +394,8 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
         onClose={() => setIsOrderModalOpen(false)}
         selectedPlan={selectedPlanForOrder}
         onSelectPlan={(p) => setSelectedPlanForOrder(p)}
-        allPlans={SUBSCRIPTION_PLANS}
+        allPlans={activePlans}
+        ctaConfig={ctaConfig}
       />
     </div>
   );

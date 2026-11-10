@@ -42,13 +42,13 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
   if (!isOpen || !selectedPlan) return null;
 
   // Contact configurations from MongoDB dynamic settings
-  const whatsappNumber = cta.whatsappNumber || '+8801700000000';
+  const whatsappNumber = cta.whatsappNumber || '+8801303502443';
   const telegramUsername = (
     selectedPlan.telegramUsername ||
     cta.telegramUsername ||
     'bbt_support'
   ).replace(/^@/, '');
-  const bkashNumber = cta.bkashNumber || '01700000000';
+  const bkashNumber = cta.bkashNumber || '01303502443';
 
   const whatsappMessage = encodeURIComponent(
     `Hello! I would like to buy/renew the "${selectedPlan.name}" (${selectedPlan.priceBDT} / ${selectedPlan.priceUSD}) on BBT Youtube SEO. Please provide payment details and send my access token.`
@@ -256,7 +256,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
               </li>
               <li>রেফারেন্সে আপনার নাম বা ইমেইল লিখুন।</li>
               <li>
-                পেমেন্টের TrxID এবং স্ক্রিনশট হোয়াটসঅ্যাপ বা টেলিগ্রামে (@{telegramUsername}) পাঠান।
+                পেমেন্টের TrxID এবং স্ক্রিনশট হোয়াটসঅ্যাপ বা টেলিগ্রামে পাঠান।
               </li>
               <li>৫ মিনিটের মধ্যে আপনার ব্যক্তিগত সিক্রেট অ্যাক্সেস টোকেন প্রদান করা হবে।</li>
             </ol>

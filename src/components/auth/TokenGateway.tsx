@@ -15,8 +15,6 @@ import {
   RefreshCw,
   Sun,
   Moon,
-  MessageCircle,
-  Send,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { verifyTokenThunk, clearExpiredNotice } from '@/store/slices/authSlice';

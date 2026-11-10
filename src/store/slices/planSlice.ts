@@ -7,14 +7,14 @@ export const DEFAULT_CTA_CONFIG: SubscriptionCtaConfig = {
   subText: 'ইন্সট্যান্ট কী ডেলিভারি',
   modalDescription: 'পছন্দের পেমেন্ট মাধ্যম বেছে নিয়ে সরাসরি টোকেন বুঝে নিন',
   cardButtonText: 'Get Subscription / Renew Now',
-  whatsappNumber: '+8801700000000',
-  whatsappUrl: 'https://wa.me/8801700000000',
+  whatsappNumber: '+8801303502443',
+  whatsappUrl: 'https://wa.me/8801303502443',
   telegramUsername: 'bbt_support',
   telegramUrl: 'https://t.me/bbt_support',
-  bkashNumber: '01700000000',
+  bkashNumber: '01303502443',
   paymentInstructions:
     'উপরের নাম্বারে সেন্ড মানি করে TrxID হোয়াটসঅ্যাপ বা টেলিগ্রামে পাঠান। ৫ মিনিটের মধ্যে আপনার টোকেন পৌঁছে যাবে।',
-  ctaLink: 'https://wa.me/8801700000000',
+  ctaLink: 'https://wa.me/8801303502443',
 };
 
 export interface PlanState {

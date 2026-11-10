@@ -181,12 +181,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 flex-wrap justify-center">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 text-xs font-semibold tracking-wide uppercase">
-                <Lock className="w-3.5 h-3.5" />
-                <span>Subscription Gateway • Token Gatekeeper</span>
-              </div>
-            </div>
+        
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               BBT <span className="text-transparent bg-clip-text bg-linear-to-r from-cyan-600 to-blue-600 dark:from-cyan-400 dark:to-blue-400">Youtube SEO</span>
             </h1>

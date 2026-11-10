@@ -55,7 +55,7 @@ export interface VideoState {
   isLoadingLive: boolean;
   apiError: string | null;
   isApiModalOpen: boolean;
-  isCodeModalOpen: boolean;
+  
 }
 
 const initialState: VideoState = {
@@ -85,7 +85,7 @@ const initialState: VideoState = {
   isLoadingLive: false,
   apiError: null,
   isApiModalOpen: false,
-  isCodeModalOpen: false,
+  
 };
 
 /**
@@ -283,9 +283,7 @@ export const videoSlice = createSlice({
     setIsApiModalOpen: (state, action: PayloadAction<boolean>) => {
       state.isApiModalOpen = action.payload;
     },
-    setIsCodeModalOpen: (state, action: PayloadAction<boolean>) => {
-      state.isCodeModalOpen = action.payload;
-    },
+ 
     clearApiError: (state) => {
       state.apiError = null;
     },
@@ -347,7 +345,7 @@ export const {
   setLiveSearchTopic,
   setLiveRegionCode,
   setIsApiModalOpen,
-  setIsCodeModalOpen,
+  
   clearApiError,
 } = videoSlice.actions;
 

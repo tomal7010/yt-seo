@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Flame,
   Bookmark,
@@ -13,14 +13,13 @@ import {
   Sparkles,
   Crown,
   RefreshCw,
-  Code2,
   Sun,
   Moon,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleTheme } from '@/store/slices/themeSlice';
 import { fetchSubscriptionPlans } from '@/store/slices/planSlice';
-import { calculateDaysRemaining } from '@/services/tokenAuth';
+import { calculateDaysRemaining, maskToken } from '@/services/tokenAuth';
 import {
   SubscriptionOrderModal,
   type PlanDetails,
@@ -32,7 +31,6 @@ interface NavbarProps {
   showSavedOnly: boolean;
   isLiveMode: boolean;
   onToggleSaved: () => void;
-  onOpenCodeModal?: () => void;
   onOpenApiModal: () => void;
   onLogout: () => void;
 }
@@ -42,7 +40,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   showSavedOnly,
   isLiveMode,
   onToggleSaved,
-  onOpenCodeModal,
   onOpenApiModal,
   onLogout,
 }) => {
@@ -53,16 +50,49 @@ export const Navbar: React.FC<NavbarProps> = ({
   const ctaConfig = useAppSelector((state) => state.plan.ctaConfig);
   const activePlans = dynamicPlans.length > 0 ? dynamicPlans : SUBSCRIPTION_PLANS;
 
+  const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
+  const [isRenewModalOpen, setIsRenewModalOpen] = useState<boolean>(false);
+  const [selectedPlanForRenew, setSelectedPlanForRenew] = useState<PlanDetails>(
+    () => activePlans.find((p) => p.popular) || activePlans[0] || SUBSCRIPTION_PLANS[0]
+  );
+
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (dynamicPlans.length === 0) {
       dispatch(fetchSubscriptionPlans());
     }
   }, [dispatch, dynamicPlans.length]);
 
-  const [isRenewModalOpen, setIsRenewModalOpen] = useState<boolean>(false);
-  const [selectedPlanForRenew, setSelectedPlanForRenew] = useState<PlanDetails>(
-    () => activePlans.find((p) => p.popular) || activePlans[0] || SUBSCRIPTION_PLANS[0]
-  );
+  // Outside click & Escape key listener for profile dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    if (isDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isDropdownOpen]);
 
   // Calculate live countdown metrics
   const daysRemaining = user
@@ -73,7 +103,8 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const isExpiringSoon = daysRemaining <= 3;
   const planName = user?.plan || 'Monthly Pro';
-  const isYearly = planName.toLowerCase().includes('yearly') || planName.toLowerCase().includes('vip');
+  const isYearly =
+    planName.toLowerCase().includes('yearly') || planName.toLowerCase().includes('vip');
   const isTrial = planName.toLowerCase().includes('trial');
 
   const handleOpenRenew = () => {
@@ -86,268 +117,315 @@ export const Navbar: React.FC<NavbarProps> = ({
     setIsRenewModalOpen(true);
   };
 
+  const maskedTokenDisplay = user?.maskedToken || (user?.token ? maskToken(user.token) : 'bbt_****sbs');
+
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800/80 bg-white/95 dark:bg-[#0B0F17]/95 backdrop-blur-xl transition-colors duration-250">
+      <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-[#0B0F17]/95 backdrop-blur-xl transition-colors duration-250">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
-          {/* 1. Left: Brand Logo & Title */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          {/* ========================================================= */}
+          {/* 1. Left Side: Brand Logo, Title & Pro Radar Badge        */}
+          {/* ========================================================= */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+            {/* Flame Logo with Gradient & Glow */}
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-linear-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0 ring-1 ring-cyan-300/30">
               <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-white fill-white/20" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+
+            {/* Brand Title & PRO Radar Badge */}
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="text-sm sm:text-base md:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
                   BBT <span className="text-cyan-600 dark:text-cyan-400">SEO TOOL</span>
                 </span>
-                <span className="hidden sm:inline-flex items-center text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
+                <span className="inline-flex items-center text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 whitespace-nowrap shrink-0">
                   PRO Radar
                 </span>
               </div>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 hidden xs:block">
+              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block truncate">
                 Viral & Outlier Analytics
               </p>
             </div>
           </div>
 
-          {/* 2. Center: Navigation & Quick Shortcuts */}
-          <nav className="hidden md:flex items-center gap-2">
-            {/* Saved Ideas Toggle */}
-            <button
-              type="button"
-              onClick={onToggleSaved}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                showSavedOnly
-                  ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40 shadow-sm shadow-amber-500/10'
-                  : 'bg-slate-100 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-950 dark:hover:text-white'
-              }`}
-            >
-              <Bookmark
-                className={`w-3.5 h-3.5 ${
-                  showSavedOnly ? 'fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400' : 'text-slate-400'
-                }`}
-              />
-              <span>Saved</span>
-              <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono leading-none ${
-                  showSavedOnly
-                    ? 'bg-amber-400/30 text-amber-800 dark:text-amber-200'
-                    : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                {savedCount}
-              </span>
-            </button>
-
-            {/* YouTube Data API Key Status / Trigger */}
-            <button
-              type="button"
-              onClick={onOpenApiModal}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all shadow-sm cursor-pointer ${
-                isLiveMode
-                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
-                  : 'bg-slate-100 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-950 dark:hover:text-white'
-              }`}
-            >
-              <Key
-                className={`w-3.5 h-3.5 ${
-                  isLiveMode ? 'text-emerald-600 dark:text-emerald-400' : 'text-cyan-600 dark:text-cyan-400'
-                }`}
-              />
-              <span>{isLiveMode ? 'BBT Secret Code Live' : 'BBT Secret Code Setup'}</span>
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  isLiveMode ? 'bg-emerald-500 dark:bg-emerald-400 animate-pulse' : 'bg-slate-400 dark:bg-slate-500'
-                }`}
-              />
-            </button>
-
-            {/* Algorithm Code Modal trigger if provided */}
-            {onOpenCodeModal && (
-              <button
-                type="button"
-                onClick={onOpenCodeModal}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-900/80 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-950 dark:hover:text-white transition-all cursor-pointer"
-                title="View Algorithm Formula & Code"
-              >
-                <Code2 className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                <span>Algorithm</span>
-              </button>
-            )}
-          </nav>
-
-          {/* 3. Right: Theme Toggle + Live Subscription Status Badge + User + Logout */}
+          {/* ========================================================= */}
+          {/* 2. Right Side: Only Theme Toggle + Icon-Only User Button */}
+          {/* ========================================================= */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Mobile Tool Shortcuts */}
-            <div className="flex md:hidden items-center gap-1">
-              <button
-                type="button"
-                onClick={onToggleSaved}
-                className={`p-2 rounded-xl text-xs border transition-all cursor-pointer relative ${
-                  showSavedOnly
-                    ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40'
-                    : 'bg-slate-100 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
-                }`}
-                title={`Saved Videos (${savedCount})`}
-              >
-                <Bookmark
-                  className={`w-4 h-4 ${
-                    showSavedOnly ? 'fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400' : ''
-                  }`}
-                />
-                {savedCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-slate-950 font-bold text-[9px] flex items-center justify-center">
-                    {savedCount}
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={onOpenApiModal}
-                className={`p-2 rounded-xl text-xs border transition-all cursor-pointer ${
-                  isLiveMode
-                    ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
-                    : 'bg-slate-100 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
-                }`}
-                title="YouTube API Key"
-              >
-                <Key className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-              </button>
-
-              {onOpenCodeModal && (
-                <button
-                  type="button"
-                  onClick={onOpenCodeModal}
-                  className="p-2 rounded-xl text-xs border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 cursor-pointer"
-                  title="Algorithm"
-                >
-                  <Code2 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                </button>
-              )}
-            </div>
-
-            {/* Dark Mode / Light Mode Toggle Button */}
+            {/* Theme Toggle Button (Light / Dark) */}
             <button
               type="button"
               onClick={() => dispatch(toggleTheme())}
-              title={theme === 'dark' ? 'লাইট মোড চালু করুন (Switch to Light Mode)' : 'ডার্ক মোড চালু করুন (Switch to Dark Mode)'}
-              className="p-2 sm:px-2.5 sm:py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200 shadow-xs dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-800 dark:shadow-none active:scale-95 shrink-0"
-              aria-label="Toggle Dark and Light Mode"
+              title={
+                theme === 'dark'
+                  ? 'লাইট মোড চালু করুন (Switch to Light Mode)'
+                  : 'ডার্ক মোড চালু করুন (Switch to Dark Mode)'
+              }
+              className="w-10 h-10 rounded-xl border transition-all cursor-pointer flex items-center justify-center bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border-slate-200/80 shadow-xs dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-white dark:border-slate-800 dark:shadow-none active:scale-95 shrink-0"
+              aria-label="Toggle Theme"
             >
               {theme === 'dark' ? (
-                <>
-                  <Sun className="w-4 h-4 text-amber-400" />
-                  <span className="hidden xl:inline text-[11px] font-medium text-amber-400">Light</span>
-                </>
+                <Sun className="w-4.5 h-4.5 text-amber-400" />
               ) : (
-                <>
-                  <Moon className="w-4 h-4 text-indigo-600" />
-                  <span className="hidden xl:inline text-[11px] font-medium text-indigo-600">Dark</span>
-                </>
+                <Moon className="w-4.5 h-4.5 text-indigo-600" />
               )}
             </button>
 
-            {/* Live Subscription Status Badge & Countdown */}
-            {user && (
-              <div
-                className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl border transition-all ${
-                  isExpiringSoon
-                    ? 'bg-linear-to-r from-rose-100 via-amber-100 to-slate-100 dark:from-rose-950/60 dark:via-amber-950/40 dark:to-slate-900 border-rose-300 dark:border-rose-500/50 text-rose-800 dark:text-rose-200 shadow-xs'
-                    : 'bg-slate-100 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200'
+            {/* Icon-Only User Trigger Button & Dropdown Container */}
+            <div className="relative" ref={profileMenuRef}>
+              <button
+                type="button"
+                onClick={() => setIsDropdownOpen((prev) => !prev)}
+                aria-expanded={isDropdownOpen}
+                aria-haspopup="true"
+                aria-label="User Account Menu"
+                title={user?.user ? `${user.user} (Account Menu)` : 'Account Menu'}
+                className={`w-10 h-10 rounded-xl flex items-center justify-center relative cursor-pointer transition-all active:scale-95 shrink-0 border ${
+                  isDropdownOpen
+                    ? 'bg-cyan-500/15 border-cyan-500/50 text-cyan-600 dark:text-cyan-400 ring-2 ring-cyan-500/20 shadow-lg shadow-cyan-500/10'
+                    : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border-slate-200/80 shadow-xs dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-white dark:border-slate-800 dark:shadow-none'
                 }`}
               >
-                {/* Plan Badge */}
+                {/* User Icon */}
+                <User className="w-5 h-5 transition-colors" />
+
+                {/* Small Green Active Status Dot */}
+                <span
+                  className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#0B0F17]"
+                  title="Active Session"
+                />
+              </button>
+
+              {/* ========================================================= */}
+              {/* 3. Interactive User Profile Dropdown Card                 */}
+              {/* ========================================================= */}
+              {isDropdownOpen && (
                 <div
-                  className={`flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-bold border ${
-                    isYearly
-                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/30'
-                      : isTrial
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/30'
-                      : 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-400/30'
-                  }`}
+                  role="menu"
+                  aria-orientation="vertical"
+                  className="absolute right-0 top-full mt-2.5 sm:mt-3 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl shadow-2xl border border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#0E131F]/95 backdrop-blur-2xl z-50 text-slate-900 dark:text-slate-100 overflow-hidden ring-1 ring-slate-900/5 dark:ring-white/5 transition-all"
                 >
-                  {isYearly ? (
-                    <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500 dark:text-amber-400 shrink-0" />
-                  ) : (
-                    <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
-                  )}
-                  <span className="truncate max-w-[70px] sm:max-w-none">{planName}</span>
-                </div>
+                  {/* A. User Info Header */}
+                  <div className="p-3.5 sm:p-4 bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center gap-3">
+                    <div className="relative shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-linear-to-br from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20 font-bold text-sm">
+                        {user?.user ? (
+                          user.user.charAt(0).toUpperCase()
+                        ) : (
+                          <User className="w-5 h-5 text-white" />
+                        )}
+                      </div>
+                      <span
+                        className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#0E131F]"
+                        title="সক্রিয় সেশন (Active)"
+                      />
+                    </div>
 
-                {/* Countdown Display */}
-                <div className="flex items-center gap-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap">
-                  {isExpiringSoon ? (
-                    <div className="flex items-center gap-1 text-rose-600 dark:text-rose-300 font-bold">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 shrink-0 animate-bounce" />
-                      <span suppressHydrationWarning>
-                        {daysRemaining <= 0
-                          ? 'Expired'
-                          : daysRemaining === 1
-                          ? '1 Day Left'
-                          : `${daysRemaining}d Left`}
+                    <div className="flex-1 min-w-0 text-left">
+                      <div className="flex items-center gap-1.5">
+                        <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                          {user?.user || 'Dashboard User'}
+                        </h4>
+                        <span title="Verified Token Session" className="inline-flex shrink-0">
+                          <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span className="text-[11px] font-mono text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/20 px-1.5 py-0.5 rounded-md truncate max-w-[150px]">
+                          {maskedTokenDisplay}
+                        </span>
+                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                          Active
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* B. Subscription Status & Extend Box */}
+                  <div className="p-3 sm:p-3.5 mx-3 sm:mx-3.5 my-3 rounded-xl border transition-all bg-gradient-to-br from-slate-50 to-slate-100/60 dark:from-slate-900/90 dark:to-slate-800/50 border-slate-200/90 dark:border-slate-800">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="text-[11px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+                        Subscription Plan
                       </span>
+                      {/* Plan Badge */}
+                      <div
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold border ${
+                          isYearly
+                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/30'
+                            : isTrial
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/30'
+                            : 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-400/30'
+                        }`}
+                      >
+                        {isYearly ? (
+                          <Crown className="w-3 h-3 text-amber-500 dark:text-amber-400 shrink-0" />
+                        ) : (
+                          <Sparkles className="w-3 h-3 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                        )}
+                        <span className="truncate max-w-[110px]">{planName}</span>
+                      </div>
                     </div>
-                  ) : (
-                    <div className="flex items-center gap-1 text-slate-700 dark:text-slate-300 font-medium">
-                      <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
-                      <span suppressHydrationWarning>{daysRemaining}d Left</span>
+
+                    <div className="flex items-center justify-between gap-3">
+                      {/* Countdown Display */}
+                      <div className="flex items-center gap-1.5 text-xs font-semibold">
+                        {isExpiringSoon ? (
+                          <div className="flex items-center gap-1 text-rose-600 dark:text-rose-400 font-bold">
+                            <AlertTriangle className="w-4 h-4 text-amber-500 dark:text-amber-400 shrink-0 animate-bounce" />
+                            <span suppressHydrationWarning>
+                              {daysRemaining <= 0
+                                ? 'Expired'
+                                : daysRemaining === 1
+                                ? '1 Day Left'
+                                : `${daysRemaining}d Left`}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1 text-slate-700 dark:text-slate-300 font-medium">
+                            <Clock className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                            <span suppressHydrationWarning>{daysRemaining} Days Left</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Extend / Renew Button */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsDropdownOpen(false);
+                          handleOpenRenew();
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-xs ${
+                          isExpiringSoon
+                            ? 'bg-linear-to-r from-rose-500 to-amber-500 hover:brightness-110 text-slate-950 font-black animate-pulse'
+                            : 'bg-cyan-600 hover:bg-cyan-500 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950'
+                        }`}
+                        title="Upgrade or Extend Plan"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        <span>{isExpiringSoon ? 'Renew' : 'Extend'}</span>
+                      </button>
                     </div>
-                  )}
-                </div>
+                  </div>
 
-                {/* Quick Renew Button */}
-                {isExpiringSoon ? (
-                  <button
-                    type="button"
-                    onClick={handleOpenRenew}
-                    className="ml-0.5 px-2 py-0.5 rounded-lg bg-linear-to-r from-rose-500 to-amber-500 hover:brightness-110 text-slate-950 font-black text-[10px] uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer shadow-sm animate-pulse"
-                    title="Renew subscription"
-                  >
-                    <RefreshCw className="w-2.5 h-2.5" />
-                    <span className="hidden xs:inline">Renew</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleOpenRenew}
-                    className="ml-0.5 px-1.5 py-0.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 hover:text-slate-900 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-white font-medium text-[10px] hidden sm:inline-flex items-center gap-1 transition-colors cursor-pointer"
-                    title="Upgrade or Extend Plan"
-                  >
-                    <span>Extend</span>
-                  </button>
-                )}
-              </div>
-            )}
+                  {/* C. System Status Badge (BBT Secret Code Live / Setup) */}
+                  <div className="px-3 sm:px-3.5 mb-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDropdownOpen(false);
+                        onOpenApiModal();
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                        isLiveMode
+                          ? 'bg-emerald-500/10 hover:bg-emerald-500/15 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+                          : 'bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900/80 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                      }`}
+                      title={isLiveMode ? 'Live YouTube Data API Active' : 'Setup YouTube Data API Key'}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                            isLiveMode
+                              ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                              : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400'
+                          }`}
+                        >
+                          <Key className="w-3.5 h-3.5" />
+                        </div>
+                        <div className="text-left">
+                          <p className="leading-tight font-bold text-slate-900 dark:text-white">
+                            BBT Secret Code
+                          </p>
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                            {isLiveMode ? 'YouTube API Live Active' : 'Setup YouTube API Key'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span
+                          className={`w-2 h-2 rounded-full ${
+                            isLiveMode ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400 dark:bg-slate-500'
+                          }`}
+                        />
+                        <span className="text-[10px] font-bold">
+                          {isLiveMode ? 'Live' : 'Setup'}
+                        </span>
+                      </div>
+                    </button>
+                  </div>
 
-            {/* Authenticated User Identity Pill (Desktop XL) */}
-            {user && (
-              <div className="hidden xl:flex items-center gap-2 bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 text-left">
-                <div className="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-600 dark:text-cyan-300 shrink-0">
-                  <User className="w-3.5 h-3.5" />
-                </div>
-                <div className="flex flex-col text-left">
-                  <span className="text-[11px] font-semibold text-slate-800 dark:text-slate-200 leading-none truncate max-w-[110px]">
-                    {user.user}
-                  </span>
-                  <span className="text-[9px] font-mono text-cyan-600 dark:text-cyan-400/80 leading-none mt-0.5">
-                    {user.maskedToken || user.token}
-                  </span>
-                </div>
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 ml-0.5 shrink-0" />
-              </div>
-            )}
+                  {/* D. Saved Videos Button */}
+                  <div className="px-3 sm:px-3.5 mb-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDropdownOpen(false);
+                        onToggleSaved();
+                      }}
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                        showSavedOnly
+                          ? 'bg-amber-500/15 hover:bg-amber-500/20 border-amber-500/40 text-amber-800 dark:text-amber-300'
+                          : 'bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900/80 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                      }`}
+                      title={`Saved Videos (${savedCount})`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                            showSavedOnly
+                              ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
+                              : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                          }`}
+                        >
+                          <Bookmark
+                            className={`w-3.5 h-3.5 ${
+                              showSavedOnly
+                                ? 'fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400'
+                                : ''
+                            }`}
+                          />
+                        </div>
+                        <div className="text-left">
+                          <p className="leading-tight font-bold text-slate-900 dark:text-white">
+                            Saved Videos
+                          </p>
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                            {showSavedOnly ? 'Showing saved items' : 'View bookmarked items'}
+                          </p>
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none ${
+                          showSavedOnly
+                            ? 'bg-amber-400/30 text-amber-900 dark:text-amber-200'
+                            : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                        }`}
+                      >
+                        Saved {savedCount}
+                      </span>
+                    </button>
+                  </div>
 
-            {/* Logout Button */}
-            <button
-              onClick={onLogout}
-              title="টোকেন সেশন শেষ করুন ও লগআউট হন"
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 hover:text-rose-700 dark:hover:text-rose-200 border border-rose-300 dark:border-rose-500/30 transition-all cursor-pointer active:scale-95 shrink-0"
-            >
-              <LogOut className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">লগআউট</span>
-              <span className="sm:hidden text-[11px]">Exit</span>
-            </button>
+                  {/* E. Footer Action: Logout Button */}
+                  <div className="p-3 sm:p-3.5 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsDropdownOpen(false);
+                        onLogout();
+                      }}
+                      title="টোকেন সেশন শেষ করুন ও লগআউট হন"
+                      className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 border border-rose-300/80 dark:border-rose-500/30 transition-all cursor-pointer active:scale-98 shadow-xs"
+                    >
+                      <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                      <span>লগআউট (Logout)</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>

@@ -33,7 +33,7 @@ import {
   setLiveSearchTopic,
   setLiveRegionCode,
   setIsApiModalOpen,
-  setIsCodeModalOpen,
+  
   selectFilteredVideos,
   selectDisplayedVideos,
   selectKpiStats,
@@ -50,7 +50,7 @@ import {
   VideoTable,
   VideoModal,
   ApiKeyModal,
-  CodeModal,
+  
 } from '@/components/dashboard';
 
 export default function DashboardPage(): React.JSX.Element {
@@ -166,7 +166,6 @@ export default function DashboardPage(): React.JSX.Element {
         showSavedOnly={videoState.showSavedOnly}
         isLiveMode={videoState.isLiveMode}
         onToggleSaved={() => dispatch(toggleSavedOnly())}
-        onOpenCodeModal={() => dispatch(setIsCodeModalOpen(true))}
         onOpenApiModal={() => dispatch(setIsApiModalOpen(true))}
         onLogout={handleLogout}
       />
@@ -324,11 +323,6 @@ export default function DashboardPage(): React.JSX.Element {
         onResetToDemo={handleResetToRealDefault}
       />
 
-      {/* Algorithm & Backend Code Guide Modal */}
-      <CodeModal
-        isOpen={videoState.isCodeModalOpen}
-        onClose={() => dispatch(setIsCodeModalOpen(false))}
-      />
     </div>
   );
 }

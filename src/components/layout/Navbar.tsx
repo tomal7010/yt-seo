@@ -25,6 +25,7 @@ import {
   type PlanDetails,
 } from '../subscription/SubscriptionOrderModal';
 import { SUBSCRIPTION_PLANS } from '../subscription/SubscriptionPlans';
+import Link from 'next/link';
 
 interface NavbarProps {
   savedCount: number;
@@ -126,6 +127,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* ========================================================= */}
           {/* 1. Left Side: Brand Logo, Title & Pro Radar Badge        */}
           {/* ========================================================= */}
+
+          <Link href="/" className="min-w-0 block cursor-pointer">
           <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
             {/* Flame Logo with Gradient & Glow */}
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-linear-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0 ring-1 ring-cyan-300/30">
@@ -133,6 +136,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Brand Title & PRO Radar Badge */}
+            
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <span className="text-sm sm:text-base md:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
@@ -146,7 +150,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Viral & Outlier Analytics
               </p>
             </div>
-          </div>
+
+          </div>          
+          </Link>
 
           {/* ========================================================= */}
           {/* 2. Right Side: Only Theme Toggle + Icon-Only User Button */}

@@ -12,6 +12,9 @@ import type {
   SortByFilter,
   ViewMode,
   KpiStats,
+  TrendingKeywordItem,
+  TrendingKeywordRegionFilter,
+  KeywordSeoMetrics,
 } from '@/types';
 import {
   fetchYouTubeVideosService,
@@ -55,7 +58,20 @@ export interface VideoState {
   isLoadingLive: boolean;
   apiError: string | null;
   isApiModalOpen: boolean;
-  
+
+  // Live YouTube Trending Keywords Radar
+  trendingKeywords: TrendingKeywordItem[];
+  trendingLoading: boolean;
+  trendingError: string | null;
+  selectedKeywordRegion: TrendingKeywordRegionFilter;
+  selectedKeywordCategory: string;
+  isTrendingModalOpen: boolean;
+
+  // Custom Keyword Search & SEO Analysis
+  keywordSearchQuery: string;
+  searchedKeywordMetrics: KeywordSeoMetrics | null;
+  relatedKeywords: TrendingKeywordItem[];
+  isAnalyzingKeyword: boolean;
 }
 
 const initialState: VideoState = {
@@ -85,7 +101,18 @@ const initialState: VideoState = {
   isLoadingLive: false,
   apiError: null,
   isApiModalOpen: false,
-  
+
+  trendingKeywords: [],
+  trendingLoading: false,
+  trendingError: null,
+  selectedKeywordRegion: 'ALL',
+  selectedKeywordCategory: 'All',
+  isTrendingModalOpen: false,
+
+  keywordSearchQuery: '',
+  searchedKeywordMetrics: null,
+  relatedKeywords: [],
+  isAnalyzingKeyword: false,
 };
 
 /**
@@ -144,6 +171,48 @@ export const fetchSingleVideoThunk = createAsyncThunk<
     return item;
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Failed to fetch video breakdown';
+    return rejectWithValue(msg);
+  }
+});
+
+/**
+ * Async Thunk: Fetch Live Trending Keywords Radar & Custom Keyword SEO Research from /api/trending-keywords
+ */
+export const fetchTrendingKeywordsThunk = createAsyncThunk<
+  {
+    keywords: TrendingKeywordItem[];
+    overview?: KeywordSeoMetrics;
+    searchedKeyword?: string;
+  },
+  { query?: string; region?: TrendingKeywordRegionFilter; category?: string } | undefined,
+  { state: { video: VideoState }; rejectValue: string }
+>('video/fetchTrendingKeywords', async (params, { getState, rejectWithValue }) => {
+  const { video } = getState();
+  const region = params?.region ?? video.selectedKeywordRegion ?? 'ALL';
+  const category = params?.category ?? video.selectedKeywordCategory ?? 'All';
+  const query = params?.query !== undefined ? params.query : video.keywordSearchQuery;
+
+  try {
+    let url = `/api/trending-keywords?region=${encodeURIComponent(region)}&category=${encodeURIComponent(category)}`;
+    if (query && query.trim()) {
+      url += `&q=${encodeURIComponent(query.trim())}`;
+    }
+
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch trending keywords: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return {
+      keywords: (data.keywords as TrendingKeywordItem[]) || [],
+      overview: data.overview as KeywordSeoMetrics | undefined,
+      searchedKeyword: data.searchedKeyword as string | undefined,
+    };
+  } catch (err: unknown) {
+    const msg =
+      err instanceof Error
+        ? err.message
+        : 'ট্রেন্ডিং কিওয়ার্ড লোড করতে সমস্যা হয়েছে।';
     return rejectWithValue(msg);
   }
 });
@@ -283,6 +352,30 @@ export const videoSlice = createSlice({
     setIsApiModalOpen: (state, action: PayloadAction<boolean>) => {
       state.isApiModalOpen = action.payload;
     },
+
+    // Trending Keywords Radar Reducers
+    setSelectedKeywordRegion: (
+      state,
+      action: PayloadAction<TrendingKeywordRegionFilter>
+    ) => {
+      state.selectedKeywordRegion = action.payload;
+    },
+    setSelectedKeywordCategory: (state, action: PayloadAction<string>) => {
+      state.selectedKeywordCategory = action.payload;
+    },
+    setIsTrendingModalOpen: (state, action: PayloadAction<boolean>) => {
+      state.isTrendingModalOpen = action.payload;
+    },
+
+    // Custom Keyword Research Reducers
+    setKeywordSearchQuery: (state, action: PayloadAction<string>) => {
+      state.keywordSearchQuery = action.payload;
+    },
+    clearSearchedKeywordMetrics: (state) => {
+      state.keywordSearchQuery = '';
+      state.searchedKeywordMetrics = null;
+      state.relatedKeywords = [];
+    },
  
     clearApiError: (state) => {
       state.apiError = null;
@@ -319,6 +412,29 @@ export const videoSlice = createSlice({
     builder.addCase(fetchSingleVideoThunk.fulfilled, (state, action) => {
       state.selectedVideo = action.payload;
     });
+
+    // 3. fetchTrendingKeywordsThunk
+    builder.addCase(fetchTrendingKeywordsThunk.pending, (state) => {
+      state.trendingLoading = true;
+      state.isAnalyzingKeyword = true;
+      state.trendingError = null;
+    });
+    builder.addCase(fetchTrendingKeywordsThunk.fulfilled, (state, action) => {
+      state.trendingLoading = false;
+      state.isAnalyzingKeyword = false;
+      state.trendingError = null;
+      if (action.payload.searchedKeyword) {
+        state.searchedKeywordMetrics = action.payload.overview || null;
+        state.relatedKeywords = action.payload.keywords;
+      } else {
+        state.trendingKeywords = action.payload.keywords;
+      }
+    });
+    builder.addCase(fetchTrendingKeywordsThunk.rejected, (state, action) => {
+      state.trendingLoading = false;
+      state.isAnalyzingKeyword = false;
+      state.trendingError = action.payload || 'ট্রেন্ডিং কিওয়ার্ড লোড করা যায়নি।';
+    });
   },
 });
 
@@ -345,7 +461,11 @@ export const {
   setLiveSearchTopic,
   setLiveRegionCode,
   setIsApiModalOpen,
-  
+  setSelectedKeywordRegion,
+  setSelectedKeywordCategory,
+  setIsTrendingModalOpen,
+  setKeywordSearchQuery,
+  clearSearchedKeywordMetrics,
   clearApiError,
 } = videoSlice.actions;
 
@@ -388,12 +508,27 @@ export const selectFilteredVideos = createSelector(
 
         // Search Query Filter
         if (searchQuery.trim() !== '') {
-          const q = searchQuery.toLowerCase();
+          const q = searchQuery.toLowerCase().trim();
           const matchTitle = v.title.toLowerCase().includes(q);
           const matchChannel = v.channelName.toLowerCase().includes(q);
+          const matchCategory = v.category.toLowerCase().includes(q);
           const matchTags = v.tags.some((t) => t.toLowerCase().includes(q));
           const matchId = v.id.toLowerCase() === q;
-          if (!matchTitle && !matchChannel && !matchTags && !matchId) return false;
+          if (!matchTitle && !matchChannel && !matchCategory && !matchTags && !matchId) {
+            // Fuzzy / Word-level fallback for multi-word queries
+            const tokens = q.split(/\s+/).filter((w) => w.length > 2);
+            if (tokens.length > 1) {
+              const tokenMatch = tokens.some(
+                (t) =>
+                  v.title.toLowerCase().includes(t) ||
+                  v.tags.some((tag) => tag.toLowerCase().includes(t)) ||
+                  v.category.toLowerCase().includes(t)
+              );
+              if (!tokenMatch) return false;
+            } else {
+              return false;
+            }
+          }
         }
 
         // Timeframe Filter
@@ -469,5 +604,35 @@ export const selectHasActiveFilters = createSelector(
     );
   }
 );
+
+export const selectTrendingKeywords = (state: { video: VideoState }) =>
+  state.video.trendingKeywords;
+
+export const selectTrendingLoading = (state: { video: VideoState }) =>
+  state.video.trendingLoading;
+
+export const selectTrendingError = (state: { video: VideoState }) =>
+  state.video.trendingError;
+
+export const selectSelectedKeywordRegion = (state: { video: VideoState }) =>
+  state.video.selectedKeywordRegion;
+
+export const selectSelectedKeywordCategory = (state: { video: VideoState }) =>
+  state.video.selectedKeywordCategory;
+
+export const selectIsTrendingModalOpen = (state: { video: VideoState }) =>
+  state.video.isTrendingModalOpen;
+
+export const selectKeywordSearchQuery = (state: { video: VideoState }) =>
+  state.video.keywordSearchQuery;
+
+export const selectSearchedKeywordMetrics = (state: { video: VideoState }) =>
+  state.video.searchedKeywordMetrics;
+
+export const selectRelatedKeywords = (state: { video: VideoState }) =>
+  state.video.relatedKeywords;
+
+export const selectIsAnalyzingKeyword = (state: { video: VideoState }) =>
+  state.video.isAnalyzingKeyword;
 
 export default videoSlice.reducer;

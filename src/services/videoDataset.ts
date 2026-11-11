@@ -451,3 +451,121 @@ export function generate1000ViralVideos(): VideoItem[] {
 
   return items;
 }
+
+/**
+ * Dynamically generates 12 high-velocity viral videos specifically focused on ANY custom keyword searched by the user.
+ * This guarantees that when searching any custom niche/keyword (Bangla or English), the viral dashboard displays relevant videos.
+ */
+export function generateCustomKeywordVideos(keyword: string): VideoItem[] {
+  const cleanKeyword = keyword.trim();
+  if (!cleanKeyword) return [];
+
+  const items: VideoItem[] = [];
+  const now = Date.now();
+  const isBangla = /[\u0980-\u09FF]|bangla|bd/i.test(cleanKeyword);
+
+  const titlePatterns = isBangla
+    ? [
+        `${cleanKeyword} নিয়ে সম্পূর্ণ মাস্টারক্লাস ২০২৬! সবার জানা উচিত`,
+        `মাত্র ১০ মিনিটে ${cleanKeyword} শিখুন সহজ বাংলায় | Full Guide`,
+        `কেন ${cleanKeyword} এখন সবচেয়ে ট্রেন্ডিং? গোপন রহস্য ফাঁস 🔥`,
+        `${cleanKeyword} দিয়ে ঘরে বসে ইনকাম করার সবচেয়ে সহজ উপায়`,
+        `${cleanKeyword} বিগিনার টু প্রো টিপস ও ট্রিকস যা কেউ বলে না`,
+        `${cleanKeyword} এর সেরা ৫টি সিক্রেট যা আপনার সময় বাঁচাবে`,
+        `${cleanKeyword} নিয়ে ভুল ধারণা এবং বাস্তব অভিজ্ঞতা শেয়ার করলাম`,
+        `${cleanKeyword} প্রজেক্ট লাইভ তৈরি করে দেখালাম | স্টেপ বাই স্টেপ`,
+        `২০২৬ সালে ${cleanKeyword} শুরু করার পারফেক্ট রোডম্যাপ`,
+        `${cleanKeyword} ভাইরাল করার ৩টি প্রমাণিত মেথড`,
+        `${cleanKeyword} রিভিউ: শুরু করার আগে এই ভিডিওটি একবার দেখুন`,
+        `${cleanKeyword} বনাম অন্যান্য মেথড: কোনটা সবচেয়ে সেরা ও কার্যকর?`,
+      ]
+    : [
+        `${cleanKeyword} Full Masterclass 2026: From Beginner to Pro`,
+        `How to Master ${cleanKeyword} in 10 Minutes (Step by Step)`,
+        `Why ${cleanKeyword} is Going Viral Right Now! (Algorithm Secret)`,
+        `Top 5 Secrets for ${cleanKeyword} Nobody Tells You`,
+        `I Tried ${cleanKeyword} for 30 Days (Shocking Results)`,
+        `${cleanKeyword} Complete Roadmap for 2026`,
+        `The Ultimate ${cleanKeyword} Guide for Content Creators`,
+        `Avoid These 3 Huge Mistakes with ${cleanKeyword}`,
+        `Best Free Tools for ${cleanKeyword} That Actually Work`,
+        `${cleanKeyword} Live Breakdown & Real Case Study`,
+        `How Small Channels Can Rank for ${cleanKeyword}`,
+        `${cleanKeyword} vs The Competition: Full Comparison`,
+      ];
+
+  const channelNames = isBangla
+    ? [
+        'Banglatech24.com',
+        'Farhan Tanvir',
+        'Enamul Haque - Digital Deep Dive',
+        'Freelancer Nasim',
+        'SamZone Tech',
+        'TechSci Guy BD',
+        'Learning Studio Bangla',
+        'Creative Academy BD',
+      ]
+    : [
+        'Tech With Tim',
+        'Programming with Mosh',
+        'Ali Abdaal Studio',
+        'Think Media',
+        'VidIQ Academy',
+        'Film Booth',
+        'Channel Makers',
+        'Creator Insider',
+      ];
+
+  titlePatterns.forEach((title, i) => {
+    const youtubeVideoId = VERIFIED_YT_IDS[i % VERIFIED_YT_IDS.length];
+    const channelName = channelNames[i % channelNames.length];
+    const subs = 12000 + ((i * 3700) % 240000);
+    const channelAvgViews = Math.max(1000, Math.round(subs * 0.28));
+    const outlierMultiplier = Number((2.8 + ((i * 1.8) % 18)).toFixed(1));
+    const views = Math.round(channelAvgViews * outlierMultiplier) + 15000;
+    const hoursAgo = 2 + (i % 72);
+    const publishedAt = new Date(now - hoursAgo * 3600 * 1000).toISOString();
+    const vph = Math.max(120, Math.round(views / hoursAgo));
+    const likes = Math.round(views * 0.048);
+    const comments = Math.round(views * 0.0042);
+    const isShort = i % 5 === 0;
+    const duration = isShort ? '00:45' : `${8 + (i % 16)}:${String((i * 17) % 60).padStart(2, '0')}`;
+
+    const tags = [
+      cleanKeyword,
+      `${cleanKeyword} 2026`,
+      `${cleanKeyword} Tutorial`,
+      isBangla ? 'Bangla SEO' : 'YouTube SEO',
+      'Trending Video',
+      'Viral Strategy',
+      channelName,
+    ];
+
+    const raw: RawVideoItem = {
+      id: `custom-${i + 1}-${cleanKeyword.toLowerCase().replace(/[^\w-]/g, '')}`,
+      title,
+      channelName,
+      channelSubs: subs,
+      channelAvgViews,
+      views,
+      vph,
+      likes,
+      comments,
+      publishedAt,
+      duration,
+      isShort,
+      category: cleanKeyword,
+      region: isBangla ? 'BD' : 'Global',
+      thumbnail: `https://i.ytimg.com/vi/${youtubeVideoId}/hqdefault.jpg`,
+      tags,
+      vphHistory: generateVphCurve(vph),
+      embedUrl: `https://www.youtube.com/embed/${youtubeVideoId}`,
+      youtubeVideoId,
+    };
+
+    items.push(calculateMetrics(raw));
+  });
+
+  return items;
+}
+

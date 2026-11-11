@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Flame,
   Bookmark,
-  Key,
   LogOut,
   ShieldCheck,
   User,
@@ -19,6 +18,7 @@ import {
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleTheme } from '@/store/slices/themeSlice';
 import { fetchSubscriptionPlans } from '@/store/slices/planSlice';
+import { logout } from '@/store/slices/authSlice';
 import { calculateDaysRemaining, maskToken } from '@/services/tokenAuth';
 import {
   SubscriptionOrderModal,
@@ -26,24 +26,23 @@ import {
 } from '../subscription/SubscriptionOrderModal';
 import { SUBSCRIPTION_PLANS } from '../subscription/SubscriptionPlans';
 import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
 
 interface NavbarProps {
-  savedCount: number;
-  showSavedOnly: boolean;
-  isLiveMode: boolean;
-  onToggleSaved: () => void;
-  onOpenApiModal: () => void;
-  onLogout: () => void;
+  savedCount?: number;
+  showSavedOnly?: boolean;
+  onToggleSaved?: () => void;
+  onLogout?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  savedCount,
-  showSavedOnly,
-  isLiveMode,
-  onToggleSaved,
-  onOpenApiModal,
+  savedCount = 0,
+  showSavedOnly = false,
+  onToggleSaved = () => {},
   onLogout,
 }) => {
+  const router = useRouter();
+  const pathname = usePathname();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const theme = useAppSelector((state) => state.theme.theme);
@@ -152,6 +151,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
           </div>          
+          </Link>
+
+          {/* Top Center Navigation: YouTube SEO Studio */}
+          <Link
+            href="/youtube-seo"
+            className={`hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer shadow-xs active:scale-95 ${
+              pathname === '/youtube-seo'
+                ? 'bg-cyan-500 text-slate-950 border-cyan-400 font-black shadow-cyan-500/20'
+                : 'bg-linear-to-r from-amber-500/10 via-rose-500/10 to-cyan-500/10 hover:from-amber-500/20 hover:to-cyan-500/20 border-amber-500/30 text-slate-800 dark:text-slate-200'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <span>YouTube SEO</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25">
+              PRO
+            </span>
           </Link>
 
           {/* ========================================================= */}
@@ -315,50 +330,38 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                   </div>
 
-                  {/* C. System Status Badge (BBT Secret Code Live / Setup) */}
+                  {/* YouTube SEO Dedicated Navigation Item */}
                   <div className="px-3 sm:px-3.5 mb-2">
                     <button
                       type="button"
                       onClick={() => {
                         setIsDropdownOpen(false);
-                        onOpenApiModal();
+                        router.push('/youtube-seo');
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
-                        isLiveMode
-                          ? 'bg-emerald-500/10 hover:bg-emerald-500/15 border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
-                          : 'bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900/80 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                        pathname === '/youtube-seo'
+                          ? 'bg-cyan-500/15 hover:bg-cyan-500/20 border-cyan-500/40 text-cyan-800 dark:text-cyan-300'
+                          : 'bg-linear-to-r from-amber-500/10 via-rose-500/10 to-cyan-500/10 hover:from-amber-500/20 hover:to-cyan-500/20 border-amber-500/30 text-slate-900 dark:text-white'
                       }`}
-                      title={isLiveMode ? 'Live YouTube Data API Active' : 'Setup YouTube Data API Key'}
+                      title="ইউটিউব এসইও টুলস ও কিওয়ার্ড রাডার খুলুন"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                            isLiveMode
-                              ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                              : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400'
-                          }`}
-                        >
-                          <Key className="w-3.5 h-3.5" />
+                        <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 bg-linear-to-br from-amber-500 to-rose-500 text-white shadow-xs">
+                          <Sparkles className="w-3.5 h-3.5 text-white" />
                         </div>
                         <div className="text-left">
-                          <p className="leading-tight font-bold text-slate-900 dark:text-white">
-                            BBT Secret Code
+                          <p className="leading-tight font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                            <span>YouTube SEO</span>
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-cyan-500 text-slate-950">
+                              PRO
+                            </span>
                           </p>
                           <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                            {isLiveMode ? 'YouTube API Live Active' : 'Setup YouTube API Key'}
+                            কীওয়ার্ড রাডার, ট্যাগ ও টাইটেল চেকার
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span
-                          className={`w-2 h-2 rounded-full ${
-                            isLiveMode ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400 dark:bg-slate-500'
-                          }`}
-                        />
-                        <span className="text-[10px] font-bold">
-                          {isLiveMode ? 'Live' : 'Setup'}
-                        </span>
-                      </div>
+                      <span className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400">→</span>
                     </button>
                   </div>
 
@@ -420,7 +423,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                       type="button"
                       onClick={() => {
                         setIsDropdownOpen(false);
-                        onLogout();
+                        if (onLogout) {
+                          onLogout();
+                        } else {
+                          dispatch(logout());
+                          router.replace('/');
+                        }
                       }}
                       title="টোকেন সেশন শেষ করুন ও লগআউট হন"
                       className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 border border-rose-300/80 dark:border-rose-500/30 transition-all cursor-pointer active:scale-98 shadow-xs"

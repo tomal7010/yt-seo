@@ -148,3 +148,66 @@ export interface QuickTopic {
   label: string;
   value: string;
 }
+
+// ==========================================
+// Live Trending Keywords Radar Types
+// ==========================================
+
+export type TrendingKeywordRegion = 'BD' | 'GLOBAL';
+export type TrendingKeywordRegionFilter = 'ALL' | 'BD' | 'GLOBAL';
+export type TrendingKeywordCompetition = 'Low' | 'Medium' | 'High';
+export type TrendingKeywordVelocity = 'Breakout' | 'Rising' | 'Hot';
+
+export type TrendingKeywordCategory =
+  | 'All'
+  | 'Tech & AI'
+  | 'Gaming'
+  | 'Vlog & Lifestyle'
+  | 'News & Current Affairs'
+  | 'Entertainment'
+  | 'Education'
+  | 'Shorts';
+
+export interface KeywordSeoMetrics {
+  keyword: string;
+  category: string;
+  region: TrendingKeywordRegion;
+  searchVolume: string; // e.g. "185K/mo"
+  growth: string;       // e.g. "+380%"
+  competition: TrendingKeywordCompetition;
+  seoDifficulty: number; // 1-100 (lower means easier to rank)
+  viralPotentialScore: number; // 1-100
+  opportunityScore: number; // 1-100
+  velocity: TrendingKeywordVelocity;
+  recommendedTags: string[]; // 10-15 high-ranking copyable tags
+}
+
+export interface TrendingKeywordItem {
+  id: string;
+  keyword: string;
+  category: string;
+  region: TrendingKeywordRegion;
+  searchVolume: string; // e.g. "245K/day"
+  growth: string;       // e.g. "+420%"
+  competition: TrendingKeywordCompetition;
+  seoDifficulty?: number; // 1-100
+  viralPotentialScore: number; // 1-100
+  opportunityScore?: number; // 1-100
+  velocity: TrendingKeywordVelocity;
+  tags?: string[];
+  recommendedTags?: string[];
+  sampleVideoTitle?: string;
+  monthlySearches?: number;
+}
+
+export interface KeywordResearchApiResponse {
+  success: boolean;
+  total: number;
+  region: TrendingKeywordRegionFilter;
+  category: string;
+  searchedKeyword?: string;
+  overview?: KeywordSeoMetrics;
+  keywords: TrendingKeywordItem[];
+  updatedAt: string;
+}
+

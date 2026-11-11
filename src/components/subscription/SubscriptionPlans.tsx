@@ -6,7 +6,6 @@ import {
   Sparkles,
   Zap,
   Crown,
-  ArrowRight,
   RefreshCw,
   MessageCircle,
   Send,
@@ -24,7 +23,7 @@ interface SubscriptionPlansProps {
 }
 
 export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
-  onSelectPlan,
+  onSelectPlan: _onSelectPlan,
   className = '',
   isCompact = false,
 }) => {

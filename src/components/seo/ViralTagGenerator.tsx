@@ -1,0 +1,303 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  Tag,
+  Copy,
+  Check,
+  Sparkles,
+  Hash,
+  Video,
+  ExternalLink,
+} from 'lucide-react';
+
+interface ViralTagGeneratorProps {
+  onNavigateToDashboard?: (keyword: string) => void;
+}
+
+export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
+  onNavigateToDashboard,
+}) => {
+  const [topicInput, setTopicInput] = useState('AI Video Editing');
+  const [include2026, setInclude2026] = useState(true);
+  const [includeBangla, setIncludeBangla] = useState(true);
+  const [includeIntent, setIncludeIntent] = useState(true);
+  const [generatedTags, setGeneratedTags] = useState<string[]>(() =>
+    generateTagsForTopic('AI Video Editing', true, true, true)
+  );
+  const [copiedType, setCopiedType] = useState<'comma' | 'hashtag' | null>(null);
+  const [copiedSingleTag, setCopiedSingleTag] = useState<string | null>(null);
+
+  function generateTagsForTopic(
+    topic: string,
+    use2026: boolean,
+    useBangla: boolean,
+    useIntent: boolean
+  ): string[] {
+    const raw = topic.trim();
+    if (!raw) return [];
+
+    const isBanglaText = /[\u0980-\u09FF]/i.test(raw);
+    const tagsSet = new Set<string>();
+
+    // 1. Exact & Year Variants
+    tagsSet.add(raw);
+    if (use2026) {
+      tagsSet.add(`${raw} 2026`);
+      if (useBangla || isBanglaText) tagsSet.add(`${raw} ২০২৬`);
+    }
+
+    // 2. Intent Modifiers
+    if (useIntent) {
+      tagsSet.add(`${raw} Tutorial`);
+      tagsSet.add(`${raw} Guide`);
+      tagsSet.add(`${raw} Tips and Tricks`);
+      tagsSet.add(`How to ${raw}`);
+      tagsSet.add(`Best ${raw}`);
+      tagsSet.add(`${raw} Step by Step`);
+      tagsSet.add(`${raw} for Beginners`);
+    }
+
+    // 3. Language & Regional Modifiers
+    if (useBangla || isBanglaText) {
+      tagsSet.add(`${raw} Bangla`);
+      tagsSet.add(`${raw} বাংলা টিউটোরিয়াল`);
+      tagsSet.add(`${raw} সহজ নিয়ম`);
+      tagsSet.add(`${raw} ইনকাম ট্রিকস`);
+      tagsSet.add(`${raw} বাংলাদেশ`);
+      tagsSet.add(`Bangla ${raw}`);
+    }
+
+    // 4. Algorithm & SEO Catchers
+    tagsSet.add(`${raw} Viral`);
+    tagsSet.add(`${raw} Course`);
+    tagsSet.add(`YouTube SEO ${raw}`);
+    tagsSet.add('YouTube Trending');
+    tagsSet.add('Viral Video 2026');
+
+    return Array.from(tagsSet).slice(0, 22);
+  }
+
+  const handleGenerate = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!topicInput.trim()) return;
+    const tags = generateTagsForTopic(topicInput, include2026, includeBangla, includeIntent);
+    setGeneratedTags(tags);
+  };
+
+  const formattedCommaTags = generatedTags.join(', ');
+  const characterCount = formattedCommaTags.length;
+  const isOverLimit = characterCount > 500;
+
+  const handleCopyComma = () => {
+    navigator.clipboard.writeText(formattedCommaTags);
+    setCopiedType('comma');
+    setTimeout(() => setCopiedType(null), 2200);
+  };
+
+  const handleCopyHashtags = () => {
+    const hashtags = generatedTags.map((t) => {
+      const clean = t.replace(/\s+/g, '');
+      return clean.startsWith('#') ? clean : `#${clean}`;
+    });
+    navigator.clipboard.writeText(hashtags.join(' '));
+    setCopiedType('hashtag');
+    setTimeout(() => setCopiedType(null), 2200);
+  };
+
+  const handleCopySingle = (tag: string) => {
+    navigator.clipboard.writeText(tag);
+    setCopiedSingleTag(tag);
+    setTimeout(() => setCopiedSingleTag(null), 1800);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* 1. Header Card & Input Form */}
+      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-cyan-500/20 via-blue-500/20 to-indigo-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0 shadow-sm">
+              <Tag className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <span>ইউটিউব ভাইরাল ট্যাগ জেনারেটর</span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border border-cyan-500/30">
+                  Tag Suite
+                </span>
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                যেকোনো ভিডিও টপিকের জন্য ইউটিউব অ্যালগরিদম ফ্রেন্ডলি হাই-র‍্যাঙ্কিং ট্যাগ তৈরি করুন
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Input & Generator Controls */}
+        <form onSubmit={handleGenerate} className="space-y-3 pt-1">
+          <div className="flex flex-col sm:flex-row gap-2.5 items-stretch">
+            <div className="relative flex-1">
+              <Tag className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-cyan-500" />
+              <input
+                type="text"
+                value={topicInput}
+                onChange={(e) => setTopicInput(e.target.value)}
+                placeholder="আপনার ভিডিওর বিষয়বস্তু লিখুন (যেমন: AI Video Editing, Bangla Natok, রান্নার রেসিপি)..."
+                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all font-sans"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={!topicInput.trim()}
+              className="px-6 py-3 rounded-2xl bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              <Sparkles className="w-4 h-4 text-slate-950" />
+              <span>ট্যাগ তৈরি করুন</span>
+            </button>
+          </div>
+
+          {/* Options Checkboxes */}
+          <div className="flex items-center gap-4 flex-wrap pt-1 text-xs text-slate-600 dark:text-slate-300">
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={include2026}
+                onChange={(e) => setInclude2026(e.target.checked)}
+                className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500 cursor-pointer"
+              />
+              <span className="font-semibold">২০২৬ / 2026 ট্যাগ যোগ করুন</span>
+            </label>
+
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeBangla}
+                onChange={(e) => setIncludeBangla(e.target.checked)}
+                className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500 cursor-pointer"
+              />
+              <span className="font-semibold">বাংলা ট্যাগ ও কিওয়ার্ড</span>
+            </label>
+
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeIntent}
+                onChange={(e) => setIncludeIntent(e.target.checked)}
+                className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500 cursor-pointer"
+              />
+              <span className="font-semibold">সার্চ ইন্টেন্ট (Tutorial, Guide, Tips)</span>
+            </label>
+          </div>
+        </form>
+      </div>
+
+      {/* 2. Output Box & Character Count Indicator */}
+      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
+        {/* Actions Bar & Character Length Tracker */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <span>মোট প্রস্তুত ট্যাগ:</span>
+              <strong className="text-cyan-600 dark:text-cyan-400 font-mono text-sm">
+                {generatedTags.length} টি
+              </strong>
+            </span>
+
+            {/* YouTube 500 Character Tag Limit Tracker */}
+            <div
+              className={`px-2.5 py-1 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 border ${
+                isOverLimit
+                  ? 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30'
+                  : characterCount > 450
+                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30'
+                  : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
+              }`}
+              title="ইউটিউব স্টুডিওতে সর্বোচ্চ ৫০০ ক্যারেক্টার ট্যাগ দেওয়া যায়"
+            >
+              <span>{characterCount} / 500 ক্যারেক্টার</span>
+              {isOverLimit && <span className="text-[10px] font-sans">(লিমিট অতিক্রম)</span>}
+            </div>
+          </div>
+
+          {/* 1-Click Copy Buttons */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={handleCopyComma}
+              className="px-4 py-2 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer"
+            >
+              {copiedType === 'comma' ? (
+                <>
+                  <Check className="w-3.5 h-3.5 stroke-3 text-slate-950" />
+                  <span>কমা দিয়ে সব ট্যাগ কপি হয়েছে!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5 text-slate-950" />
+                  <span>কমা দিয়ে সব ট্যাগ কপি (Studio Ready)</span>
+                </>
+              )}
+            </button>
+
+            <button
+              onClick={handleCopyHashtags}
+              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+            >
+              {copiedType === 'hashtag' ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-500 stroke-3" />
+                  <span>হ্যাশট্যাগ কপি হয়েছে!</span>
+                </>
+              ) : (
+                <>
+                  <Hash className="w-3.5 h-3.5 text-cyan-500" />
+                  <span>#হ্যাশট্যাগ আকারে</span>
+                </>
+              )}
+            </button>
+
+            {onNavigateToDashboard && (
+              <button
+                onClick={() => onNavigateToDashboard(topicInput)}
+                className="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center gap-1 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+                title="এই টপিকের ভাইরাল ভিডিও দেখুন"
+              >
+                <Video className="w-3.5 h-3.5 text-cyan-500" />
+                <span className="hidden sm:inline">ভিডিও ড্যাশবোর্ড</span>
+                <ExternalLink className="w-3 h-3 opacity-60" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Individual Interactive Tag Pills */}
+        <div className="flex items-center gap-2 flex-wrap pt-2">
+          {generatedTags.map((tag, idx) => (
+            <button
+              key={idx}
+              onClick={() => handleCopySingle(tag)}
+              className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-950/80 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/60 dark:hover:border-cyan-500/60 text-xs font-mono font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1.5 transition-all cursor-pointer group shadow-2xs active:scale-98"
+              title="কপি করতে ক্লিক করুন"
+            >
+              <span>{tag}</span>
+              {copiedSingleTag === tag ? (
+                <Check className="w-3 h-3 text-emerald-500 stroke-3" />
+              ) : (
+                <Copy className="w-2.5 h-2.5 opacity-40 group-hover:opacity-100 text-slate-400" />
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Tip Box */}
+        <div className="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-xs text-cyan-900 dark:text-cyan-300 flex items-start gap-2.5 mt-2">
+          <Sparkles className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong>প্রো-টিপ:</strong> উপরে <strong>&ldquo;কমা দিয়ে সব ট্যাগ কপি&rdquo;</strong> বাটনে ক্লিক করে সরাসরি YouTube Studio-এর <em>Tags</em> বক্সে পেস্ট করুন। একই সাথে ৩–৫টি মূল হ্যাশট্যাগ ভিডিওর Description বক্সে রেখে দিলে ভিডিও অ্যালগরিদমে দ্রুত সাজেস্ট হয়।
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,9 +1,9 @@
 import type { RawVideoItem, VideoItem, VphHistoryItem } from '@/types';
 import { calculateMetrics } from '../utils/metrics';
 import { parseISO8601Duration } from '../utils/formatters';
-import { generate1000ViralVideos } from './videoDataset';
+import { generate1000ViralVideos, generateCustomKeywordVideos } from './videoDataset';
 
-export { generate1000ViralVideos };
+export { generate1000ViralVideos, generateCustomKeywordVideos };
 
 // Cached in-memory catalog of 1,000 realistic YouTube viral videos
 let cachedViral1000: VideoItem[] | null = null;
@@ -731,7 +731,7 @@ async function fetchFreeRealVideos(query: string): Promise<{ videos: VideoItem[]
 
   // Filter pool if query matches topic or category and is not a default reset
   if (query && query !== 'ALL' && query !== 'Bangla' && query !== 'Bangla Tech Tutorial') {
-    const q = query.toLowerCase();
+    const q = query.toLowerCase().trim();
     const matched = pool.filter(
       (v) =>
         v.category.toLowerCase().includes(q) ||
@@ -739,8 +739,24 @@ async function fetchFreeRealVideos(query: string): Promise<{ videos: VideoItem[]
         v.channelName.toLowerCase().includes(q) ||
         v.tags.some((t) => t.toLowerCase().includes(q))
     );
+
     if (matched.length > 0) {
       pool = matched;
+    } else {
+      // Token-based matching
+      const tokens = q.split(/\s+/).filter((w) => w.length > 1);
+      const tokenMatched = pool.filter((v) =>
+        tokens.some(
+          (t) =>
+            v.title.toLowerCase().includes(t) ||
+            v.category.toLowerCase().includes(t) ||
+            v.tags.some((tag) => tag.toLowerCase().includes(t))
+        )
+      );
+
+      // Synthesize custom keyword viral videos so the grid is never empty
+      const customVideos = generateCustomKeywordVideos(query);
+      pool = [...customVideos, ...tokenMatched];
     }
   }
 

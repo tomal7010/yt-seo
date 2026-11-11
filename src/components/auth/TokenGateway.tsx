@@ -6,7 +6,6 @@ import {
   KeyRound,
   ArrowRight,
   CheckCircle2,
-  Lock,
   ShieldAlert,
   ShieldCheck,
   Loader2,

@@ -50,7 +50,6 @@ import {
   VideoTable,
   VideoModal,
   ApiKeyModal,
-  
 } from '@/components/dashboard';
 
 export default function DashboardPage(): React.JSX.Element {
@@ -96,8 +95,10 @@ export default function DashboardPage(): React.JSX.Element {
 
   // 4. Initial Real YouTube Videos Load
   useEffect(() => {
-    if (isAuthenticated && videoState.videos.length === 0) {
-      dispatch(fetchVideosThunk());
+    if (isAuthenticated) {
+      if (videoState.videos.length === 0) {
+        dispatch(fetchVideosThunk());
+      }
     }
   }, [isAuthenticated, videoState.videos.length, dispatch]);
 
@@ -164,9 +165,7 @@ export default function DashboardPage(): React.JSX.Element {
       <Navbar
         savedCount={videoState.savedVideos.length}
         showSavedOnly={videoState.showSavedOnly}
-        isLiveMode={videoState.isLiveMode}
         onToggleSaved={() => dispatch(toggleSavedOnly())}
-        onOpenApiModal={() => dispatch(setIsApiModalOpen(true))}
         onLogout={handleLogout}
       />
 

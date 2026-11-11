@@ -50,6 +50,7 @@ interface FilterBarProps {
   onResetFilters: () => void;
   viewMode: ViewMode;
   onViewModeChange: (val: ViewMode) => void;
+  onAnalyzeKeyword?: (val: string) => void;
 }
 
 export const FilterBar: React.FC<FilterBarProps> = ({
@@ -78,6 +79,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   onResetFilters,
   viewMode,
   onViewModeChange,
+  onAnalyzeKeyword,
 }) => {
   return (
     <div className="bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl backdrop-blur-xl transition-colors duration-250">
@@ -92,6 +94,9 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && searchQuery.trim()) {
                 onLiveSearch();
+                if (onAnalyzeKeyword) {
+                  onAnalyzeKeyword(searchQuery.trim());
+                }
               }
             }}
             placeholder="ভিডিও টাইটেল, ট্যাগ, চ্যানেল অথবা যেকোনো YouTube Video URL পেস্ট করুন..."
@@ -109,7 +114,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
         {/* Live Search Trigger button */}
         <button
-          onClick={onLiveSearch}
+          onClick={() => {
+            onLiveSearch();
+            if (onAnalyzeKeyword && searchQuery.trim()) {
+              onAnalyzeKeyword(searchQuery.trim());
+            }
+          }}
           disabled={isLoadingLive}
           className="px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
         >
@@ -125,6 +135,20 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             </>
           )}
         </button>
+
+        {/* Quick Keyword SEO Audit Button */}
+        {onAnalyzeKeyword && searchQuery.trim() && (
+          <button
+            type="button"
+            onClick={() => onAnalyzeKeyword(searchQuery.trim())}
+            className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
+            title="এই কিওয়ার্ডের SEO স্কোর ও ট্যাগ অ্যানালাইজ করুন"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-cyan-500" />
+            <span className="hidden sm:inline">কিওয়ার্ড</span>
+            <span>SEO অডিট</span>
+          </button>
+        )}
 
         {/* View Mode Toggle: Grid vs Table */}
         <div className="flex items-center rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1 shrink-0">

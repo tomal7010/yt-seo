@@ -53,6 +53,8 @@ export interface VideoState {
 
   // Live API & Modals
   apiKey: string;
+  regionCode: string;
+  radarTopicQuery: string;
   liveSearchTopic: string;
   liveRegionCode: string;
   isLoadingLive: boolean;
@@ -96,7 +98,9 @@ const initialState: VideoState = {
   visibleCount: PAGE_SIZE,
 
   apiKey: '',
-  liveSearchTopic: 'Bangla Tech Tutorial',
+  regionCode: 'BD',
+  radarTopicQuery: '',
+  liveSearchTopic: '',
   liveRegionCode: 'BD',
   isLoadingLive: false,
   apiError: null,
@@ -120,22 +124,44 @@ const initialState: VideoState = {
  */
 export const fetchVideosThunk = createAsyncThunk<
   { videos: VideoItem[]; isLiveApi: boolean; message?: string; singleVideo?: VideoItem },
-  { customQuery?: string; reset?: boolean } | undefined,
+  { customQuery?: string; regionCode?: string; reset?: boolean } | undefined,
   { state: { video: VideoState }; rejectValue: string }
 >('video/fetchVideos', async (params, { getState, rejectWithValue }) => {
   const { video } = getState();
+  const activeKey =
+    video.apiKey?.trim() ||
+    (typeof window !== 'undefined' ? localStorage.getItem('youtube_api_key')?.trim() : '') ||
+    process.env.NEXT_PUBLIC_YOUTUBE_API_KEY?.trim() ||
+    '';
+
+  if (!activeKey) {
+    return rejectWithValue('BBT Secret YT Code Required');
+  }
+
   const query = params?.reset
-    ? 'ALL'
+    ? ''
     : params?.customQuery !== undefined
     ? params.customQuery
-    : video.searchQuery || video.liveSearchTopic || 'Bangla';
+    : video.radarTopicQuery || video.liveSearchTopic || video.searchQuery || '';
+
+  const region = params?.reset
+    ? 'BD'
+    : params?.regionCode !== undefined
+    ? params.regionCode
+    : video.regionCode || video.liveRegionCode || 'BD';
 
   try {
     const result = await fetchYouTubeVideosService({
-      apiKey: video.apiKey,
+      apiKey: activeKey,
       searchTopic: query,
-      regionCode: params?.reset ? 'BD' : video.liveRegionCode,
+      regionCode: region,
     });
+
+    if (result.videos.length === 0 && result.message) {
+      if (!result.isLiveApi) {
+        return rejectWithValue(result.message);
+      }
+    }
 
     let singleVideo: VideoItem | undefined;
     if (result.videos.length === 1 && extractYouTubeVideoId(query)) {
@@ -166,8 +192,18 @@ export const fetchSingleVideoThunk = createAsyncThunk<
   { state: { video: VideoState }; rejectValue: string }
 >('video/fetchSingleVideo', async (videoId: string, { getState, rejectWithValue }) => {
   const { video } = getState();
+  const activeKey =
+    video.apiKey?.trim() ||
+    (typeof window !== 'undefined' ? localStorage.getItem('youtube_api_key')?.trim() : '') ||
+    process.env.NEXT_PUBLIC_YOUTUBE_API_KEY?.trim() ||
+    '';
+
+  if (!activeKey) {
+    return rejectWithValue('BBT Secret YT Code Required');
+  }
+
   try {
-    const item = await fetchRealVideoById(videoId, video.apiKey);
+    const item = await fetchRealVideoById(videoId, activeKey);
     return item;
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Failed to fetch video breakdown';
@@ -188,21 +224,38 @@ export const fetchTrendingKeywordsThunk = createAsyncThunk<
   { state: { video: VideoState }; rejectValue: string }
 >('video/fetchTrendingKeywords', async (params, { getState, rejectWithValue }) => {
   const { video } = getState();
+  const activeKey =
+    video.apiKey?.trim() ||
+    (typeof window !== 'undefined' ? localStorage.getItem('youtube_api_key')?.trim() : '') ||
+    process.env.NEXT_PUBLIC_YOUTUBE_API_KEY?.trim() ||
+    '';
+
+  if (!activeKey) {
+    return rejectWithValue('BBT Secret YT Code Required');
+  }
+
   const region = params?.region ?? video.selectedKeywordRegion ?? 'ALL';
   const category = params?.category ?? video.selectedKeywordCategory ?? 'All';
   const query = params?.query !== undefined ? params.query : video.keywordSearchQuery;
 
   try {
-    let url = `/api/trending-keywords?region=${encodeURIComponent(region)}&category=${encodeURIComponent(category)}`;
+    let url = `/api/trending-keywords?region=${encodeURIComponent(region)}&category=${encodeURIComponent(category)}&apiKey=${encodeURIComponent(activeKey)}`;
     if (query && query.trim()) {
       url += `&q=${encodeURIComponent(query.trim())}`;
     }
 
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch trending keywords: ${response.statusText}`);
-    }
+    const response = await fetch(url, {
+      headers: {
+        'x-youtube-api-key': activeKey,
+      },
+    });
+
     const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || `Failed to fetch trending keywords: ${response.statusText}`);
+    }
+
     return {
       keywords: (data.keywords as TrendingKeywordItem[]) || [],
       overview: data.overview as KeywordSeoMetrics | undefined,
@@ -322,31 +375,80 @@ export const videoSlice = createSlice({
       state.visibleCount = PAGE_SIZE;
     },
     setApiKey: (state, action: PayloadAction<string>) => {
-      state.apiKey = action.payload;
+      const cleanKey = action.payload.trim();
+      state.apiKey = cleanKey;
+      state.isLiveMode = Boolean(cleanKey);
       try {
         if (typeof window !== 'undefined') {
-          localStorage.setItem('youtube_api_key', action.payload.trim());
+          if (cleanKey) {
+            localStorage.setItem('youtube_api_key', cleanKey);
+          } else {
+            localStorage.removeItem('youtube_api_key');
+          }
+        }
+      } catch {
+        // Ignore
+      }
+      if (!cleanKey) {
+        state.videos = [];
+        state.trendingKeywords = [];
+        state.searchedKeywordMetrics = null;
+        state.relatedKeywords = [];
+      }
+    },
+    clearApiKey: (state) => {
+      state.apiKey = '';
+      state.isLiveMode = false;
+      state.videos = [];
+      state.trendingKeywords = [];
+      state.searchedKeywordMetrics = null;
+      state.relatedKeywords = [];
+      state.apiError = null;
+      state.error = null;
+      state.trendingError = null;
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('youtube_api_key');
         }
       } catch {
         // Ignore
       }
     },
     hydrateApiKeyFromStorage: (state) => {
+      let key = '';
       try {
         if (typeof window !== 'undefined') {
           const stored = localStorage.getItem('youtube_api_key');
           if (stored && stored.trim()) {
-            state.apiKey = stored.trim();
+            key = stored.trim();
           }
         }
       } catch {
         // Ignore
       }
+      if (!key) {
+        const envKey = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
+        if (typeof envKey === 'string' && envKey.trim()) {
+          key = envKey.trim();
+        }
+      }
+      state.apiKey = key;
+      state.isLiveMode = Boolean(key);
+    },
+    setRegionCode: (state, action: PayloadAction<string>) => {
+      state.regionCode = action.payload;
+      state.liveRegionCode = action.payload;
+    },
+    setRadarTopicQuery: (state, action: PayloadAction<string>) => {
+      state.radarTopicQuery = action.payload;
+      state.liveSearchTopic = action.payload;
     },
     setLiveSearchTopic: (state, action: PayloadAction<string>) => {
+      state.radarTopicQuery = action.payload;
       state.liveSearchTopic = action.payload;
     },
     setLiveRegionCode: (state, action: PayloadAction<string>) => {
+      state.regionCode = action.payload;
       state.liveRegionCode = action.payload;
     },
     setIsApiModalOpen: (state, action: PayloadAction<boolean>) => {
@@ -404,6 +506,7 @@ export const videoSlice = createSlice({
     builder.addCase(fetchVideosThunk.rejected, (state, action) => {
       state.isLoading = false;
       state.isLoadingLive = false;
+      state.videos = [];
       state.error = action.payload || 'ভিডিও ডেটা ফেচ করতে সমস্যা হয়েছে।';
       state.apiError = action.payload || 'API থেকে ডেটা আনতে সমস্যা হয়েছে।';
     });
@@ -433,6 +536,9 @@ export const videoSlice = createSlice({
     builder.addCase(fetchTrendingKeywordsThunk.rejected, (state, action) => {
       state.trendingLoading = false;
       state.isAnalyzingKeyword = false;
+      state.trendingKeywords = [];
+      state.searchedKeywordMetrics = null;
+      state.relatedKeywords = [];
       state.trendingError = action.payload || 'ট্রেন্ডিং কিওয়ার্ড লোড করা যায়নি।';
     });
   },
@@ -457,7 +563,10 @@ export const {
   showAllVideos,
   resetFilters,
   setApiKey,
+  clearApiKey,
   hydrateApiKeyFromStorage,
+  setRegionCode,
+  setRadarTopicQuery,
   setLiveSearchTopic,
   setLiveRegionCode,
   setIsApiModalOpen,

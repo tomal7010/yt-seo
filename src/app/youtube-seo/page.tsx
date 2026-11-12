@@ -21,6 +21,7 @@ import {
   Zap,
   ArrowRight,
   Video,
+  Radio,
   X,
   Layers,
   Key,
@@ -58,8 +59,9 @@ import {
   hydrateApiKeyFromStorage,
   setIsApiModalOpen,
   setApiKey,
-  setLiveSearchTopic,
-  setLiveRegionCode,
+  clearApiKey,
+  setRegionCode,
+  setRadarTopicQuery,
   selectFilteredVideos,
   selectDisplayedVideos,
   selectHasActiveFilters,
@@ -84,6 +86,7 @@ import {
   VideoTable,
   VideoModal,
   ApiKeyModal,
+  ApiKeyRequiredCard,
   KeywordSeoOverviewCard,
 } from '@/components/dashboard';
 import { ViralTagGenerator, TitleSeoScoreChecker } from '@/components/seo';
@@ -184,19 +187,30 @@ export default function YouTubeSeoPage(): React.JSX.Element {
     return () => clearInterval(heartbeatTimer);
   }, [isAuthenticated, user, dispatch]);
 
-  // 5. Initial Fetch of Live Trending Keywords
+  // 5. Initial Fetch of Live Trending Keywords (only when valid API key is present)
   useEffect(() => {
-    if (isAuthenticated && trendingKeywords.length === 0) {
+    if (isAuthenticated && videoState.apiKey && trendingKeywords.length === 0) {
       dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
     }
-  }, [isAuthenticated, trendingKeywords.length, activeRegion, dispatch]);
+  }, [isAuthenticated, videoState.apiKey, trendingKeywords.length, activeRegion, dispatch]);
 
-  // 6. Ensure Videos Dataset is Loaded
+  // 6. Ensure Videos Dataset is Loaded (only when valid API key is present)
   useEffect(() => {
-    if (isAuthenticated && videoState.videos.length === 0) {
+    if (isAuthenticated && videoState.apiKey && videoState.videos.length === 0) {
       dispatch(fetchVideosThunk());
     }
-  }, [isAuthenticated, videoState.videos.length, dispatch]);
+  }, [isAuthenticated, videoState.apiKey, videoState.videos.length, dispatch]);
+
+  // 7. Auto-fetch real data when switching tabs if key is present
+  useEffect(() => {
+    if (!isAuthenticated || !videoState.apiKey) return;
+
+    if (activeTab === 'trending' && trendingKeywords.length === 0) {
+      dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
+    } else if (activeTab === 'videos' && videoState.videos.length === 0) {
+      dispatch(fetchVideosThunk());
+    }
+  }, [activeTab, isAuthenticated, videoState.apiKey, trendingKeywords.length, videoState.videos.length, activeRegion, dispatch]);
 
   // Filtered Trending Keywords for Tab 1
   const filteredTrendingKeywords = useMemo(() => {
@@ -315,9 +329,28 @@ export default function YouTubeSeoPage(): React.JSX.Element {
     dispatch(fetchVideosThunk({ customQuery }));
   };
 
-  const handleResetToRealDefault = () => {
-    dispatch(fetchVideosThunk({ reset: true }));
-    dispatch(resetFilters());
+  const handleRegionChange = (newRegion: string) => {
+    dispatch(setRegionCode(newRegion));
+    dispatch(fetchVideosThunk({ regionCode: newRegion, customQuery: videoState.radarTopicQuery }));
+  };
+
+  const handleScanRadar = (topic?: string) => {
+    const q = topic !== undefined ? topic : videoState.radarTopicQuery;
+    dispatch(fetchVideosThunk({ customQuery: q, regionCode: videoState.regionCode }));
+  };
+
+  const handleKeySuccess = () => {
+    if (activeTab === 'trending') {
+      dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
+    } else if (activeTab === 'research') {
+      if (customKeywordInput.trim()) {
+        handleAnalyzeCustomKeyword();
+      } else {
+        dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
+      }
+    } else if (activeTab === 'videos') {
+      handleFetchVideos();
+    }
   };
 
   // Hydration safety: render matching loading state
@@ -394,7 +427,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               }`}
               title={
                 videoState.isLiveMode
-                  ? 'YouTube Data API Live Active - ক্লিক করে পরিবর্তন করুন'
+                  ? '🟢 BBT Secret Code Live (YouTube Data API সংযুক্ত) - পরিবর্তন বা ডিসকানেক্ট করুন'
                   : 'YouTube Data API / Secret Code সেটআপ করুন'
               }
             >
@@ -408,7 +441,9 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 )}
               </div>
-              <span className="font-extrabold whitespace-nowrap">BBT Secret Code</span>
+              <span className="font-extrabold whitespace-nowrap">
+                {videoState.isLiveMode ? '🟢 BBT Secret Code Live' : 'BBT Secret Code'}
+              </span>
               <div className="flex items-center gap-1.5 pl-1.5 border-l border-slate-300 dark:border-slate-700">
                 <span
                   className={`w-2 h-2 rounded-full ${
@@ -416,7 +451,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   }`}
                 />
                 <span className="text-[10px] uppercase font-black tracking-wide">
-                  {videoState.isLiveMode ? 'Live' : 'Setup'}
+                  {videoState.isLiveMode ? 'Change / Clear' : 'Setup'}
                 </span>
               </div>
             </button>
@@ -433,7 +468,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 }`}
               >
                 <Flame className="w-3.5 h-3.5 text-rose-500 fill-rose-500/20" />
-                <span>ট্রেন্ডিং কিওয়ার্ড</span>
+                <span>🔥 ট্রেন্ডিং কিওয়ার্ড</span>
               </button>
 
               <button
@@ -446,7 +481,21 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 }`}
               >
                 <Search className="w-3.5 h-3.5" />
-                <span>কিওয়ার্ড রিসার্চ</span>
+                <span>🔍 কিওয়ার্ড রিসার্চ</span>
+              </button>
+
+              {/* Viral Videos Radar Dedicated Tab */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('videos')}
+                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  activeTab === 'videos'
+                    ? 'bg-cyan-500 text-slate-950 shadow-xs font-black'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+                }`}
+              >
+                <Radio className="w-3.5 h-3.5 text-rose-500" />
+                <span>📡 ভাইরাল ভিডিও রাডার</span>
               </button>
 
               <button
@@ -459,7 +508,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 }`}
               >
                 <Tag className="w-3.5 h-3.5" />
-                <span>ট্যাগ জেনারেটর</span>
+                <span>🏷️ ভাইরাল ট্যাগ জেনারেটর</span>
               </button>
 
               <button
@@ -472,21 +521,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 }`}
               >
                 <Zap className="w-3.5 h-3.5 text-amber-500" />
-                <span>টাইটেল স্কোর চেকার</span>
-              </button>
-
-              {/* Viral Videos Radar Dedicated Tab */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('videos')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  activeTab === 'videos'
-                    ? 'bg-rose-500 text-white shadow-xs font-black'
-                    : 'text-rose-600 dark:text-rose-400 hover:bg-rose-500/10'
-                }`}
-              >
-                <Flame className="w-3.5 h-3.5 fill-current" />
-                <span>ভাইরাল ভিডিও রাডার</span>
+                <span>⚡ টাইটেল ও এসইও চেকার</span>
               </button>
             </div>
           </div>
@@ -495,11 +530,28 @@ export default function YouTubeSeoPage(): React.JSX.Element {
 
       {/* 3. Main Workspace Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-6">
-        {/* ========================================================================= */}
-        {/* TAB 1: 🔥 Live Trending Keywords Radar                                    */}
-        {/* ========================================================================= */}
-        {activeTab === 'trending' && (
-          <div className="space-y-6 animate-fadeIn">
+        {!videoState.apiKey ? (
+          <ApiKeyRequiredCard
+            featureName={
+              activeTab === 'trending'
+                ? '🔥 লাইভ ট্রেন্ডিং কিওয়ার্ড রাডার'
+                : activeTab === 'research'
+                ? '🔍 কিওয়ার্ড রিসার্চ ও লাইভ এসইও অ্যানালাইজার'
+                : activeTab === 'videos'
+                ? '📡 ভাইরাল ভিডিও রাডার ও আউটলায়ার অ্যানালিটিক্স'
+                : activeTab === 'tags'
+                ? '🏷️ ভাইরাল ট্যাগ জেনারেটর'
+                : '⚡ টাইটেল ও এসইও চেকার'
+            }
+            onKeySuccess={handleKeySuccess}
+          />
+        ) : (
+          <>
+            {/* ========================================================================= */}
+            {/* TAB 1: 🔥 Live Trending Keywords Radar                                    */}
+            {/* ========================================================================= */}
+            {activeTab === 'trending' && (
+              <div className="space-y-6 animate-fadeIn">
             {/* Header Card */}
             <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/80 dark:bg-[#0E131F]/80 p-5 sm:p-6 backdrop-blur-xl shadow-xs">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -1058,10 +1110,72 @@ export default function YouTubeSeoPage(): React.JSX.Element {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 5: 🎬 Viral Videos Radar (Full Embedded Experience)                   */}
+        {/* TAB 5: 📡 Viral Videos Radar (Full Embedded Experience)                   */}
         {/* ========================================================================= */}
         {activeTab === 'videos' && (
           <div className="space-y-6 animate-fadeIn">
+            {/* Header Card for Viral Video Radar */}
+            <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white/80 dark:bg-[#0E131F]/80 p-5 sm:p-6 backdrop-blur-xl shadow-xs">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-linear-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20">
+                    <Radio className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                      📡 ভাইরাল ভিডিও রাডার ও আউটলায়ার অ্যানালিটিক্স
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
+                        Live Radar
+                      </span>
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      দেশ ও বিষয়ভিত্তিক রিয়েল ইউটিউব ভিডিও ট্রেন্ডস, ভাইরাল VPH ও আউটলায়ার স্কোর অ্যানালিটিক্স
+                    </p>
+                  </div>
+                </div>
+
+                {/* Country Quick Selector Pills & Refresh / Scan */}
+                <div className="flex items-center flex-wrap gap-2">
+                  <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1">
+                    {[
+                      { code: 'BD', label: '🇧🇩 বাংলাদেশ (BD)' },
+                      { code: 'US', label: '🇺🇸 US' },
+                      { code: 'IN', label: '🇮🇳 India' },
+                      { code: 'GB', label: '🇬🇧 UK' },
+                      { code: 'ALL', label: '🌍 গ্লোবাল' },
+                    ].map((item) => (
+                      <button
+                        key={item.code}
+                        type="button"
+                        onClick={() => handleRegionChange(item.code)}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                          videoState.regionCode === item.code
+                            ? 'bg-cyan-500 text-slate-950 font-black shadow-xs'
+                            : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleScanRadar()}
+                    disabled={videoState.isLoadingLive}
+                    className="px-3.5 py-2 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${
+                        videoState.isLoadingLive ? 'animate-spin' : ''
+                      }`}
+                    />
+                    <span>রাডার রিফ্রেশ</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
             {/* Top KPI Stats Overview Cards */}
             <KpiStatsBar stats={kpiStats} totalVideosCount={filteredVideos.length} />
 
@@ -1088,7 +1202,12 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               onSearchChange={(q) => dispatch(setSearchQuery(q))}
               isLiveMode={videoState.isLiveMode}
               isLoadingLive={videoState.isLoadingLive}
-              onLiveSearch={() => handleFetchVideos(videoState.searchQuery || 'Bangla')}
+              onLiveSearch={() => handleScanRadar(videoState.radarTopicQuery || videoState.searchQuery)}
+              radarTopicQuery={videoState.radarTopicQuery}
+              onRadarTopicQueryChange={(q) => dispatch(setRadarTopicQuery(q))}
+              regionCode={videoState.regionCode}
+              onRegionCodeChange={handleRegionChange}
+              onScanRadar={() => handleScanRadar()}
               selectedTopic={videoState.selectedTopic}
               onSelectTopic={(topic) => dispatch(setSelectedTopic(topic))}
               quickTopics={QUICK_TOPICS}
@@ -1191,7 +1310,9 @@ export default function YouTubeSeoPage(): React.JSX.Element {
             )}
           </div>
         )}
-      </main>
+      </>
+    )}
+  </main>
 
       {/* Video Deep-Dive Modal Drawer */}
       {videoState.selectedVideo && (
@@ -1207,15 +1328,14 @@ export default function YouTubeSeoPage(): React.JSX.Element {
         onClose={() => dispatch(setIsApiModalOpen(false))}
         apiKey={videoState.apiKey}
         onApiKeyChange={(key) => dispatch(setApiKey(key))}
-        liveSearchTopic={videoState.liveSearchTopic}
-        onLiveSearchTopicChange={(topic) => dispatch(setLiveSearchTopic(topic))}
-        liveRegionCode={videoState.liveRegionCode}
-        onLiveRegionCodeChange={(region) => dispatch(setLiveRegionCode(region))}
         isLoadingLive={videoState.isLoadingLive}
         apiError={videoState.apiError || ''}
         isLiveMode={videoState.isLiveMode}
-        onFetch={() => handleFetchVideos()}
-        onResetToDemo={handleResetToRealDefault}
+        onFetch={() => {
+          handleFetchVideos();
+          handleRefreshTrending();
+        }}
+        onClearKey={() => dispatch(clearApiKey())}
       />
     </div>
   );

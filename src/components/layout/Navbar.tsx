@@ -14,11 +14,13 @@ import {
   RefreshCw,
   Sun,
   Moon,
+  Key,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleTheme } from '@/store/slices/themeSlice';
 import { fetchSubscriptionPlans } from '@/store/slices/planSlice';
 import { logout } from '@/store/slices/authSlice';
+import { setIsApiModalOpen } from '@/store/slices/videoSlice';
 import { calculateDaysRemaining, maskToken } from '@/services/tokenAuth';
 import {
   SubscriptionOrderModal,
@@ -46,6 +48,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.auth.user);
   const theme = useAppSelector((state) => state.theme.theme);
+  const isLiveMode = useAppSelector((state) => state.video.isLiveMode);
   const dynamicPlans = useAppSelector((state) => state.plan.plans);
   const ctaConfig = useAppSelector((state) => state.plan.ctaConfig);
   const activePlans = dynamicPlans.length > 0 ? dynamicPlans : SUBSCRIPTION_PLANS;
@@ -170,9 +173,44 @@ export const Navbar: React.FC<NavbarProps> = ({
           </Link>
 
           {/* ========================================================= */}
-          {/* 2. Right Side: Only Theme Toggle + Icon-Only User Button */}
+          {/* 2. Right Side: BBT Secret Code + Theme + User Menu       */}
           {/* ========================================================= */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* BBT Secret Code / YouTube API Key Button */}
+            <button
+              type="button"
+              onClick={() => dispatch(setIsApiModalOpen(true))}
+              title={
+                isLiveMode
+                  ? '🟢 BBT Secret Code Live (YouTube Data API v3 কানেক্টেড) - পরিবর্তন বা ডিসকানেক্ট করুন'
+                  : 'BBT Secret Code (YouTube API Key সেটআপ করুন)'
+              }
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-xs ${
+                isLiveMode
+                  ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
+                  : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+              }`}
+            >
+              <div className="relative flex items-center justify-center">
+                <Key className={`w-3.5 h-3.5 ${isLiveMode ? 'text-emerald-500' : 'text-cyan-500'}`} />
+                {isLiveMode && (
+                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                )}
+              </div>
+              <span className="hidden sm:inline font-extrabold whitespace-nowrap">
+                {isLiveMode ? '🟢 BBT Code Live' : 'BBT Code'}
+              </span>
+              <span
+                className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded-full ${
+                  isLiveMode
+                    ? 'bg-emerald-500/25 text-emerald-800 dark:text-emerald-200'
+                    : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                {isLiveMode ? 'Change' : 'Setup'}
+              </span>
+            </button>
+
             {/* Theme Toggle Button (Light / Dark) */}
             <button
               type="button"

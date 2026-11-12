@@ -14,6 +14,8 @@ import {
   SlidersHorizontal,
   LayoutGrid,
   List,
+  Radio,
+  Globe,
 } from 'lucide-react';
 import type {
   TimeframeFilter,
@@ -30,6 +32,11 @@ interface FilterBarProps {
   isLiveMode: boolean;
   isLoadingLive: boolean;
   onLiveSearch: () => void;
+  radarTopicQuery?: string;
+  onRadarTopicQueryChange?: (val: string) => void;
+  regionCode?: string;
+  onRegionCodeChange?: (val: string) => void;
+  onScanRadar?: () => void;
   selectedTopic: string;
   onSelectTopic: (val: string) => void;
   quickTopics: QuickTopic[];
@@ -59,6 +66,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   isLiveMode,
   isLoadingLive,
   onLiveSearch,
+  radarTopicQuery = '',
+  onRadarTopicQueryChange,
+  regionCode = 'BD',
+  onRegionCodeChange,
+  onScanRadar,
   selectedTopic,
   onSelectTopic,
   quickTopics,
@@ -83,6 +95,88 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 }) => {
   return (
     <div className="bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xl backdrop-blur-xl transition-colors duration-250">
+      {/* 0. Live Radar Topic & Region Code Control Bar */}
+      <div className="p-3 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Radio className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+              📡 ভাইরাল ভিডিও রাডার কন্ট্রোল
+            </span>
+          </div>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">
+            টপিক ও দেশ ফিল্টারে সরাসরি অফিশিয়াল ইউটিউব থেকে লাইভ ভিডিও ফেচ করুন
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+          {/* Topic / Keyword Input */}
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={radarTopicQuery}
+              onChange={(e) => onRadarTopicQueryChange?.(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  if (onScanRadar) {
+                    onScanRadar();
+                  } else {
+                    onLiveSearch();
+                  }
+                }
+              }}
+              placeholder="টপিক / কিওয়ার্ড সার্চ (ঐচ্ছিক) — যেমন: Bangla Tech, AI বা ফাঁকা রাখুন"
+              className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-cyan-500 transition-colors"
+            />
+          </div>
+
+          {/* Region Code Dropdown & Scan Button */}
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="relative">
+              <Globe className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <select
+                value={regionCode}
+                onChange={(e) => onRegionCodeChange?.(e.target.value)}
+                className="pl-8 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:border-cyan-500 cursor-pointer"
+                title="রিজিয়ন কোড (Country Code)"
+              >
+                <option value="BD">🇧🇩 BD - বাংলাদেশ</option>
+                <option value="US">🇺🇸 US - United States</option>
+                <option value="IN">🇮🇳 IN - India</option>
+                <option value="GB">🇬🇧 GB - UK</option>
+                <option value="ALL">🌍 GLOBAL - বিশ্বব্যাপী</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (onScanRadar) {
+                  onScanRadar();
+                } else {
+                  onLiveSearch();
+                }
+              }}
+              disabled={isLoadingLive}
+              className="px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              {isLoadingLive ? (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />
+                  <span>স্ক্যান হচ্ছে...</span>
+                </>
+              ) : (
+                <>
+                  <Radio className="w-3.5 h-3.5 text-white" />
+                  <span>রাডার স্ক্যান করুন</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* 1. Search Bar & Primary Actions */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch">
         <div className="relative flex-1">

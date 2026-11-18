@@ -77,24 +77,24 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-white dark:bg-[#0D1321] border border-slate-200 dark:border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-colors duration-250">
+      <div className="relative w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-colors duration-250">
         {/* Glow Header Accent */}
         <div className="h-1 bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-500" />
 
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-600 dark:text-cyan-400">
+            <div className="w-8 h-8 rounded-lg bg-cyan-50 border border-cyan-200 dark:bg-cyan-500/15 dark:border-cyan-400/40 flex items-center justify-center text-cyan-700 dark:text-cyan-400">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>{cta.buttonText || 'গেট সাবস্ক্রিপশন টোকেন'}</span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30">
                   {cta.badgeText || 'Instant Key Delivery'}
                 </span>
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 {cta.modalDescription || 'পছন্দের পেমেন্ট মাধ্যম বেছে নিয়ে সরাসরি টোকেন বুঝে নিন'}
               </p>
             </div>
@@ -102,7 +102,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -122,8 +122,8 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                     onClick={() => onSelectPlan(p)}
                     className={`flex-1 py-2 px-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-linear-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-md font-bold'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-900/60'
+                        ? 'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950 shadow-md font-bold'
+                        : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-900/60'
                     }`}
                   >
                     {p.name}
@@ -138,7 +138,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-bold text-slate-900 dark:text-white">{selectedPlan.name}</span>
-                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-400/30">
+                <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-400/30">
                   {selectedPlan.badge}
                 </span>
               </div>
@@ -148,10 +148,10 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
               </p>
             </div>
             <div className="text-right">
-              <div className="text-xl font-extrabold text-cyan-600 dark:text-cyan-400 tracking-tight">
+              <div className="text-xl font-extrabold text-cyan-700 dark:text-cyan-400 tracking-tight">
                 {selectedPlan.priceBDT}
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">বা {selectedPlan.priceUSD}</div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-400">বা {selectedPlan.priceUSD}</div>
             </div>
           </div>
 
@@ -164,7 +164,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
 
           {/* Quick Channels */}
           <div className="space-y-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
               <PhoneCall className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
               <span>ধাপ ১: সরাসরি যোগাযোগ করুন (Fastest Option)</span>
             </h4>
@@ -183,12 +183,12 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                   </div>
                   <div className="text-left">
                     <div className="text-xs font-bold text-slate-900 dark:text-white">WhatsApp এ অর্ডার করুন</div>
-                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono">
+                    <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono">
                       {whatsappNumber}
                     </div>
                   </div>
                 </div>
-                <span className="text-xs font-semibold px-2 py-1 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                <span className="text-xs font-semibold px-2 py-1 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
                   ইনস্ট্যান্ট চ্যাট ↗
                 </span>
               </a>
@@ -206,10 +206,10 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                   </div>
                   <div className="text-left">
                     <div className="text-xs font-bold text-slate-900 dark:text-white">Telegram এ যোগাযোগ</div>
-                    <div className="text-[11px] text-sky-600 dark:text-sky-400 font-mono">@{telegramUsername}</div>
+                    <div className="text-[11px] text-sky-700 dark:text-sky-400 font-mono">@{telegramUsername}</div>
                   </div>
                 </div>
-                <span className="text-xs font-semibold px-2 py-1 rounded bg-sky-500/20 text-sky-700 dark:text-sky-300">
+                <span className="text-xs font-semibold px-2 py-1 rounded bg-sky-500/20 text-sky-800 dark:text-sky-300">
                   চ্যাট করুন ↗
                 </span>
               </a>
@@ -223,7 +223,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                 <CreditCard className="w-3.5 h-3.5 text-pink-500 dark:text-pink-400" />
                 <span>বিকাশ / নগদ (Personal Send Money)</span>
               </span>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">বাংলাদেশ ক্রিয়েটর</span>
+              <span className="text-[11px] text-slate-600 dark:text-slate-400">বাংলাদেশ ক্রিয়েটর</span>
             </div>
 
             <div className="flex items-center justify-between bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-lg px-3.5 py-2.5">
@@ -277,7 +277,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
           >
             বন্ধ করুন (Close)
           </button>

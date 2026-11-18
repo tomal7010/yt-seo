@@ -136,7 +136,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen bg-slate-50 dark:bg-[#070A11] text-slate-900 dark:text-slate-100 flex flex-col justify-between px-4 py-8 sm:py-12 overflow-x-hidden selection:bg-cyan-500 selection:text-slate-950 transition-colors duration-250">
+    <div className="relative min-h-screen bg-slate-100/80 dark:bg-[#070A11] text-slate-900 dark:text-slate-100 flex flex-col justify-between px-4 py-8 sm:py-12 overflow-x-hidden selection:bg-cyan-500 selection:text-slate-950 transition-colors duration-250">
       {/* Top Right Corner Theme Toggle Button */}
       <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30">
         <button
@@ -194,7 +194,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Token Input Gateway (5 Cols) */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="relative rounded-2xl bg-white/90 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800/90 shadow-xl dark:shadow-2xl backdrop-blur-2xl p-6 sm:p-7 space-y-5 transition-colors duration-250">
+            <div className="relative rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800/90 shadow-xl dark:shadow-2xl backdrop-blur-2xl p-6 sm:p-7 space-y-5 transition-colors duration-250">
               {/* Top highlight bar */}
               <div className="absolute top-0 left-6 right-6 h-[2px] bg-linear-to-r from-transparent via-cyan-500 to-transparent" />
 
@@ -286,7 +286,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
                       <KeyRound className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                       সিক্রেট সাবস্ক্রিপশন টোকেন
                     </span>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-500">Cryptographically Verified</span>
+                    <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">Cryptographically Verified</span>
                   </label>
 
                   <div className="relative flex items-center">
@@ -302,7 +302,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
                       placeholder="যেমন: CREATOR-PRO-2026"
                       autoFocus
                       disabled={isLoading || isSuccess}
-                      className="w-full pl-4 pr-11 py-3.5 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-300 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm font-mono tracking-wider focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all disabled:opacity-50"
+                      className="w-full pl-4 pr-11 py-3.5 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-300 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm font-mono tracking-wider focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all disabled:opacity-50"
                     />
 
                     {tokenInput && !isLoading && (
@@ -313,7 +313,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
                           setError(null);
                           setIsExpiredError(false);
                         }}
-                        className="absolute right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-1 cursor-pointer"
+                        className="absolute right-3.5 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-colors p-1 cursor-pointer"
                         title="Clear"
                       >
                         <X className="w-4 h-4" />
@@ -348,14 +348,14 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
               </form>
 
               {/* Security Status Indicator */}
-              <div className="pt-2 flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="pt-2 flex items-center justify-center gap-2 text-[11px] text-slate-600 dark:text-slate-400">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
                 <span>MongoDB Atlas Real-Time Verification • Automatic TTL Expiration</span>
               </div>
             </div>
 
             {/* Need a Token Callout */}
-            <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 text-center space-y-3 transition-colors duration-250">
+            <div className="p-4 rounded-xl bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 text-center space-y-3 transition-colors duration-250 shadow-xs">
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 {ctaConfig.modalDescription || 'টোকেন নেই? ড্যাশবোর্ডে প্রবেশ করতে সরাসরি অ্যাডমিনের সাথে যোগাযোগ করে টোকেন নিন।'}
               </p>
@@ -363,7 +363,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
                 <button
                   type="button"
                   onClick={() => handleOpenOrder()}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-700 dark:text-cyan-400 hover:text-cyan-800 dark:hover:text-cyan-300 cursor-pointer"
                 >
                   <span>{ctaConfig.buttonText} — {ctaConfig.badgeText}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

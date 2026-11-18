@@ -167,7 +167,7 @@ export default function DashboardPage(): React.JSX.Element {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950 transition-colors duration-250">
+    <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950 transition-colors duration-250">
       {/* Top Navigation */}
       <Navbar
         savedCount={videoState.savedVideos.length}
@@ -245,13 +245,13 @@ export default function DashboardPage(): React.JSX.Element {
                 <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                   রিয়েল ইউটিউব ভিডিও ডেটা ফেচ করা হচ্ছে...
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
                   ইউটিউব থাম্বনেইল, চ্যানেল ইনফো এবং VPH স্পিড লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন।
                 </p>
               </div>
             ) : filteredVideos.length === 0 ? (
               <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3 shadow-sm dark:shadow-none">
-                <AlertCircle className="w-12 h-12 text-slate-400 dark:text-slate-500 mx-auto" />
+                <AlertCircle className="w-12 h-12 text-slate-600 dark:text-slate-400 mx-auto" />
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
                   কোনো ভিডিও পাওয়া যায়নি!
                 </h3>
@@ -261,7 +261,7 @@ export default function DashboardPage(): React.JSX.Element {
                 </p>
                 <button
                   onClick={() => dispatch(resetFilters())}
-                  className="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-semibold text-xs hover:bg-cyan-400 transition-all cursor-pointer shadow-sm"
+                  className="px-4 py-2 rounded-xl bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950 font-semibold text-xs hover:bg-cyan-700 dark:hover:bg-cyan-400 transition-all cursor-pointer shadow-sm"
                 >
                   ফিল্টার রিসেট করুন
                 </button>
@@ -284,22 +284,22 @@ export default function DashboardPage(): React.JSX.Element {
 
                 {/* Pagination / Load More Bar */}
                 {filteredVideos.length > displayedVideos.length && (
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-lg dark:shadow-xl">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-md dark:shadow-xl">
                     <div className="text-xs text-slate-600 dark:text-slate-400">
-                      প্রদর্শিত হচ্ছে <strong className="text-slate-900 dark:text-white font-mono">{displayedVideos.length.toLocaleString()}</strong> টি / মোট <strong className="text-cyan-600 dark:text-cyan-400 font-mono">{filteredVideos.length.toLocaleString()}</strong> টি ভাইরাল ভিডিও
+                      প্রদর্শিত হচ্ছে <strong className="text-slate-900 dark:text-white font-mono">{displayedVideos.length.toLocaleString()}</strong> টি / মোট <strong className="text-cyan-700 dark:text-cyan-400 font-mono">{filteredVideos.length.toLocaleString()}</strong> টি ভাইরাল ভিডিও
                     </div>
 
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                       <button
                         onClick={() => dispatch(loadMoreVideos(24))}
-                        className="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/20 cursor-pointer"
+                        className="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 text-white dark:from-cyan-500 dark:to-blue-600 dark:text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-500/20 cursor-pointer hover:brightness-105"
                       >
                         <ChevronDown className="w-4 h-4" />
                         <span>আরও ২৪টি ভিডিও লোড করুন (Load More)</span>
                       </button>
                       <button
                         onClick={() => dispatch(showAllVideos(filteredVideos.length))}
-                        className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 font-medium text-xs transition-colors cursor-pointer border border-slate-200 dark:border-slate-700/60"
+                        className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 font-semibold text-xs transition-colors cursor-pointer border border-slate-200 dark:border-slate-700/60 shadow-xs"
                       >
                         সবগুলো দেখুন ({filteredVideos.length})
                       </button>
@@ -308,7 +308,7 @@ export default function DashboardPage(): React.JSX.Element {
                 )}
 
                 {filteredVideos.length > 24 && displayedVideos.length >= filteredVideos.length && (
-                  <div className="text-center py-4 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                  <div className="text-center py-4 text-xs text-slate-600 dark:text-slate-400 font-mono">
                     ✓ সব {filteredVideos.length.toLocaleString()}টি ভাইরাল ভিডিও সফলভাবে প্রদর্শিত হয়েছে
                   </div>
                 )}

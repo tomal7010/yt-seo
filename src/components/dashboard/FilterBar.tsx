@@ -104,7 +104,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               📡 ভাইরাল ভিডিও রাডার কন্ট্রোল
             </span>
           </div>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline">
+          <span className="text-[11px] text-slate-600 dark:text-slate-400 hidden sm:inline">
             টপিক ও দেশ ফিল্টারে সরাসরি অফিশিয়াল ইউটিউব থেকে লাইভ ভিডিও ফেচ করুন
           </span>
         </div>
@@ -112,7 +112,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
           {/* Topic / Keyword Input */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400" />
             <input
               type="text"
               value={radarTopicQuery}
@@ -127,18 +127,18 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 }
               }}
               placeholder="টপিক / কিওয়ার্ড সার্চ (ঐচ্ছিক) — যেমন: Bangla Tech, AI বা ফাঁকা রাখুন"
-              className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-cyan-500 transition-colors"
+              className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs focus:outline-none focus:border-cyan-500 transition-colors"
             />
           </div>
 
           {/* Region Code Dropdown & Scan Button */}
           <div className="flex items-center gap-2 shrink-0">
             <div className="relative">
-              <Globe className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+              <Globe className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none" />
               <select
                 value={regionCode}
                 onChange={(e) => onRegionCodeChange?.(e.target.value)}
-                className="pl-8 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-xs font-semibold focus:outline-none focus:border-cyan-500 cursor-pointer"
+                className="pl-8 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:border-cyan-500 cursor-pointer"
                 title="রিজিয়ন কোড (Country Code)"
               >
                 <option value="BD">🇧🇩 BD - বাংলাদেশ</option>
@@ -159,7 +159,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 }
               }}
               disabled={isLoadingLive}
-              className="px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 hover:brightness-110 text-white font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
             >
               {isLoadingLive ? (
                 <>
@@ -180,7 +180,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       {/* 1. Search Bar & Primary Actions */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400" />
           <input
             type="text"
             value={searchQuery}
@@ -194,12 +194,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               }
             }}
             placeholder="ভিডিও টাইটেল, ট্যাগ, চ্যানেল অথবা যেকোনো YouTube Video URL পেস্ট করুন..."
-            className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500/80 transition-all font-sans"
+            className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all font-sans"
           />
           {searchQuery && (
             <button
               onClick={() => onSearchChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white p-1 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -215,16 +215,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             }
           }}
           disabled={isLoadingLive}
-          className="px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
+          className="px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 text-white dark:from-cyan-500 dark:to-blue-600 dark:text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0 hover:brightness-105"
         >
           {isLoadingLive ? (
             <>
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-slate-950" />
+              <RefreshCw className="w-3.5 h-3.5 animate-spin text-white dark:text-slate-950" />
               <span>সার্চ হচ্ছে...</span>
             </>
           ) : (
             <>
-              <Sparkles className="w-3.5 h-3.5 text-slate-950" />
+              <Sparkles className="w-3.5 h-3.5 text-white dark:text-slate-950" />
               <span>{isLiveMode ? 'Live Search' : 'Quick Search'}</span>
             </>
           )}
@@ -235,23 +235,23 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           <button
             type="button"
             onClick={() => onAnalyzeKeyword(searchQuery.trim())}
-            className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
+            className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
             title="এই কিওয়ার্ডের SEO স্কোর ও ট্যাগ অ্যানালাইজ করুন"
           >
-            <Sparkles className="w-3.5 h-3.5 text-cyan-500" />
+            <Sparkles className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
             <span className="hidden sm:inline">কিওয়ার্ড</span>
             <span>SEO অডিট</span>
           </button>
         )}
 
         {/* View Mode Toggle: Grid vs Table */}
-        <div className="flex items-center rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1 shrink-0">
+        <div className="flex items-center rounded-xl bg-slate-200/70 dark:bg-slate-950 p-1 border border-slate-200 dark:border-slate-800 shrink-0">
           <button
             onClick={() => onViewModeChange('GRID')}
             className={`p-1.5 rounded-lg transition-all cursor-pointer ${
               viewMode === 'GRID'
-                ? 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-400'
-                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+                ? 'bg-white text-slate-950 shadow-sm dark:bg-slate-800 dark:text-cyan-400 font-bold'
+                : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
             }`}
             title="Grid View"
           >
@@ -261,8 +261,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             onClick={() => onViewModeChange('TABLE')}
             className={`p-1.5 rounded-lg transition-all cursor-pointer ${
               viewMode === 'TABLE'
-                ? 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-400'
-                : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'
+                ? 'bg-white text-slate-950 shadow-sm dark:bg-slate-800 dark:text-cyan-400 font-bold'
+                : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white'
             }`}
             title="Table View"
           >
@@ -273,7 +273,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
       {/* 2. Quick Topic Chips */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+        <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
           <Sparkles className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> টপিক:
         </span>
         {quickTopics.map((topic) => (
@@ -282,8 +282,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             onClick={() => onSelectTopic(topic.value)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
               selectedTopic === topic.value
-                ? 'bg-cyan-500 text-slate-950 border-cyan-400 shadow-sm shadow-cyan-500/30'
-                : 'bg-slate-100 dark:bg-slate-950/70 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:text-slate-950 dark:hover:text-white'
+                ? 'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950 border-cyan-600 dark:border-cyan-400 shadow-sm font-bold'
+                : 'bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-950 border-slate-200/90 shadow-xs dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-700 dark:hover:text-white'
             }`}
           >
             {topic.label}
@@ -295,13 +295,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800/80 text-xs">
         {/* Timeframe Filter */}
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
-            <Clock className="w-3 h-3 text-slate-400" /> সময়সীমা
+          <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+            <Clock className="w-3 h-3 text-slate-600 dark:text-slate-400" /> সময়সীমা
           </label>
           <select
             value={timeframe}
             onChange={(e) => onTimeframeChange(e.target.value as TimeframeFilter)}
-            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+            className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
             <option value="ALL">সব সময় (All Time)</option>
             <option value="24H">গত ২৪ ঘণ্টা</option>
@@ -312,13 +312,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
         {/* Min Outlier Multiplier Filter */}
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
-            <TrendingUp className="w-3 h-3 text-emerald-500 dark:text-emerald-400" /> আউটলায়ার স্কোর
+          <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+            <TrendingUp className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> আউটলায়ার স্কোর
           </label>
           <select
             value={minOutlier}
             onChange={(e) => onMinOutlierChange(Number(e.target.value))}
-            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+            className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
             <option value={1}>যেকোনো স্কোর (1x+)</option>
             <option value={3}>৩ গুণ ভাইরাল (3x+)</option>
@@ -330,13 +330,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
         {/* Min VPH (Velocity) Filter */}
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
+          <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
             <Flame className="w-3 h-3 text-amber-500 dark:text-amber-400" /> সর্বনিম্ন VPH গতি
           </label>
           <select
             value={minVph}
             onChange={(e) => onMinVphChange(Number(e.target.value))}
-            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+            className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
             <option value={0}>যেকোনো স্পিড (0+)</option>
             <option value={200}>200+ VPH</option>
@@ -349,13 +349,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
         {/* Channel Subscriber Size Filter */}
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
+          <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
             <Users className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> চ্যানেল সাইজ
           </label>
           <select
             value={maxSubs}
             onChange={(e) => onMaxSubsChange(e.target.value as MaxSubsFilter)}
-            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+            className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
             <option value="ALL">সব চ্যানেল (All Subs)</option>
             <option value="UNDER_10K">ছোট চ্যানেল (&lt; 10K Subs)</option>
@@ -366,13 +366,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
         {/* Video Type (Shorts vs Long Form) */}
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
+          <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
             <Smartphone className="w-3 h-3 text-pink-500 dark:text-pink-400" /> ভিডিও ফরম্যাট
           </label>
           <select
             value={videoType}
             onChange={(e) => onVideoTypeChange(e.target.value as VideoTypeFilter)}
-            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+            className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
             <option value="ALL">সব ভিডিও (All Formats)</option>
             <option value="LONG">লং ভিডিও (Standard)</option>
@@ -382,13 +382,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
         {/* Sort By Filter */}
         <div className="space-y-1">
-          <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1">
-            <SlidersHorizontal className="w-3 h-3 text-indigo-500 dark:text-indigo-400" /> সাজান (Sort By)
+          <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
+            <SlidersHorizontal className="w-3 h-3 text-indigo-600 dark:text-indigo-400" /> সাজান (Sort By)
           </label>
           <select
             value={sortBy}
             onChange={(e) => onSortByChange(e.target.value as SortByFilter)}
-            className="w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-cyan-500 cursor-pointer"
+            className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
             <option value="VIEWS">সর্বোচ্চ ভিউ (Views)</option>
             <option value="VPH">সর্বোচ্চ VPH স্পিড</option>

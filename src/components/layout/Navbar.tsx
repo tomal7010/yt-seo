@@ -148,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   PRO Radar
                 </span>
               </div>
-              <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block truncate">
+              <p className="text-[10px] sm:text-[11px] text-slate-600 dark:text-slate-400 hidden sm:block truncate">
                 Viral & Outlier Analytics
               </p>
             </div>
@@ -187,12 +187,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               }
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-xs ${
                 isLiveMode
-                  ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-800 dark:text-emerald-300'
-                  : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-500/40 dark:text-emerald-300'
+                  : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-900 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-slate-300'
               }`}
             >
               <div className="relative flex items-center justify-center">
-                <Key className={`w-3.5 h-3.5 ${isLiveMode ? 'text-emerald-500' : 'text-cyan-500'}`} />
+                <Key className={`w-3.5 h-3.5 ${isLiveMode ? 'text-emerald-600 dark:text-emerald-500' : 'text-cyan-600 dark:text-cyan-500'}`} />
                 {isLiveMode && (
                   <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 )}
@@ -203,8 +203,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span
                 className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded-full ${
                   isLiveMode
-                    ? 'bg-emerald-500/25 text-emerald-800 dark:text-emerald-200'
-                    : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                    ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/25 dark:text-emerald-200'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400'
                 }`}
               >
                 {isLiveMode ? 'Change' : 'Setup'}
@@ -262,10 +262,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div
                   role="menu"
                   aria-orientation="vertical"
-                  className="absolute right-0 top-full mt-2.5 sm:mt-3 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl shadow-2xl border border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-[#0E131F]/95 backdrop-blur-2xl z-50 text-slate-900 dark:text-slate-100 overflow-hidden ring-1 ring-slate-900/5 dark:ring-white/5 transition-all"
+                  className="absolute right-0 top-full mt-2.5 sm:mt-3 w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] z-50 text-slate-900 dark:text-slate-100 overflow-hidden ring-1 ring-slate-900/5 dark:ring-white/5 transition-all"
                 >
                   {/* A. User Info Header */}
-                  <div className="p-3.5 sm:p-4 bg-slate-50/80 dark:bg-slate-900/50 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center gap-3">
+                  <div className="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
                     <div className="relative shrink-0">
                       <div className="w-10 h-10 rounded-xl bg-linear-to-br from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20 font-bold text-sm">
                         {user?.user ? (
@@ -290,10 +290,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         </span>
                       </div>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[11px] font-mono text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/20 px-1.5 py-0.5 rounded-md truncate max-w-[150px]">
+                        <span className="text-[11px] font-mono text-cyan-700 dark:text-cyan-400 bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/20 px-1.5 py-0.5 rounded-md truncate max-w-[150px]">
                           {maskedTokenDisplay}
                         </span>
-                        <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                        <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                           Active
                         </span>
@@ -302,19 +302,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
 
                   {/* B. Subscription Status & Extend Box */}
-                  <div className="p-3 sm:p-3.5 mx-3 sm:mx-3.5 my-3 rounded-xl border transition-all bg-gradient-to-br from-slate-50 to-slate-100/60 dark:from-slate-900/90 dark:to-slate-800/50 border-slate-200/90 dark:border-slate-800">
+                  <div className="p-3 sm:p-3.5 mx-3 sm:mx-3.5 my-3 rounded-xl border transition-all bg-slate-50 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[11px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
+                      <span className="text-[11px] uppercase tracking-wider font-bold text-slate-600 dark:text-slate-400">
                         Subscription Plan
                       </span>
                       {/* Plan Badge */}
                       <div
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold border ${
                           isYearly
-                            ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/30'
+                            ? 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/30'
                             : isTrial
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/30'
-                            : 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-400/30'
+                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/30'
+                            : 'bg-cyan-50 text-cyan-800 border-cyan-300 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-400/30'
                         }`}
                       >
                         {isYearly ? (
@@ -358,7 +358,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-xs ${
                           isExpiringSoon
                             ? 'bg-linear-to-r from-rose-500 to-amber-500 hover:brightness-110 text-slate-950 font-black animate-pulse'
-                            : 'bg-cyan-600 hover:bg-cyan-500 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950'
+                            : 'bg-cyan-600 hover:bg-cyan-700 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950'
                         }`}
                         title="Upgrade or Extend Plan"
                       >
@@ -390,16 +390,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <div className="text-left">
                           <p className="leading-tight font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                             <span>YouTube SEO</span>
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-cyan-500 text-slate-950">
+                            <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950">
                               PRO
                             </span>
                           </p>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                          <p className="text-[10px] text-slate-600 dark:text-slate-400">
                             কীওয়ার্ড রাডার, ট্যাগ ও টাইটেল চেকার
                           </p>
                         </div>
                       </div>
-                      <span className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400">→</span>
+                      <span className="text-xs font-mono font-bold text-cyan-700 dark:text-cyan-400">→</span>
                     </button>
                   </div>
 
@@ -413,8 +413,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }}
                       className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                         showSavedOnly
-                          ? 'bg-amber-500/15 hover:bg-amber-500/20 border-amber-500/40 text-amber-800 dark:text-amber-300'
-                          : 'bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-900/80 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
+                          ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100/80 dark:bg-amber-500/15 dark:hover:bg-amber-500/20 dark:border-amber-500/40 dark:text-amber-300'
+                          : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200 dark:bg-slate-900/80 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-slate-300'
                       }`}
                       title={`Saved Videos (${savedCount})`}
                     >
@@ -422,14 +422,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <div
                           className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                             showSavedOnly
-                              ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
-                              : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-400'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400'
                           }`}
                         >
                           <Bookmark
                             className={`w-3.5 h-3.5 ${
                               showSavedOnly
-                                ? 'fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400'
+                                ? 'fill-amber-600 text-amber-600 dark:fill-amber-400 dark:text-amber-400'
                                 : ''
                             }`}
                           />
@@ -438,7 +438,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <p className="leading-tight font-bold text-slate-900 dark:text-white">
                             Saved Videos
                           </p>
-                          <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                          <p className="text-[10px] text-slate-600 dark:text-slate-400">
                             {showSavedOnly ? 'Showing saved items' : 'View bookmarked items'}
                           </p>
                         </div>
@@ -446,8 +446,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none ${
                           showSavedOnly
-                            ? 'bg-amber-400/30 text-amber-900 dark:text-amber-200'
-                            : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                            ? 'bg-amber-100 text-amber-900 border border-amber-200 dark:bg-amber-400/30 dark:text-amber-200'
+                            : 'bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
                         }`}
                       >
                         Saved {savedCount}
@@ -456,7 +456,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
 
                   {/* E. Footer Action: Logout Button */}
-                  <div className="p-3 sm:p-3.5 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/30">
+                  <div className="p-3 sm:p-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30">
                     <button
                       type="button"
                       onClick={() => {
@@ -469,7 +469,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }
                       }}
                       title="টোকেন সেশন শেষ করুন ও লগআউট হন"
-                      className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 border border-rose-300/80 dark:border-rose-500/30 transition-all cursor-pointer active:scale-98 shadow-xs"
+                      className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-400 dark:border-rose-500/30 transition-all cursor-pointer active:scale-98 shadow-xs"
                     >
                       <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                       <span>লগআউট (Logout)</span>

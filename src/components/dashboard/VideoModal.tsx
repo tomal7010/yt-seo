@@ -44,20 +44,20 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl bg-white dark:bg-[#0F1522] border-l border-slate-200 dark:border-slate-800 h-full overflow-y-auto p-5 sm:p-6 space-y-6 shadow-2xl transition-colors duration-250 text-slate-900 dark:text-slate-100"
+        className="w-full max-w-xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 h-full overflow-y-auto p-5 sm:p-6 space-y-6 shadow-2xl transition-colors duration-250 text-slate-900 dark:text-slate-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
               <BarChart3 className="w-4 h-4" /> BBT Deep Video Breakdown
             </span>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white mt-1 leading-snug">
               {video.title}
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              চ্যানেল: <strong className="text-slate-700 dark:text-slate-200">{video.channelName}</strong>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+              চ্যানেল: <strong className="text-slate-800 dark:text-slate-200">{video.channelName}</strong>
             </p>
           </div>
           <button
@@ -128,24 +128,24 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
 
         {/* Core Stats Overview Matrix */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div className="bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3 rounded-xl text-center">
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 block">Total Views</span>
+          <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700/60 p-3 rounded-xl text-center">
+            <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">Total Views</span>
             <span className="text-base font-bold text-slate-900 dark:text-white font-mono mt-0.5 block">
               {formatNumber(video.views)}
             </span>
           </div>
 
-          <div className="bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3 rounded-xl text-center">
-            <span className="text-[11px] text-amber-600 dark:text-amber-400 flex items-center justify-center gap-1">
+          <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700/60 p-3 rounded-xl text-center">
+            <span className="text-[11px] text-amber-700 dark:text-amber-400 font-medium flex items-center justify-center gap-1">
               <Flame className="w-3 h-3 fill-amber-500 dark:fill-amber-400 text-amber-500 dark:text-amber-400" /> VPH Speed
             </span>
-            <span className="text-base font-bold text-amber-600 dark:text-amber-300 font-mono mt-0.5 block">
+            <span className="text-base font-bold text-amber-700 dark:text-amber-300 font-mono mt-0.5 block">
               {formatNumber(video.vph)}/h
             </span>
           </div>
 
-          <div className="bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3 rounded-xl text-center">
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 block">Outlier Multiplier</span>
+          <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700/60 p-3 rounded-xl text-center">
+            <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">Outlier Multiplier</span>
             <span
               className={`text-base font-black font-mono mt-0.5 block ${getOutlierBadgeStyle(
                 video.outlierScore
@@ -155,9 +155,9 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
             </span>
           </div>
 
-          <div className="bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-3 rounded-xl text-center">
-            <span className="text-[11px] text-slate-500 dark:text-slate-400 block">Engagement</span>
-            <span className="text-base font-bold text-indigo-600 dark:text-indigo-400 font-mono mt-0.5 block">
+          <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700/60 p-3 rounded-xl text-center">
+            <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium block">Engagement</span>
+            <span className="text-base font-bold text-indigo-700 dark:text-indigo-400 font-mono mt-0.5 block">
               {video.engagementRate}%
             </span>
           </div>
@@ -168,7 +168,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
 
         {/* Channel Outlier Comparison Formula Box */}
         <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-300">
             চ্যানেল বনাম ভিডিও পারফরম্যান্স
           </h4>
           <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 leading-relaxed">
@@ -185,8 +185,8 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
               </span>
             </div>
             <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">আউটলায়ার রেশিও:</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-mono font-bold">
+              <span className="text-emerald-700 dark:text-emerald-400 font-bold">আউটলায়ার রেশিও:</span>
+              <span className="text-emerald-700 dark:text-emerald-400 font-mono font-bold">
                 {video.outlierScore}x বেশি ভিউ
               </span>
             </div>
@@ -222,12 +222,12 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
               <span
                 key={idx}
                 onClick={() => handleCopy(tag, `tag_${idx}`)}
-                className="px-2.5 py-1 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-cyan-500/40 hover:text-cyan-600 dark:hover:text-cyan-300 cursor-pointer transition-colors flex items-center gap-1"
+                className="px-2.5 py-1 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-300 hover:border-cyan-500/40 hover:text-cyan-700 dark:hover:text-cyan-300 cursor-pointer transition-colors flex items-center gap-1 font-medium"
                 title="ক্লিক করে ট্যাগ কপি করুন"
               >
                 <span>#{tag}</span>
                 {copiedText === `tag_${idx}` && (
-                  <Check className="w-2.5 h-2.5 text-emerald-500 dark:text-emerald-400" />
+                  <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
                 )}
               </span>
             ))}
@@ -237,7 +237,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
         {/* Viral Title Copying Assistant */}
         <div className="bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-300">
               টাইটেল টেমপ্লেট
             </h4>
             <button

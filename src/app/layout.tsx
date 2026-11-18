@@ -28,7 +28,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="bg-slate-50 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-800 dark:selection:bg-amber-500/30 dark:selection:text-amber-200"
+        className="bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-800 dark:selection:bg-amber-500/30 dark:selection:text-amber-200"
         suppressHydrationWarning
       >
         <ReduxProvider>

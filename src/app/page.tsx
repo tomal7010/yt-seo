@@ -31,10 +31,10 @@ export default function RootGatewayPage(): React.JSX.Element {
   // Consistently render identical loading state during SSR and initial hydration
   if (!isMounted || !isHydrated || loading) {
     return (
-      <div className="min-h-screen bg-[#070A11] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 text-cyan-400">
-          <Loader2 className="w-9 h-9 animate-spin text-cyan-400" />
-          <p className="text-xs font-mono text-slate-400 tracking-wider">
+      <div className="min-h-screen bg-slate-100/80 dark:bg-[#070A11] flex items-center justify-center transition-colors">
+        <div className="flex flex-col items-center gap-4 text-cyan-600 dark:text-cyan-400">
+          <Loader2 className="w-9 h-9 animate-spin text-cyan-600 dark:text-cyan-400" />
+          <p className="text-xs font-mono text-slate-600 dark:text-slate-400 tracking-wider">
             ড্যাশবোর্ড নিরাপত্তা যাচাই করা হচ্ছে...
           </p>
         </div>
@@ -45,10 +45,10 @@ export default function RootGatewayPage(): React.JSX.Element {
   // If authenticated and valid, show redirecting state while Next.js router transitions
   if (isAuthenticated && isValidSessionProof(user)) {
     return (
-      <div className="min-h-screen bg-[#070A11] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 text-cyan-400">
-          <Loader2 className="w-9 h-9 animate-spin text-cyan-400" />
-          <p className="text-xs font-mono text-slate-400 tracking-wider">
+      <div className="min-h-screen bg-slate-100/80 dark:bg-[#070A11] flex items-center justify-center transition-colors">
+        <div className="flex flex-col items-center gap-4 text-cyan-600 dark:text-cyan-400">
+          <Loader2 className="w-9 h-9 animate-spin text-cyan-600 dark:text-cyan-400" />
+          <p className="text-xs font-mono text-slate-600 dark:text-slate-400 tracking-wider">
             ড্যাশবোর্ড নিরাপত্তা যাচাই করা হচ্ছে...
           </p>
         </div>

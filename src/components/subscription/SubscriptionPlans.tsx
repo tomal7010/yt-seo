@@ -149,9 +149,9 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                 key={plan.id}
                 className={`relative rounded-2xl flex flex-col justify-between transition-all duration-300 p-5 sm:p-6 backdrop-blur-xl group ${
                   isMonthly
-                    ? 'bg-linear-to-b from-cyan-50/90 via-white to-cyan-50/90 dark:from-slate-900/95 dark:via-cyan-950/20 dark:to-slate-900/95 border-2 border-cyan-500/60 shadow-xl shadow-cyan-500/10 dark:shadow-cyan-500/15'
+                    ? 'bg-linear-to-b from-cyan-50/70 via-white to-cyan-50/70 dark:from-slate-900/95 dark:via-cyan-950/20 dark:to-slate-900/95 border-2 border-cyan-500/60 shadow-xl shadow-cyan-500/10 dark:shadow-cyan-500/15'
                     : isYearly
-                    ? 'bg-linear-to-b from-amber-50/90 via-white to-amber-50/90 dark:from-slate-900/90 dark:via-amber-950/15 dark:to-slate-900/90 border border-amber-400 dark:border-amber-500/40 shadow-lg shadow-amber-500/10'
+                    ? 'bg-linear-to-b from-amber-50/70 via-white to-amber-50/70 dark:from-slate-900/90 dark:via-amber-950/15 dark:to-slate-900/90 border border-amber-400 dark:border-amber-500/40 shadow-lg shadow-amber-500/10'
                     : 'bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-md hover:border-slate-300 dark:hover:border-slate-700'
                 }`}
               >
@@ -186,7 +186,7 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                         <span className="truncate">{plan.name}</span>
                       </h3>
 
-                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                      <p className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
                         {plan.period}
                       </p>
                     </div>
@@ -194,10 +194,10 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                     <span
                       className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border whitespace-nowrap ${
                         isMonthly
-                          ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-400/40'
+                          ? 'bg-cyan-50 text-cyan-800 border-cyan-300 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-400/40'
                           : isYearly
-                          ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-400/40'
-                          : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400/40'
+                          ? 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/40'
+                          : 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/40'
                       }`}
                     >
                       {plan.badge}
@@ -205,19 +205,19 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                   </div>
 
                   {/* Price Display */}
-                  <div className="p-3 sm:p-3.5 rounded-xl bg-slate-100 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
+                  <div className="p-3 sm:p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80">
                     <div className="flex items-baseline gap-1.5">
                       <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                         {plan.priceBDT}
                       </span>
 
-                      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                      <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
                         / {plan.period}
                       </span>
                     </div>
 
                     {plan.priceUSD && (
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                         বা {plan.priceUSD} (International)
                       </div>
                     )}
@@ -233,10 +233,10 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                         <div
                           className={`w-4 h-4 rounded-full shrink-0 flex items-center justify-center mt-0.5 ${
                             isMonthly
-                              ? 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-400'
+                              ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-400'
                               : isYearly
-                              ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400'
-                              : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                              ? 'bg-amber-500/20 text-amber-700 dark:text-amber-400'
+                              : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'
                           }`}
                         >
                           <Check className="w-2.5 h-2.5 stroke-3" />
@@ -250,32 +250,13 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
 
                 {/* Main Action Buttons */}
                 <div className="pt-4 space-y-2">
-                {/*  <button
-                    type="button"
-                    onClick={() => onSelectPlan(plan)}
-                    className={`w-full py-2.5 sm:py-3 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-98 shadow-sm ${
-                      isMonthly
-                        ? 'bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 shadow-cyan-500/25 border border-cyan-400/40'
-                        : isYearly
-                        ? 'bg-linear-to-r from-amber-500 via-yellow-500 to-amber-600 hover:brightness-110 text-slate-950 shadow-amber-500/25 border border-amber-300/40'
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    <span>
-                      {plan.buttonText ||
-                        ctaConfig.cardButtonText ||
-                        'Get Subscription / Renew Now'}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button> */}
-
                   {/* WhatsApp & Telegram Quick Contact */}
                   <div className="grid grid-cols-2 gap-2">
                     <a
                       href={planWhatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 transition-all duration-200 hover:-translate-y-0.5"
+                      className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 transition-all duration-200 hover:-translate-y-0.5"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span>WhatsApp</span>
@@ -285,7 +266,7 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                       href={planTelegramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/25 transition-all duration-200 hover:-translate-y-0.5"
+                      className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-500/25 transition-all duration-200 hover:-translate-y-0.5"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Telegram</span>

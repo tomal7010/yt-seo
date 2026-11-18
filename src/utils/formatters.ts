@@ -40,10 +40,10 @@ export const parseISO8601Duration = (
 
 export const getOutlierBadgeStyle = (score: number): string => {
   if (score >= 15) {
-    return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.25)]';
+    return 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 shadow-xs dark:shadow-[0_0_12px_rgba(16,185,129,0.25)]';
   }
   if (score >= 5) {
-    return 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+    return 'bg-cyan-50 text-cyan-800 border-cyan-300 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30 shadow-xs';
   }
-  return 'bg-slate-700/60 text-slate-300 border-slate-600';
+  return 'bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
 };

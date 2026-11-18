@@ -327,15 +327,33 @@ export async function GET(request: Request) {
 
       relatedKeywords.sort((a, b) => b.viralPotentialScore - a.viralPotentialScore);
 
+      // Deduplicate related keywords by normalized lowercase keyword.trim().toLowerCase() using a Set
+      const seenRelatedKeywords = new Set<string>();
+      const deduplicatedRelated: TrendingKeywordItem[] = [];
+
+      relatedKeywords.forEach((item) => {
+        const normalizedKey = item.keyword.trim().toLowerCase();
+        if (!seenRelatedKeywords.has(normalizedKey)) {
+          seenRelatedKeywords.add(normalizedKey);
+          const slug = toKeywordId(item.keyword);
+          const regionTag = (item.region || defaultRegion).toLowerCase();
+          const index = deduplicatedRelated.length;
+          deduplicatedRelated.push({
+            ...item,
+            id: `trending-${regionTag}-${index}-${slug}`,
+          });
+        }
+      });
+
       return NextResponse.json(
         {
           success: true,
-          total: relatedKeywords.length,
+          total: deduplicatedRelated.length,
           region: regionParam,
           category: categoryParam,
           searchedKeyword: rawQuery,
           overview,
-          keywords: relatedKeywords.slice(0, limit),
+          keywords: deduplicatedRelated.slice(0, limit),
           updatedAt: new Date().toISOString(),
         },
         {
@@ -372,6 +390,7 @@ export async function GET(request: Request) {
 
     const popularItems: YouTubeVideoDetailItem[] = popularData.items || [];
     const keywordMap = new Map<string, TrendingKeywordItem>();
+    const seenKeywords = new Set<string>();
 
     popularItems.forEach((video, vIdx) => {
       const views = parseInt(video.statistics.viewCount || '0', 10);
@@ -390,17 +409,19 @@ export async function GET(request: Request) {
         const cleanKey = kw.trim();
         const lowerKey = cleanKey.toLowerCase();
 
-        if (!keywordMap.has(lowerKey)) {
+        if (!seenKeywords.has(lowerKey)) {
+          seenKeywords.add(lowerKey);
           const isBD = /[\u0980-\u09FF]|bangla|bd|dhaka/i.test(cleanKey) || popularRegion === 'BD';
+          const itemRegion: TrendingKeywordRegion = isBD ? 'BD' : 'GLOBAL';
           const vel: TrendingKeywordVelocity = vph > 3500 ? 'Breakout' : vph > 1500 ? 'Hot' : 'Rising';
           const comp: TrendingKeywordCompetition = vIdx < 15 ? 'Medium' : vIdx < 35 ? 'Low' : 'High';
           const viralScore = Math.min(99, Math.max(70, Math.round((vph / 4000) * 20 + 75)));
 
           keywordMap.set(lowerKey, {
-            id: `trending-yt-${vIdx}-${toKeywordId(cleanKey)}`,
+            id: `trending-${itemRegion.toLowerCase()}-${keywordMap.size}-${toKeywordId(cleanKey)}`,
             keyword: cleanKey,
             category: categoryParam !== 'All' ? categoryParam : 'Trending',
-            region: isBD ? 'BD' : 'GLOBAL',
+            region: itemRegion,
             searchVolume: `${Math.round(vph * 12).toLocaleString()}/day`,
             growth: `+${Math.min(990, Math.round(vph * 0.35 + 150))}%`,
             competition: comp,
@@ -429,7 +450,27 @@ export async function GET(request: Request) {
     }
 
     results.sort((a, b) => b.viralPotentialScore - a.viralPotentialScore);
-    const sliced = results.slice(0, limit);
+
+    // Deduplicate trending keywords by normalized lowercase keyword.trim().toLowerCase() using a Set before building the response array
+    // Include the loop index and region in the generated id (trending-${region}-${index}-${slug})
+    const seenResponseKeywords = new Set<string>();
+    const deduplicatedResults: TrendingKeywordItem[] = [];
+
+    results.forEach((item) => {
+      const normalizedKey = item.keyword.trim().toLowerCase();
+      if (!seenResponseKeywords.has(normalizedKey)) {
+        seenResponseKeywords.add(normalizedKey);
+        const slug = toKeywordId(item.keyword);
+        const regionTag = (item.region || 'global').toLowerCase();
+        const index = deduplicatedResults.length;
+        deduplicatedResults.push({
+          ...item,
+          id: `trending-${regionTag}-${index}-${slug}`,
+        });
+      }
+    });
+
+    const sliced = deduplicatedResults.slice(0, limit);
 
     return NextResponse.json(
       {

@@ -23,7 +23,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
   return (
     <div
       onClick={() => onSelect(video)}
-      className="group bg-white dark:bg-slate-900/75 hover:bg-slate-50 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800/90 hover:border-cyan-500/50 rounded-2xl overflow-hidden transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-xs hover:shadow-cyan-500/5"
+      className="group bg-white dark:bg-slate-900/75 hover:bg-slate-50 dark:hover:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 hover:border-cyan-500/50 dark:hover:border-cyan-500/50 rounded-2xl overflow-hidden transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-sm hover:shadow-md dark:shadow-none"
     >
       <div>
         {/* Thumbnail Area */}
@@ -53,7 +53,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
 
           {/* Rank Badge */}
           <div className="absolute top-3 left-3 flex items-center gap-1.5">
-            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-950/85 text-white border border-slate-700 backdrop-blur-md">
+            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-black/75 text-white border border-white/20 backdrop-blur-md">
               #{rank}
             </span>
             {/* Outlier Multiplier Pill */}
@@ -74,7 +74,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
               className={`p-2 rounded-xl backdrop-blur-md transition-all cursor-pointer ${
                 isSaved
                   ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/30'
-                  : 'bg-slate-950/70 text-slate-300 hover:text-white hover:bg-slate-900 border border-slate-700/60'
+                  : 'bg-black/60 hover:bg-black/80 text-white border border-white/20'
               }`}
               title={isSaved ? 'Remove from Saved' : 'Save for Idea'}
             >
@@ -91,38 +91,38 @@ export const VideoCard: React.FC<VideoCardProps> = ({
 
         {/* Content Details */}
         <div className="p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug group-hover:text-cyan-700 dark:group-hover:text-cyan-300 transition-colors">
             {video.title}
           </h3>
 
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[170px]">
+          <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+            <span className="font-semibold text-slate-800 dark:text-slate-200 truncate max-w-[170px]">
               {video.channelName}
             </span>
-            <span suppressHydrationWarning>{getRelativeTime(video.publishedAt)}</span>
+            <span suppressHydrationWarning className="font-medium">{getRelativeTime(video.publishedAt)}</span>
           </div>
 
           {/* Metrics Matrix */}
           <div className="grid grid-cols-3 gap-2 pt-1 border-t border-slate-200 dark:border-slate-800/80">
-            <div className="bg-slate-100 dark:bg-slate-950/60 rounded-xl p-2 text-center">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Total Views</span>
+            <div className="bg-slate-50 dark:bg-slate-950/60 rounded-xl p-2 text-center border border-slate-200/60 dark:border-slate-800/50">
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 block font-medium">Total Views</span>
               <span className="text-xs font-bold text-slate-900 dark:text-slate-100 font-mono">
                 {formatNumber(video.views)}
               </span>
             </div>
 
-            <div className="bg-slate-100 dark:bg-slate-950/60 rounded-xl p-2 text-center">
-              <span className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center justify-center gap-0.5">
+            <div className="bg-slate-50 dark:bg-slate-950/60 rounded-xl p-2 text-center border border-slate-200/60 dark:border-slate-800/50">
+              <span className="text-[10px] text-amber-700 dark:text-amber-400 font-medium flex items-center justify-center gap-0.5">
                 <Flame className="w-2.5 h-2.5 fill-amber-500 dark:fill-amber-400 text-amber-500 dark:text-amber-400" /> VPH
               </span>
-              <span className="text-xs font-bold text-amber-600 dark:text-amber-300 font-mono">
+              <span className="text-xs font-bold text-amber-700 dark:text-amber-300 font-mono">
                 {formatNumber(video.vph)}/h
               </span>
             </div>
 
-            <div className="bg-slate-100 dark:bg-slate-950/60 rounded-xl p-2 text-center">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">Subs</span>
-              <span className="text-xs font-bold text-slate-800 dark:text-slate-200 font-mono">
+            <div className="bg-slate-50 dark:bg-slate-950/60 rounded-xl p-2 text-center border border-slate-200/60 dark:border-slate-800/50">
+              <span className="text-[10px] text-slate-600 dark:text-slate-400 block font-medium">Subs</span>
+              <span className="text-xs font-bold text-slate-900 dark:text-slate-200 font-mono">
                 {formatNumber(video.channelSubs)}
               </span>
             </div>
@@ -132,8 +132,8 @@ export const VideoCard: React.FC<VideoCardProps> = ({
 
       {/* Card Footer: Category tag & Action button */}
       <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950/40 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px]">
-        <span className="text-cyan-600 dark:text-cyan-400 font-semibold">#{video.category}</span>
-        <span className="text-slate-500 group-hover:text-cyan-600 dark:text-slate-400 dark:group-hover:text-cyan-400 flex items-center gap-0.5 font-medium transition-colors">
+        <span className="text-cyan-700 dark:text-cyan-400 font-bold">#{video.category}</span>
+        <span className="text-slate-600 group-hover:text-cyan-700 dark:text-slate-400 dark:group-hover:text-cyan-400 flex items-center gap-0.5 font-semibold transition-colors">
           বিস্তারিত দেখুন <ChevronRight className="w-3.5 h-3.5" />
         </span>
       </div>

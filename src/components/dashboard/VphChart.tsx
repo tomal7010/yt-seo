@@ -10,6 +10,26 @@ interface VphChartProps {
   currentVph: number;
 }
 
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ value: number }>;
+  label?: string;
+}
+
+const CustomTooltip: React.FC<CustomTooltipProps> = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 shadow-md text-xs">
+        <p className="font-semibold text-slate-700 dark:text-slate-300">{label}</p>
+        <p className="font-mono font-bold text-amber-600 dark:text-amber-400 mt-0.5">
+          {payload[0].value} VPH
+        </p>
+      </div>
+    );
+  }
+  return null;
+};
+
 export const VphChart: React.FC<VphChartProps> = ({ vphHistory, currentVph }) => {
   return (
     <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-xs transition-colors duration-250">
@@ -33,15 +53,7 @@ export const VphChart: React.FC<VphChartProps> = ({ vphHistory, currentVph }) =>
             <CartesianGrid strokeDasharray="3 3" stroke="#94a3b8" opacity={0.3} />
             <XAxis dataKey="hour" stroke="#64748b" fontSize={11} />
             <YAxis stroke="#64748b" fontSize={11} />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: '#0f172a',
-                borderColor: '#334155',
-                borderRadius: '10px',
-                fontSize: '12px',
-                color: '#f8fafc',
-              }}
-            />
+            <Tooltip content={<CustomTooltip />} />
             <Area
               type="monotone"
               dataKey="vph"

@@ -10,10 +10,6 @@ import {
   AlertCircle,
   CheckCircle2,
   Loader2,
-  ExternalLink,
-  ChevronDown,
-  ChevronUp,
-  ShieldAlert,
 } from 'lucide-react';
 import { useAppDispatch } from '@/store/hooks';
 import {
@@ -41,7 +37,6 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
   const [isVerifying, setIsVerifying] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [showInstructions, setShowInstructions] = useState(false);
 
   const handleVerifyAndConnect = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -80,7 +75,7 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
 
   return (
     <div
-      className={`rounded-3xl border border-cyan-500/30 bg-white/90 dark:bg-[#0E131F]/90 backdrop-blur-xl p-6 sm:p-10 shadow-2xl relative overflow-hidden transition-all duration-300 ${className}`}
+      className={`rounded-3xl border border-slate-200 dark:border-cyan-500/30 bg-white dark:bg-[#0E131F]/90 backdrop-blur-xl p-6 sm:p-10 shadow-xl relative overflow-hidden transition-all duration-300 ${className}`}
     >
       {/* Background Ambient Glow */}
       <div className="absolute -top-24 -right-24 w-72 h-72 bg-cyan-500/10 dark:bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
@@ -99,8 +94,8 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
 
         {/* Header Titles */}
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
-            <Sparkles className="w-3 h-3 text-cyan-500" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30">
+            <Sparkles className="w-3 h-3 text-cyan-600 dark:text-cyan-500" />
             <span>১০০% অফিসিয়াল রিয়েল YouTube ডেটা ইঞ্জিন</span>
           </div>
 
@@ -123,7 +118,7 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowKey(!showKey)}
-                className="text-[11px] text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                className="text-[11px] text-cyan-700 dark:text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer font-medium"
               >
                 {showKey ? (
                   <>
@@ -144,10 +139,10 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
                 onChange={(e) => setInputKey(e.target.value)}
                 placeholder="AIzaSy..."
                 disabled={isVerifying}
-                className="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500/40 transition-colors shadow-inner"
+                className="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-cyan-500/40 transition-colors shadow-inner"
               />
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               এটি নিরাপদভাবে আপনার ব্রাউজারের লোকাল স্টোরেজে সংরক্ষিত থাকে।
             </p>
           </div>
@@ -177,7 +172,7 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
             <button
               type="submit"
               disabled={isVerifying || !inputKey.trim()}
-              className="w-full py-3 px-5 rounded-xl bg-linear-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:brightness-110 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/25 active:scale-98 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-3 px-5 rounded-xl bg-linear-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:brightness-110 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/25 active:scale-98 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isVerifying ? (
                 <>
@@ -195,66 +190,13 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
             <button
               type="button"
               onClick={() => dispatch(setIsApiModalOpen(true))}
-              className="w-full py-2 px-4 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full py-2 px-4 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
             >
-              <Key className="w-3.5 h-3.5 text-cyan-500" />
+              <Key className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
               <span>BBT Secret Code মডাল খুলুন</span>
             </button>
           </div>
         </form>
-
-        {/* Collapsible Step-by-Step Instructions 
-        <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80 max-w-md mx-auto text-left">
-          <button
-            type="button"
-            onClick={() => setShowInstructions(!showInstructions)}
-            className="w-full flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
-          >
-            <span className="flex items-center gap-1.5">
-              <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
-              কীভাবে ১ মিনিটে ফ্রি YouTube Data API Key পাবেন?
-            </span>
-            {showInstructions ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
-            )}
-          </button>
-
-          {showInstructions && (
-            <div className="mt-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400 space-y-2 leading-relaxed animate-fadeIn">
-              <p className="font-semibold text-slate-900 dark:text-white">
-                গুগল ক্লাউড থেকে একদম বিনামূল্যে অফিসিয়াল YouTube API Key তৈরি করার নিয়ম:
-              </p>
-              <ol className="list-decimal list-inside space-y-1.5 pl-1">
-                <li>
-                  <a
-                    href="https://console.cloud.google.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-cyan-600 dark:text-cyan-400 hover:underline inline-flex items-center gap-0.5 font-bold"
-                  >
-                    Google Cloud Console <ExternalLink className="w-2.5 h-2.5" />
-                  </a>{' '}
-                  -এ গিয়ে যেকোনো গুগল অ্যাকাউন্ট দিয়ে সাইন-ইন করুন।
-                </li>
-                <li>একটি নতুন প্রজেক্ট (New Project) তৈরি করুন।</li>
-                <li>
-                  <strong>APIs & Services &gt; Library</strong>-তে সার্চ করুন{' '}
-                  <span className="font-mono text-cyan-600 dark:text-cyan-300">"YouTube Data API v3"</span> এবং
-                  <strong>Enable</strong> করুন।
-                </li>
-                <li>
-                  <strong>Credentials</strong> ট্যাবে গিয়ে <strong>Create Credentials &gt; API key</strong> নির্বাচন
-                  করুন।
-                </li>
-                <li>
-                  উক্ত API Key কপি করে উপরের বক্সে পেস্ট করুন এবং <strong>'যাচাই ও কানেক্ট করুন'</strong> চাপুন।
-                </li>
-              </ol>
-            </div>
-          )}
-        </div>*/}
       </div>
     </div>
   );

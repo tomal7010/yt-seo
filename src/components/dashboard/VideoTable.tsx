@@ -16,7 +16,7 @@ export const VideoTable: React.FC<VideoTableProps> = ({ videos, onSelectVideo })
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-950/60">
+            <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-bold bg-slate-100/70 dark:bg-slate-950/60">
               <th className="py-3.5 px-4">Video & Channel</th>
               <th className="py-3.5 px-4">Total Views</th>
               <th className="py-3.5 px-4">VPH (Velocity)</th>
@@ -35,7 +35,7 @@ export const VideoTable: React.FC<VideoTableProps> = ({ videos, onSelectVideo })
               >
                 <td className="py-3 px-4 max-w-md">
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono text-slate-400 dark:text-slate-500 w-5">
+                    <span className="text-xs font-mono text-slate-600 dark:text-slate-400 font-semibold w-5">
                       #{idx + 1}
                     </span>
                     <img
@@ -53,11 +53,11 @@ export const VideoTable: React.FC<VideoTableProps> = ({ videos, onSelectVideo })
                       className="w-24 h-14 object-cover rounded-lg shrink-0 border border-slate-200 dark:border-slate-800"
                     />
                     <div className="min-w-0">
-                      <p className="font-medium text-slate-900 dark:text-slate-100 line-clamp-1 hover:text-cyan-600 dark:hover:text-cyan-400">
+                      <p className="font-semibold text-slate-900 dark:text-slate-100 line-clamp-1 hover:text-cyan-700 dark:hover:text-cyan-400">
                         {video.title}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        {video.channelName} • <span suppressHydrationWarning>{getRelativeTime(video.publishedAt)}</span>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                        <strong className="text-slate-700 dark:text-slate-300 font-medium">{video.channelName}</strong> • <span suppressHydrationWarning>{getRelativeTime(video.publishedAt)}</span>
                       </p>
                     </div>
                   </div>
@@ -66,8 +66,8 @@ export const VideoTable: React.FC<VideoTableProps> = ({ videos, onSelectVideo })
                   {formatNumber(video.views)}
                 </td>
                 <td className="py-3 px-4">
-                  <span className="inline-flex items-center gap-1 font-mono font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md">
-                    <Flame className="w-3 h-3 fill-amber-500 dark:fill-amber-400 text-amber-500 dark:text-amber-400" />
+                  <span className="inline-flex items-center gap-1 font-mono font-bold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border border-amber-200/60 dark:border-amber-500/20 px-2 py-0.5 rounded-md">
+                    <Flame className="w-3 h-3 fill-amber-600 dark:fill-amber-400 text-amber-600 dark:text-amber-400" />
                     {formatNumber(video.vph)}/h
                   </span>
                 </td>
@@ -80,14 +80,14 @@ export const VideoTable: React.FC<VideoTableProps> = ({ videos, onSelectVideo })
                     {video.outlierScore}x
                   </span>
                 </td>
-                <td className="py-3 px-4 font-mono text-xs text-slate-600 dark:text-slate-400">
+                <td className="py-3 px-4 font-mono text-xs font-medium text-slate-700 dark:text-slate-300">
                   {formatNumber(video.channelSubs)}
                 </td>
-                <td className="py-3 px-4 font-mono text-xs text-indigo-600 dark:text-indigo-400 font-semibold">
+                <td className="py-3 px-4 font-mono text-xs text-indigo-700 dark:text-indigo-400 font-bold">
                   {video.engagementRate}%
                 </td>
                 <td className="py-3 px-4 text-right">
-                  <button className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all cursor-pointer">
+                  <button className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-cyan-500 hover:text-slate-950 dark:bg-slate-800 dark:hover:bg-cyan-500 dark:hover:text-slate-950 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all cursor-pointer border border-slate-200 dark:border-slate-700">
                     View
                   </button>
                 </td>

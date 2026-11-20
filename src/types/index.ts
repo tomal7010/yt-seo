@@ -211,3 +211,9 @@ export interface KeywordResearchApiResponse {
   updatedAt: string;
 }
 
+// ==========================================
+// AI Content Studio Types
+// ==========================================
+export * from './aiContent';
+
+

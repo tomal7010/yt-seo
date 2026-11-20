@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import {
   Flame,
   Sparkles,
@@ -12,7 +11,6 @@ import {
   Check,
   Copy,
   Hash,
-  ArrowLeft,
   RefreshCw,
   Loader2,
   Filter,
@@ -89,7 +87,11 @@ import {
   ApiKeyRequiredCard,
   KeywordSeoOverviewCard,
 } from '@/components/dashboard';
-import { ViralTagGenerator, TitleSeoScoreChecker } from '@/components/seo';
+import {
+  ViralTagGenerator,
+  TitleSeoScoreChecker,
+  AiContentStudio,
+} from '@/components/seo';
 
 const CATEGORIES = [
   'All',
@@ -141,8 +143,23 @@ export default function YouTubeSeoPage(): React.JSX.Element {
   // Local State
   const [isMounted, setIsMounted] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<
-    'trending' | 'research' | 'tags' | 'title' | 'videos'
+    'trending' | 'research' | 'videos' | 'ai-content' | 'tags' | 'title'
   >('trending');
+
+  // AI Content Studio Pre-fill Topic & Niche
+  const [aiStudioTopic, setAiStudioTopic] = useState<string>('');
+  const [aiStudioNiche, setAiStudioNiche] = useState<string>('');
+
+  const handleJumpToAiStudio = (keyword: string, category?: string) => {
+    setAiStudioTopic(keyword);
+    if (category && category !== 'All') {
+      setAiStudioNiche(category);
+    }
+    setActiveTab('ai-content');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   // Tab 1 (Trending Radar) Local Filters & Multi-Select
   const [radarSearchText, setRadarSearchText] = useState<string>('');
@@ -483,7 +500,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 }`}
               >
                 <Flame className="w-3.5 h-3.5 text-rose-500 fill-rose-500/20" />
-                <span>🔥 ট্রেন্ডিং কিওয়ার্ড</span>
+                <span>ট্রেন্ডিং কিওয়ার্ড</span>
               </button>
 
               <button
@@ -495,8 +512,8 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
-                <Search className="w-3.5 h-3.5" />
-                <span>🔍 কিওয়ার্ড রিসার্চ</span>
+                <Search className="w-3.5 h-3.5 text-rose-500" />
+                <span>কিওয়ার্ড রিসার্চ</span>
               </button>
 
               {/* Viral Videos Radar Dedicated Tab */}
@@ -510,7 +527,21 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 }`}
               >
                 <Radio className="w-3.5 h-3.5 text-rose-500" />
-                <span>📡 ভাইরাল ভিডিও রাডার</span>
+                <span>ভাইরাল ভিডিও রাডার</span>
+              </button>
+
+              {/* AI Content Studio Tab */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('ai-content')}
+                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  activeTab === 'ai-content'
+                    ? 'bg-linear-to-r from-purple-600 to-pink-600 text-white shadow-sm font-bold'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>AI কন্টেন্ট ক্রিয়েটর (AI Content Creator)</span>
               </button>
 
               <button
@@ -522,8 +553,8 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                 }`}
               >
-                <Tag className="w-3.5 h-3.5" />
-                <span>🏷️ ভাইরাল ট্যাগ জেনারেটর</span>
+                <Tag className="w-3.5 h-3.5 text-amber-500" />
+                <span>ভাইরাল ট্যাগ জেনারেটর</span>
               </button>
 
               <button
@@ -536,7 +567,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 }`}
               >
                 <Zap className="w-3.5 h-3.5 text-amber-500" />
-                <span>⚡ টাইটেল ও এসইও চেকার</span>
+                <span>টাইটেল ও এসইও চেকার</span>
               </button>
             </div>
           </div>
@@ -545,7 +576,16 @@ export default function YouTubeSeoPage(): React.JSX.Element {
 
       {/* 3. Main Workspace Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-6">
-        {!videoState.apiKey ? (
+        {activeTab === 'ai-content' ? (
+          <AiContentStudio
+            initialTopic={aiStudioTopic}
+            initialNiche={aiStudioNiche}
+            onClearInitialTopic={() => {
+              setAiStudioTopic('');
+              setAiStudioNiche('');
+            }}
+          />
+        ) : !videoState.apiKey ? (
           <ApiKeyRequiredCard
             featureName={
               activeTab === 'trending'
@@ -880,6 +920,20 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                             {/* Action Buttons: Switches to Viral Videos Tab on SAME page */}
                             <td className="py-3.5 pr-4 pl-3 text-right">
                               <div className="flex items-center justify-end gap-1.5">
+                                {/* 1-Click AI Content Studio shortcut button */}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleJumpToAiStudio(item.keyword, item.category)
+                                  }
+                                  className="px-2.5 py-1.5 rounded-lg bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+                                  title="✨ এই কিওয়ার্ড দিয়ে AI স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
+                                >
+                                  <Sparkles className="w-3 h-3 text-amber-300" />
+                                  <span className="hidden xl:inline">✨ AI দিয়ে কন্টেন্ট বানান</span>
+                                  <span className="xl:hidden">AI কন্টেন্ট</span>
+                                </button>
+
                                 {/* 1-Click Copy Tag */}
                                 <button
                                   type="button"
@@ -1003,11 +1057,28 @@ export default function YouTubeSeoPage(): React.JSX.Element {
 
             {/* Analyzed Overview Card */}
             {searchedKeywordMetrics && (
-              <KeywordSeoOverviewCard
-                metrics={searchedKeywordMetrics}
-                onFilterVideos={(kw) => handleFilterVideosInTab(kw)}
-                onClear={() => dispatch(clearSearchedKeywordMetrics())}
-              />
+              <div className="space-y-3">
+                <KeywordSeoOverviewCard
+                  metrics={searchedKeywordMetrics}
+                  onFilterVideos={(kw) => handleFilterVideosInTab(kw)}
+                  onClear={() => dispatch(clearSearchedKeywordMetrics())}
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleJumpToAiStudio(
+                        searchedKeywordMetrics.keyword,
+                        searchedKeywordMetrics.category
+                      )
+                    }
+                    className="px-4 py-2.5 rounded-xl bg-linear-to-r from-purple-600 via-pink-600 to-rose-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-purple-500/20 cursor-pointer active:scale-95 transition-all"
+                  >
+                    <Sparkles className="w-4 h-4 text-amber-300 fill-amber-300/20" />
+                    <span>✨ &apos;{searchedKeywordMetrics.keyword}&apos; দিয়ে AI ভাইরাল স্ক্রিপ্ট ও টাইটেল বানান</span>
+                  </button>
+                </div>
+              </div>
             )}
 
             {/* Autocomplete Long-Tail Suggestions Table */}
@@ -1070,6 +1141,19 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                           </td>
                           <td className="py-3 pr-4 pl-3 text-right">
                             <div className="flex items-center justify-end gap-1.5">
+                              {/* 1-Click AI Content Studio shortcut button */}
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleJumpToAiStudio(item.keyword, item.category)
+                                }
+                                className="px-2.5 py-1.5 rounded-lg bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+                                title="✨ এই কিওয়ার্ড দিয়ে AI স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
+                              >
+                                <Sparkles className="w-3 h-3 text-amber-300" />
+                                <span>AI কন্টেন্ট</span>
+                              </button>
+
                               <button
                                 type="button"
                                 onClick={() => handleCopyRelatedTag(item.keyword)}

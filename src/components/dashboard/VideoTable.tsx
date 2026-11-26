@@ -13,8 +13,8 @@ interface VideoTableProps {
 export const VideoTable: React.FC<VideoTableProps> = ({ videos, onSelectVideo }) => {
   return (
     <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-xs transition-colors duration-250">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+      <div className="w-full overflow-x-auto no-scrollbar">
+        <table className="w-full text-left border-collapse min-w-[700px]">
           <thead>
             <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 font-bold bg-slate-100/70 dark:bg-slate-950/60">
               <th className="py-3.5 px-4">Video & Channel</th>

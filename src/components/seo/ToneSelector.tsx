@@ -8,7 +8,6 @@ import {
   Check,
   X,
   Sparkles,
-  PenTool,
   ArrowRight,
 } from 'lucide-react';
 import {

@@ -42,6 +42,7 @@ import {
 } from '@/store/slices/videoSlice';
 import { isValidSessionProof } from '@/services/tokenAuth';
 import { QUICK_TOPICS } from '@/data/topics';
+import { toggleVideoInStorage, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
 
 import { Navbar } from '@/components/layout/Navbar';
 import {
@@ -86,6 +87,19 @@ export default function DashboardPage(): React.JSX.Element {
     }
   }, [isMounted, user?.uid, dispatch]);
 
+  // 2b. Sync Saved Videos in real-time across tabs and modals
+  useEffect(() => {
+    const handleSavedUpdated = () => {
+      dispatch(loadSavedVideos(user?.uid));
+    };
+    window.addEventListener(SAVED_VIDEOS_EVENT, handleSavedUpdated);
+    window.addEventListener('storage', handleSavedUpdated);
+    return () => {
+      window.removeEventListener(SAVED_VIDEOS_EVENT, handleSavedUpdated);
+      window.removeEventListener('storage', handleSavedUpdated);
+    };
+  }, [user?.uid, dispatch]);
+
   // 3. Route Guard: Ensure user has an active, cryptographically valid session proof
   useEffect(() => {
     if (isMounted && isHydrated && !authLoading) {
@@ -121,6 +135,11 @@ export default function DashboardPage(): React.JSX.Element {
 
   const handleToggleSave = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    const videoObj =
+      displayedVideos.find((v) => v.id === id) ||
+      filteredVideos.find((v) => v.id === id) ||
+      videoState.videos.find((v) => v.id === id);
+    toggleVideoInStorage(videoObj || { id }, user?.uid);
     dispatch(toggleSaveVideo({ id, userUid: user?.uid }));
   };
 
@@ -167,7 +186,7 @@ export default function DashboardPage(): React.JSX.Element {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950 transition-colors duration-250">
+    <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950 transition-colors duration-250 overflow-x-hidden">
       {/* Top Navigation */}
       <Navbar
         savedCount={videoState.savedVideos.length}
@@ -177,7 +196,7 @@ export default function DashboardPage(): React.JSX.Element {
       />
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-20 sm:pt-24 pb-6 sm:pb-8 space-y-4 sm:space-y-6">
         {!videoState.apiKey ? (
           <ApiKeyRequiredCard
             featureName="ভাইরাল ভিডিও রাডার ও আউটলায়ার অ্যানালিটিক্স"

@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { toggleVideoInStorage, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
 import {
   hydrateAuthThunk,
   verifySessionThunk,
@@ -52,7 +53,6 @@ import {
   setSelectedVideo,
   fetchVideosThunk,
   setSelectedKeywordRegion,
-  setSelectedKeywordCategory,
   clearSearchedKeywordMetrics,
   hydrateApiKeyFromStorage,
   setIsApiModalOpen,
@@ -67,13 +67,11 @@ import {
   selectTrendingKeywords,
   selectTrendingLoading,
   selectSelectedKeywordRegion,
-  selectSelectedKeywordCategory,
   selectSearchedKeywordMetrics,
   selectRelatedKeywords,
   selectIsAnalyzingKeyword,
 } from '@/store/slices/videoSlice';
 import { isValidSessionProof } from '@/services/tokenAuth';
-import { QUICK_TOPICS } from '@/data/topics';
 import type { TrendingKeywordItem, TrendingKeywordRegionFilter } from '@/types';
 
 import { Navbar } from '@/components/layout/Navbar';
@@ -92,28 +90,6 @@ import {
   TitleSeoScoreChecker,
   AiContentStudio,
 } from '@/components/seo';
-
-const CATEGORIES = [
-  'All',
-  'Tech & AI',
-  'Gaming',
-  'Vlog & Lifestyle',
-  'News & Current Affairs',
-  'Entertainment',
-  'Education',
-  'Shorts',
-];
-
-const PRESET_TOPICS = [
-  'AI Video Editing',
-  'Bangla Vlog 2026',
-  'Free Fire Gameplay',
-  'Freelancing Guide',
-  'Tech Review Bangla',
-  'YouTube Shorts Viral',
-  'Cooking Recipe Bangla',
-  'Motivational Bangla',
-];
 
 export default function YouTubeSeoPage(): React.JSX.Element {
   const router = useRouter();
@@ -135,7 +111,6 @@ export default function YouTubeSeoPage(): React.JSX.Element {
   const trendingKeywords = useAppSelector(selectTrendingKeywords);
   const isTrendingLoading = useAppSelector(selectTrendingLoading);
   const activeRegion = useAppSelector(selectSelectedKeywordRegion);
-  const activeCategory = useAppSelector(selectSelectedKeywordCategory);
   const searchedKeywordMetrics = useAppSelector(selectSearchedKeywordMetrics);
   const relatedKeywords = useAppSelector(selectRelatedKeywords);
   const isAnalyzingKeyword = useAppSelector(selectIsAnalyzingKeyword);
@@ -146,7 +121,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
     'trending' | 'research' | 'videos' | 'ai-content' | 'tags' | 'title'
   >('trending');
 
-  // AI Content Studio Pre-fill Topic & Niche
+  // কন্টেন্ট ক্রিয়েটর (Content Creator) Pre-fill Topic & Niche
   const [aiStudioTopic, setAiStudioTopic] = useState<string>('');
   const [aiStudioNiche, setAiStudioNiche] = useState<string>('');
 
@@ -185,6 +160,19 @@ export default function YouTubeSeoPage(): React.JSX.Element {
       dispatch(loadSavedVideos(user?.uid));
     }
   }, [isMounted, user?.uid, dispatch]);
+
+  // 2b. Sync Saved Videos in real-time across tabs and modals
+  useEffect(() => {
+    const handleSavedUpdated = () => {
+      dispatch(loadSavedVideos(user?.uid));
+    };
+    window.addEventListener(SAVED_VIDEOS_EVENT, handleSavedUpdated);
+    window.addEventListener('storage', handleSavedUpdated);
+    return () => {
+      window.removeEventListener(SAVED_VIDEOS_EVENT, handleSavedUpdated);
+      window.removeEventListener('storage', handleSavedUpdated);
+    };
+  }, [user?.uid, dispatch]);
 
   // 3. Route Guard: Ensure user has an active, cryptographically valid session proof
   useEffect(() => {
@@ -236,10 +224,6 @@ export default function YouTubeSeoPage(): React.JSX.Element {
       if (activeRegion !== 'ALL' && item.region !== activeRegion) {
         return false;
       }
-      // Category Filter
-      if (activeCategory !== 'All' && item.category !== activeCategory) {
-        return false;
-      }
       // Low Competition Filter
       if (onlyLowCompetition && item.competition !== 'Low') {
         return false;
@@ -266,7 +250,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
       }
     }
     return deduplicated;
-  }, [trendingKeywords, activeRegion, activeCategory, onlyLowCompetition, radarSearchText]);
+  }, [trendingKeywords, activeRegion, onlyLowCompetition, radarSearchText]);
 
   // Handlers for Tab 1 (Trending Keywords Radar)
   const handleToggleSelect = (id: string) => {
@@ -352,6 +336,11 @@ export default function YouTubeSeoPage(): React.JSX.Element {
 
   const handleToggleSave = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    const videoObj =
+      displayedVideos.find((v) => v.id === id) ||
+      filteredVideos.find((v) => v.id === id) ||
+      videoState.videos.find((v) => v.id === id);
+    toggleVideoInStorage(videoObj || { id }, user?.uid);
     dispatch(toggleSaveVideo({ id, userUid: user?.uid }));
   };
 
@@ -409,50 +398,29 @@ export default function YouTubeSeoPage(): React.JSX.Element {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100/80 dark:bg-[#070A11] text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-250">
+    <div className="min-h-screen bg-slate-100/80 dark:bg-[#070A11] text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-250 overflow-x-hidden">
       {/* 1. Global Navigation Bar */}
       <Navbar onLogout={handleLogout} />
 
-      {/* 2. Sub-Header: Back to Dashboard, BBT Secret Code & Workspace Title */}
-      <div className="border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-[#0B0F17]/90 backdrop-blur-md sticky top-16 z-30 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-          
-          
-          {/* Left: Back Button & Title 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white hover:bg-slate-100 text-slate-800 dark:bg-slate-900/80 dark:hover:bg-slate-800 text-xs font-bold dark:text-slate-300 dark:hover:text-white transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
-              title="ভাইরাল ভিডিও ড্যাশবোর্ডে ফিরে যান"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>ড্যাশবোর্ড</span>
-            </Link>
-
-            <div className="h-4 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block" />
-
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white">
-                  YouTube SEO & Growth Studio
-                </h1>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-linear-to-r from-cyan-500/20 to-blue-500/20 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30">
-                  <Sparkles className="w-2.5 h-2.5 text-amber-500" /> PRO Suite
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 hidden sm:block">
-                লাইভ ট্রেন্ডিং কিওয়ার্ড, কাস্টম এসইও অ্যানালাইজার, ভাইরাল ট্যাগ ও ভাইরাল ভিডিও রাডার
-              </p>
+      {/* 2. Sub-Header: Title, BBT Secret Code & Smooth Horizontal Tab Switcher */}
+      <div className="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md sticky top-16 z-30 transition-colors mt-16">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 space-y-2.5">
+          {/* Top Row: Workspace Brand / Breadcrumb + BBT Secret Code Trigger */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
+                YouTube SEO Studio
+              </span>
+              <span className="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-extrabold uppercase px-1.5 sm:px-2 py-0.5 rounded-full bg-linear-to-r from-cyan-500/20 to-blue-500/20 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 shrink-0">
+                <Sparkles className="w-2.5 h-2.5 text-amber-500" /> PRO Suite
+              </span>
             </div>
-          </div> */}
 
-          {/* Right: BBT Secret Code Badge & Quick Tab Switcher */}
-          <div className="flex items-center flex-wrap gap-2 w-full lg:w-auto justify-between lg:justify-end">
             {/* BBT Secret Code Live Interactive Badge/Button */}
             <button
               type="button"
               onClick={() => dispatch(setIsApiModalOpen(true))}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-xs ${
+              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-xs shrink-0 ${
                 videoState.isLiveMode
                   ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-500/40 dark:text-emerald-300'
                   : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-900 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-slate-300'
@@ -473,109 +441,106 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 )}
               </div>
-              <span className="font-extrabold whitespace-nowrap">
-                {videoState.isLiveMode ? '🟢 BBT Secret Code Live' : 'BBT Secret Code'}
+              <span className="font-extrabold whitespace-nowrap text-xs">
+                {videoState.isLiveMode ? '🟢 BBT Code Live' : 'BBT Code'}
               </span>
-              <div className="flex items-center gap-1.5 pl-1.5 border-l border-slate-300 dark:border-slate-700">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    videoState.isLiveMode ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
-                  }`}
-                />
-                <span className="text-[10px] uppercase font-black tracking-wide">
-                  {videoState.isLiveMode ? 'Change / Clear' : 'Setup'}
-                </span>
-              </div>
+              <span
+                className={`text-[9px] uppercase font-black px-1.5 py-0.2 rounded-full hidden sm:inline ${
+                  videoState.isLiveMode
+                    ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/25 dark:text-emerald-200'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400'
+                }`}
+              >
+                {videoState.isLiveMode ? 'Active' : 'Setup'}
+              </span>
+            </button>
+          </div>
+
+          {/* Quick Tab Switcher Pills: Smooth Horizontal Scroll on Mobile */}
+          <div className="flex overflow-x-auto no-scrollbar snap-x gap-1.5 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-xs font-bold w-full">
+            <button
+              type="button"
+              onClick={() => setActiveTab('trending')}
+              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'trending'
+                  ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+              }`}
+            >
+              <Flame className="w-3.5 h-3.5 text-rose-500 fill-rose-500/20" />
+              <span>ট্রেন্ডিং কিওয়ার্ড</span>
             </button>
 
-            {/* Quick Tab Switcher Pills */}
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-xs font-bold overflow-x-auto scrollbar-none">
-              <button
-                type="button"
-                onClick={() => setActiveTab('trending')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  activeTab === 'trending'
-                    ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                <Flame className="w-3.5 h-3.5 text-rose-500 fill-rose-500/20" />
-                <span>ট্রেন্ডিং কিওয়ার্ড</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('research')}
+              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'research'
+                  ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+              }`}
+            >
+              <Search className="w-3.5 h-3.5 text-rose-500" />
+              <span>কিওয়ার্ড রিসার্চ</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab('research')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  activeTab === 'research'
-                    ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                <Search className="w-3.5 h-3.5 text-rose-500" />
-                <span>কিওয়ার্ড রিসার্চ</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('videos')}
+              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'videos'
+                  ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+              }`}
+            >
+              <Radio className="w-3.5 h-3.5 text-rose-500" />
+              <span>ভাইরাল ভিডিও রাডার</span>
+            </button>
 
-              {/* Viral Videos Radar Dedicated Tab */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('videos')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  activeTab === 'videos'
-                    ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                <Radio className="w-3.5 h-3.5 text-rose-500" />
-                <span>ভাইরাল ভিডিও রাডার</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('ai-content')}
+              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'ai-content'
+                  ? 'bg-linear-to-r from-purple-600 to-pink-600 text-white shadow-sm font-bold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <span>কন্টেন্ট ক্রিয়েটর</span>
+            </button>
 
-              {/* AI Content Studio Tab */}
-              <button
-                type="button"
-                onClick={() => setActiveTab('ai-content')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  activeTab === 'ai-content'
-                    ? 'bg-linear-to-r from-purple-600 to-pink-600 text-white shadow-sm font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>AI কন্টেন্ট ক্রিয়েটর (AI Content Creator)</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('tags')}
+              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'tags'
+                  ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+              }`}
+            >
+              <Tag className="w-3.5 h-3.5 text-amber-500" />
+              <span>ভাইরাল ট্যাগ জেনারেটর</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab('tags')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  activeTab === 'tags'
-                    ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                <Tag className="w-3.5 h-3.5 text-amber-500" />
-                <span>ভাইরাল ট্যাগ জেনারেটর</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('title')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                  activeTab === 'title'
-                    ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-                }`}
-              >
-                <Zap className="w-3.5 h-3.5 text-amber-500" />
-                <span>টাইটেল ও এসইও চেকার</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab('title')}
+              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                activeTab === 'title'
+                  ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
+              }`}
+            >
+              <Zap className="w-3.5 h-3.5 text-amber-500" />
+              <span>টাইটেল ও এসইও চেকার</span>
+            </button>
           </div>
         </div>
       </div>
 
       {/* 3. Main Workspace Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 w-full space-y-6">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-8 flex-1 w-full space-y-4 sm:space-y-6">
         {activeTab === 'ai-content' ? (
           <AiContentStudio
             initialTopic={aiStudioTopic}
@@ -612,15 +577,11 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-linear-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-md shadow-rose-500/20">
-                      <Flame className="w-5 h-5 fill-white/20" />
-                    </div>
+                    
                     <div>
                       <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                         লাইভ ইউটিউব ট্রেন্ডিং কিওয়ার্ড রাডার
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/20">
-                          Live Radar
-                        </span>
+                        
                       </h2>
                       <p className="text-xs text-slate-600 dark:text-slate-400">
                         বাংলাদেশ ও বৈশ্বিক ইউটিউবে এখন কোন টপিক ও কিওয়ার্ডগুলো দ্রুত সার্চ হচ্ছে এবং ভিউ পাচ্ছে
@@ -647,8 +608,8 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                         }`}
                       >
                         {region === 'ALL' && 'সবগুলো (Global & BD)'}
-                        {region === 'BD' && '🇧🇩 বাংলাদেশ (BD)'}
-                        {region === 'GLOBAL' && '🌍 গ্লোবাল (Global)'}
+                        {region === 'BD' && ' বাংলাদেশ (BD)'}
+                        {region === 'GLOBAL' && ' গ্লোবাল (Global)'}
                       </button>
                     ))}
                   </div>
@@ -706,39 +667,21 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   <span>সহজ র‍্যাঙ্ক (Low Competition)</span>
                 </button>
               </div>
-
-              {/* Category Pills */}
-              <div className="mt-3 flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
-                {CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => dispatch(setSelectedKeywordCategory(cat))}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                      activeCategory === cat
-                        ? 'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950 font-bold shadow-xs'
-                        : 'bg-white hover:bg-slate-100 text-slate-700 dark:bg-slate-900/80 dark:text-slate-300 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
             </div>
 
             {/* Bulk Selection Actions Bar */}
             {selectedIds.size > 0 && (
-              <div className="rounded-xl p-3 bg-linear-to-r from-cyan-500/15 via-blue-500/15 to-indigo-500/15 border border-cyan-500/30 flex items-center justify-between flex-wrap gap-2 animate-fadeIn">
+              <div className="rounded-xl p-3 bg-linear-to-r from-cyan-500/15 via-blue-500/15 to-indigo-500/15 border border-cyan-500/30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 animate-fadeIn">
                 <div className="flex items-center gap-2 text-xs font-bold text-cyan-800 dark:text-cyan-200">
-                  <CheckSquare className="w-4 h-4 text-cyan-500" />
+                  <CheckSquare className="w-4 h-4 text-cyan-500 shrink-0" />
                   <span>{selectedIds.size}টি কিওয়ার্ড সিলেক্ট করা হয়েছে</span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                   <button
                     type="button"
                     onClick={() => handleCopySelected('comma')}
-                    className="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                    className="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95 min-h-[40px] sm:min-h-0"
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>কপি ট্যাগ (ট্যাগ বক্সে পেস্ট করুন)</span>
@@ -747,7 +690,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   <button
                     type="button"
                     onClick={() => handleCopySelected('hashtag')}
-                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+                    className="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95 min-h-[40px] sm:min-h-0"
                   >
                     <Hash className="w-3.5 h-3.5" />
                     <span>কপি হ্যাশট্যাগ</span>
@@ -756,7 +699,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   <button
                     type="button"
                     onClick={() => setSelectedIds(new Set())}
-                    className="p-1.5 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer text-xs"
+                    className="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer text-xs flex items-center justify-center min-w-[36px] min-h-[36px]"
                     title="ক্লিয়ার"
                   >
                     <X className="w-4 h-4" />
@@ -768,208 +711,433 @@ export default function YouTubeSeoPage(): React.JSX.Element {
             {/* Notification message */}
             {copyFeedback && (
               <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-fadeIn">
-                <Check className="w-4 h-4" />
+                <Check className="w-4 h-4 shrink-0" />
                 <span>{copyFeedback}</span>
               </div>
             )}
 
-            {/* Trending Keywords List / Table */}
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] overflow-hidden shadow-xs">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold uppercase tracking-wider">
-                    <tr>
-                      <th className="py-3.5 pl-4 pr-2 w-10">
-                        <button
-                          type="button"
-                          onClick={handleSelectAll}
-                          className="text-slate-600 hover:text-cyan-600 dark:text-slate-400 dark:hover:text-cyan-500 cursor-pointer"
-                        >
-                          {selectedIds.size === filteredTrendingKeywords.length &&
-                          filteredTrendingKeywords.length > 0 ? (
-                            <CheckSquare className="w-4 h-4 text-cyan-500" />
-                          ) : (
-                            <Square className="w-4 h-4" />
-                          )}
-                        </button>
-                      </th>
-                      <th className="py-3.5 px-3">ট্রেন্ডিং কিওয়ার্ড (Keyword)</th>
-                      <th className="py-3.5 px-3">ক্যাটাগরি & রিজিয়ন</th>
-                      <th className="py-3.5 px-3">সার্চ ভলিউম</th>
-                      <th className="py-3.5 px-3">গ্রোথ ট্রেন্ড</th>
-                      <th className="py-3.5 px-3">কম্পিটিশন</th>
-                      <th className="py-3.5 px-3">ভাইরাল স্কোর</th>
-                      <th className="py-3.5 pr-4 pl-3 text-right">অ্যাকশন</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
-                    {filteredTrendingKeywords.map(
-                      (item: TrendingKeywordItem, index: number) => {
-                        const isSelected = selectedIds.has(item.id);
-                        const isBreakout = item.velocity === 'Breakout';
-                        const isHot = item.velocity === 'Hot';
+            {/* Trending Keywords Display: Mobile Cards & Desktop Table */}
+            {filteredTrendingKeywords.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] p-8 text-center text-slate-600 dark:text-slate-400">
+                <p className="text-sm font-semibold">কোনো ট্রেন্ডিং কিওয়ার্ড পাওয়া যায়নি</p>
+                <p className="text-xs mt-1">অন্য কোনো ক্যাটাগরি বেছে নিন অথবা সার্চ ফিল্টার পরিবর্তন করুন।</p>
+              </div>
+            ) : (
+              <>
+                {/* 1. Mobile Card View (md:hidden) */}
+                <div className="md:hidden space-y-4">
+                  {filteredTrendingKeywords.map((item: TrendingKeywordItem, idx: number) => {
+                    const isSelected = selectedIds.has(item.id);
+                    const isBreakout = item.velocity === 'Breakout';
+                    const volumeParts = (item.searchVolume || '').includes('/')
+                      ? item.searchVolume.split('/')
+                      : [item.searchVolume || 'N/A', 'day'];
+                    const volValue = volumeParts[0];
+                    const volUnit = `/${volumeParts[1]}`;
 
-                        return (
-                          <tr
-                            key={`${item.id}-${index}`}
-                            className={`hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors ${
-                              isSelected ? 'bg-cyan-500/5 dark:bg-cyan-500/10' : ''
+                    return (
+                      <div
+                        key={`${item.id}-${idx}-mobile`}
+                        className={`rounded-2xl p-4 sm:p-5 space-y-4 transition-all duration-150 ${
+                          isSelected
+                            ? 'border-cyan-500/70 ring-1 ring-cyan-500/30 bg-white dark:bg-[#0B1221] shadow-md'
+                            : 'border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B1221] shadow-sm dark:shadow-lg'
+                        }`}
+                      >
+                        {/* Row 1 — Top Metadata Bar */}
+                        <div className="flex items-center justify-between">
+                          {/* Left Group */}
+                          <div className="flex items-center gap-2">
+                            {/* Rounded Selection Checkbox */}
+                            <button
+                              type="button"
+                              onClick={() => handleToggleSelect(item.id)}
+                              className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-colors cursor-pointer ${
+                                isSelected
+                                  ? 'border-cyan-500 bg-cyan-50 text-cyan-600 dark:bg-cyan-950/50 dark:border-cyan-500 dark:text-cyan-400'
+                                  : 'border-slate-300 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/80 text-transparent hover:border-slate-400 dark:hover:border-slate-600'
+                              }`}
+                              aria-label={isSelected ? 'Deselect keyword' : 'Select keyword'}
+                            >
+                              {isSelected ? (
+                                <Check className="w-4 h-4 stroke-[2.5]" />
+                              ) : null}
+                            </button>
+
+                            {/* Rank Pill Badge */}
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-50 text-cyan-700 border border-cyan-200 dark:bg-slate-800/90 dark:text-cyan-400 dark:border-slate-700/80 font-mono">
+                              #{idx + 1}
+                            </span>
+
+                            {/* Region Pill Badge */}
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800/60 dark:text-slate-300 dark:border-slate-700/70">
+                              {item.region || 'BD'}
+                            </span>
+                          </div>
+
+                          {/* Right Group: Dedicated square Copy button */}
+                          <button
+                            type="button"
+                            onClick={() => handleCopySingleKeyword(item.keyword, item.id)}
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center border transition-colors cursor-pointer ${
+                              copiedSingleId === item.id
+                                ? 'border-emerald-500/50 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:border-emerald-500/60 dark:text-emerald-400'
+                                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800'
                             }`}
+                            title="কিওয়ার্ড কপি করুন"
+                            aria-label="Copy keyword"
                           >
-                            <td className="py-3.5 pl-4 pr-2">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleSelect(item.id)}
-                                className="text-slate-600 hover:text-cyan-600 dark:text-slate-400 dark:hover:text-cyan-500 cursor-pointer"
-                              >
-                                {isSelected ? (
-                                  <CheckSquare className="w-4 h-4 text-cyan-500" />
-                                ) : (
-                                  <Square className="w-4 h-4" />
-                                )}
-                              </button>
-                            </td>
+                            {copiedSingleId === item.id ? (
+                              <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-3" />
+                            ) : (
+                              <Copy className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
 
-                            {/* Keyword name & rank */}
-                            <td className="py-3.5 px-3">
-                              <div className="flex items-center gap-2">
-                                <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 w-4">
-                                  {index + 1}
-                                </span>
-                                <div>
-                                  <span className="font-bold text-slate-900 dark:text-white text-sm">
-                                    {item.keyword}
-                                  </span>
-                                  {isBreakout && (
-                                    <span className="ml-2 inline-flex items-center text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full bg-linear-to-r from-rose-500 to-amber-500 text-slate-950">
-                                      🔥 Breakout
-                                    </span>
-                                  )}
-                                  {isHot && (
-                                    <span className="ml-2 inline-flex items-center text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-                                      Hot
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </td>
+                        {/* Row 2 — Keyword Title & Status Pills */}
+                        <div className="space-y-2.5">
+                          <h3 className="text-lg font-bold leading-snug text-slate-950 dark:text-white break-words">
+                            {item.keyword}
+                          </h3>
 
-                            {/* Category & Region */}
-                            <td className="py-3.5 px-3">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 text-[11px] font-semibold">
-                                  {item.category}
-                                </span>
-                                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
-                                  {item.region === 'BD' ? '🇧🇩 BD' : '🌍 Global'}
-                                </span>
-                              </div>
-                            </td>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {/* Breakout / Velocity Pill */}
+                            <span className="bg-linear-to-r from-amber-500 to-orange-500 text-white text-[11px] font-extrabold uppercase tracking-wide px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-xs">
+                              <Flame className="w-3.5 h-3.5 fill-current shrink-0" />
+                              <span>{isBreakout ? 'BREAKOUT' : item.velocity ? item.velocity.toUpperCase() : 'HOT'}</span>
+                            </span>
 
-                            {/* Search Volume */}
-                            <td className="py-3.5 px-3 font-semibold text-slate-700 dark:text-slate-300">
-                              {item.searchVolume}
-                            </td>
+                            {/* Category / Status Pill */}
+                            <span className="bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800/90 dark:text-slate-300 dark:border-slate-700/80 text-xs font-medium px-3 py-1 rounded-full">
+                              {item.category || 'Trending'}
+                            </span>
+                          </div>
+                        </div>
 
-                            {/* Growth */}
-                            <td className="py-3.5 px-3">
-                              <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-bold">
-                                <TrendingUp className="w-3.5 h-3.5" />
-                                {item.growth}
+                        {/* Row 3 — 2-Column Stat Cards */}
+                        <div className="grid grid-cols-2 gap-3">
+                          {/* Left Box — Search Volume */}
+                          <div className="rounded-xl p-3.5 bg-slate-50 border border-slate-200/80 dark:bg-[#0F172A]/90 dark:border-slate-800 flex flex-col justify-between overflow-hidden relative">
+                            <div>
+                              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block">
+                                সার্চ ভলিউম (Search Volume)
                               </span>
-                            </td>
+                              <div className="mt-2.5 flex items-baseline gap-1">
+                                <span className="text-xl font-extrabold text-slate-950 dark:text-white font-mono">
+                                  {volValue}
+                                </span>
+                                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                                  {volUnit}
+                                </span>
+                              </div>
+                            </div>
 
-                            {/* Competition */}
-                            <td className="py-3.5 px-3">
-                              <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
-                                  item.competition === 'Low'
-                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300'
+                            {/* Bottom Sparkline SVG */}
+                            <div className="mt-3 -mx-3.5 -mb-3.5 h-10 w-[calc(100%+1.75rem)] overflow-hidden">
+                              <svg className="w-full h-full" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                <defs>
+                                  <linearGradient id={`sparkGrad-${item.id}-${idx}`} x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.4" />
+                                    <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.0" />
+                                  </linearGradient>
+                                </defs>
+                                <path
+                                  d="M0,35 Q20,32 40,22 T70,16 T100,6 L100,40 L0,40 Z"
+                                  fill={`url(#sparkGrad-${item.id}-${idx})`}
+                                />
+                                <path
+                                  d="M0,35 Q20,32 40,22 T70,16 T100,6"
+                                  fill="none"
+                                  stroke="#22d3ee"
+                                  strokeWidth="2.5"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                            </div>
+                          </div>
+
+                          {/* Right Box — Competition & Viral Score */}
+                          <div className="rounded-xl p-3.5 bg-slate-50 border border-slate-200/80 dark:bg-[#0F172A]/90 dark:border-slate-800 flex flex-col justify-between">
+                            <div>
+                              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block">
+                                কম্পিটিশন ও স্কোর
+                              </span>
+
+                              {/* Middle Badge + Growth Row */}
+                              <div className="mt-2 flex items-center gap-2 flex-wrap">
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                                    item.competition === 'Low'
+                                      ? 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:text-emerald-400'
+                                      : item.competition === 'Medium'
+                                      ? 'bg-amber-500/15 text-amber-700 border-amber-500/30 dark:text-amber-400'
+                                      : 'bg-rose-500/15 text-rose-700 border-rose-500/30 dark:text-rose-400'
+                                  }`}
+                                >
+                                  {item.competition === 'Low'
+                                    ? 'Low'
                                     : item.competition === 'Medium'
-                                    ? 'bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300'
-                                    : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300'
+                                    ? 'Medium'
+                                    : 'High'}
+                                </span>
+                                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                                  {item.growth.startsWith('+') ? item.growth : `+${item.growth}`}
+                                </span>
+                              </div>
+
+                              {/* Score Row */}
+                              <div className="mt-2.5 flex items-baseline gap-1.5">
+                                <span className="text-xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">
+                                  ({item.viralPotentialScore})
+                                </span>
+                                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                                  ভাইরাল স্কোর
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Bottom Gradient Progress Bar */}
+                            <div className="mt-2.5 h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-linear-to-r from-amber-400 via-emerald-400 to-cyan-400"
+                                style={{
+                                  width: `${Math.min(100, Math.max(5, item.viralPotentialScore))}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Row 4 — Full-Width Stacked Action Buttons */}
+                        <div className="space-y-2.5 pt-1">
+                          {/* Primary Button */}
+                          <button
+                            type="button"
+                            onClick={() => handleJumpToAiStudio(item.keyword, item.category)}
+                            className="w-full min-h-[46px] rounded-xl bg-linear-to-r from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-cyan-500/15 transition-all cursor-pointer"
+                            title=" এই কিওয়ার্ড দিয়ে স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
+                          >
+                            <Sparkles className="w-4 h-4 text-amber-200 shrink-0" />
+                            <span>কন্টেন্ট বানান</span>
+                          </button>
+
+                          {/* Secondary Button */}
+                          <button
+                            type="button"
+                            onClick={() => handleFilterVideosInTab(item.keyword)}
+                            className="w-full min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 dark:bg-[#0F172A] dark:hover:bg-slate-800/90 dark:border-slate-800 dark:text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                            title="এই কিওয়ার্ডের ভাইরাল ভিডিও দেখুন"
+                          >
+                            <Radio className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                            <span> ভিডিও দেখুন</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* 2. Desktop Table View (hidden md:block) */}
+                <div className="hidden md:block rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] overflow-hidden shadow-xs">
+                  <div className="w-full overflow-x-auto no-scrollbar">
+                    <table className="w-full text-left text-xs min-w-[680px]">
+                      <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold uppercase tracking-wider">
+                        <tr>
+                          <th className="py-3.5 pl-4 pr-2 w-10">
+                            <button
+                              type="button"
+                              onClick={handleSelectAll}
+                              className="text-slate-600 hover:text-cyan-600 dark:text-slate-400 dark:hover:text-cyan-500 cursor-pointer"
+                            >
+                              {selectedIds.size === filteredTrendingKeywords.length &&
+                              filteredTrendingKeywords.length > 0 ? (
+                                <CheckSquare className="w-4 h-4 text-cyan-500" />
+                              ) : (
+                                <Square className="w-4 h-4" />
+                              )}
+                            </button>
+                          </th>
+                          <th className="py-3.5 px-3">ট্রেন্ডিং কিওয়ার্ড (Keyword)</th>
+                          <th className="py-3.5 px-3">ক্যাটাগরি & রিজিয়ন</th>
+                          <th className="py-3.5 px-3">সার্চ ভলিউম</th>
+                          <th className="py-3.5 px-3">গ্রোথ ট্রেন্ড</th>
+                          <th className="py-3.5 px-3">কম্পিটিশন</th>
+                          <th className="py-3.5 px-3">ভাইরাল স্কোর</th>
+                          <th className="py-3.5 pr-4 pl-3 text-right">অ্যাকশন</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+                        {filteredTrendingKeywords.map(
+                          (item: TrendingKeywordItem, index: number) => {
+                            const isSelected = selectedIds.has(item.id);
+                            const isBreakout = item.velocity === 'Breakout';
+                            const isHot = item.velocity === 'Hot';
+
+                            return (
+                              <tr
+                                key={`${item.id}-${index}`}
+                                className={`hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors ${
+                                  isSelected ? 'bg-cyan-500/5 dark:bg-cyan-500/10' : ''
                                 }`}
                               >
-                                {item.competition === 'Low' && 'Low (সহজ র‍্যাঙ্ক)'}
-                                {item.competition === 'Medium' && 'Medium'}
-                                {item.competition === 'High' && 'High'}
-                              </span>
-                            </td>
+                                <td className="py-3.5 pl-4 pr-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleSelect(item.id)}
+                                    className="text-slate-600 hover:text-cyan-600 dark:text-slate-400 dark:hover:text-cyan-500 cursor-pointer"
+                                  >
+                                    {isSelected ? (
+                                      <CheckSquare className="w-4 h-4 text-cyan-500" />
+                                    ) : (
+                                      <Square className="w-4 h-4" />
+                                    )}
+                                  </button>
+                                </td>
 
-                            {/* Viral Score */}
-                            <td className="py-3.5 px-3">
-                              <div className="flex items-center gap-2">
-                                <div className="w-16 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                                  <div
-                                    className={`h-full rounded-full ${
-                                      item.viralPotentialScore >= 80
-                                        ? 'bg-emerald-500'
-                                        : item.viralPotentialScore >= 65
-                                        ? 'bg-cyan-500'
-                                        : 'bg-amber-500'
-                                    }`}
-                                    style={{ width: `${item.viralPotentialScore}%` }}
-                                  />
-                                </div>
-                                <span className="font-mono font-bold text-xs text-slate-900 dark:text-slate-200">
-                                  {item.viralPotentialScore}
-                                </span>
-                              </div>
-                            </td>
-
-                            {/* Action Buttons: Switches to Viral Videos Tab on SAME page */}
-                            <td className="py-3.5 pr-4 pl-3 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                {/* 1-Click AI Content Studio shortcut button */}
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleJumpToAiStudio(item.keyword, item.category)
-                                  }
-                                  className="px-2.5 py-1.5 rounded-lg bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
-                                  title="✨ এই কিওয়ার্ড দিয়ে AI স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
-                                >
-                                  <Sparkles className="w-3 h-3 text-amber-300" />
-                                  <span className="hidden xl:inline">✨ AI দিয়ে কন্টেন্ট বানান</span>
-                                  <span className="xl:hidden">AI কন্টেন্ট</span>
-                                </button>
-
+                                {/* Keyword name & rank */}
+                                <td className="py-3.5 px-3">
+                                  <div className="flex items-center gap-3">
+                                    <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 w-4">
+                                      {index + 1}
+                                    </span>
+                                    <div>
+                                      <span className="font-bold text-slate-900 dark:text-white text-sm">
+                                        {item.keyword}
+                                      </span>
+                                      {isBreakout && (
+                                        <span className="ml-2 inline-flex items-center text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full bg-linear-to-r from-rose-500 to-amber-500 text-slate-950">
+                                          🔥 Breakout
+                                        </span>
+                                      )}
+                                      {isHot && (
+                                        <span className="ml-2 inline-flex items-center text-[9px] font-black uppercase px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+                                          Hot
+                                        </span>
+                                      )}
+                                    </div>
+                                  
                                 {/* 1-Click Copy Tag */}
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleCopySingleKeyword(item.keyword, item.id)
-                                  }
-                                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-all cursor-pointer"
-                                  title="ট্যাগ কপি করুন"
-                                >
-                                  {copiedSingleId === item.id ? (
-                                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500" />
-                                  ) : (
-                                    <Copy className="w-3.5 h-3.5" />
-                                  )}
-                                </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleCopySingleKeyword(item.keyword, item.id)
+                                      }
+                                      className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-all cursor-pointer"
+                                      title="ট্যাগ কপি করুন"
+                                    >
+                                      {copiedSingleId === item.id ? (
+                                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500" />
+                                      ) : (
+                                        <Copy className="w-3.5 h-3.5" />
+                                      )}
+                                    </button>
+                              
+                                  </div>
+                                </td>
 
-                                {/* View Videos for this keyword on this page */}
-                                <button
-                                  type="button"
-                                  onClick={() => handleFilterVideosInTab(item.keyword)}
-                                  className="px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95"
-                                  title="এই কিওয়ার্ডের ভাইরাল ভিডিও দেখুন"
-                                >
-                                  <Video className="w-3 h-3" />
-                                  <span className="hidden sm:inline">ভিডিও দেখুন</span>
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      }
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+                                {/* Category & Region */}
+                                <td className="py-3.5 px-3">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-700 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 text-[11px] font-semibold">
+                                      {item.category}
+                                    </span>
+                                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400">
+                                      {item.region === 'BD' ? 'BD' : 'Global'}
+                                    </span>
+                                  </div>
+                                </td>
+
+                                {/* Search Volume */}
+                                <td className="py-3.5 px-3 font-semibold text-slate-700 dark:text-slate-300">
+                                  {item.searchVolume}
+                                </td>
+
+                                {/* Growth */}
+                                <td className="py-3.5 px-3">
+                                  <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-bold">
+                                    <TrendingUp className="w-3.5 h-3.5" />
+                                    {item.growth}
+                                  </span>
+                                </td>
+
+                                {/* Competition */}
+                                <td className="py-3.5 px-3">
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                                      item.competition === 'Low'
+                                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300'
+                                        : item.competition === 'Medium'
+                                        ? 'bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300'
+                                        : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300'
+                                    }`}
+                                  >
+                                    {item.competition === 'Low' && 'Low (সহজ র‍্যাঙ্ক)'}
+                                    {item.competition === 'Medium' && 'Medium'}
+                                    {item.competition === 'High' && 'High'}
+                                  </span>
+                                </td>
+
+                                {/* Viral Score */}
+                                <td className="py-3.5 px-3">
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-16 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                                      <div
+                                        className={`h-full rounded-full ${
+                                          item.viralPotentialScore >= 80
+                                            ? 'bg-emerald-500'
+                                            : item.viralPotentialScore >= 65
+                                            ? 'bg-cyan-500'
+                                            : 'bg-amber-500'
+                                        }`}
+                                        style={{ width: `${item.viralPotentialScore}%` }}
+                                      />
+                                    </div>
+                                    <span className="font-mono font-bold text-xs text-slate-900 dark:text-slate-200">
+                                      {item.viralPotentialScore}
+                                    </span>
+                                  </div>
+                                </td>
+
+                                {/* Action Buttons: Switches to Viral Videos Tab on SAME page */}
+                                <td className="py-3.5 pr-4 pl-3 text-right">
+                                  <div className="flex items-center justify-end gap-2">
+                                    {/* 1-Click কন্টেন্ট ক্রিয়েটর shortcut button */}
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleJumpToAiStudio(item.keyword, item.category)
+                                      }
+                                      className="px-2.5 py-1.5 rounded-lg bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+                                      title="✨ এই কিওয়ার্ড দিয়ে AI স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
+                                    >
+                                      <Sparkles className="w-3 h-3 text-amber-300" />
+                                      <span className="hidden xl:inline">কন্টেন্ট বানান</span>
+                                      <span className="xl:hidden">কন্টেন্ট বানান</span>
+                                    </button>
+
+                                    {/* View Videos for this keyword on this page */}
+                                    <button
+                                      type="button"
+                                      onClick={() => handleFilterVideosInTab(item.keyword)}
+                                      className="px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95"
+                                      title="এই কিওয়ার্ডের ভাইরাল ভিডিও দেখুন"
+                                    >
+                                      <Video className="w-3 h-3" />
+                                      <span className="hidden sm:inline">ভিডিও দেখুন</span>
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          }
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -1005,7 +1173,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') handleAnalyzeCustomKeyword();
                     }}
-                    placeholder="যেকোনো কিওয়ার্ড লিখুন (যেমন: AI Video Editing, Bangla Vlog, রোস্টিং, Free Fire Update)..."
+                    placeholder="যেকোনো কিওয়ার্ড লিখুন (যেমন:Video Editing, Bangla Vlog, রোস্টিং, Free Fire Update)..."
                     className="w-full pl-10 pr-4 py-3 rounded-xl text-sm bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
                   />
                   {customKeywordInput && (
@@ -1023,7 +1191,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   type="button"
                   onClick={() => handleAnalyzeCustomKeyword()}
                   disabled={isAnalyzingKeyword || !customKeywordInput.trim()}
-                  className="px-5 py-3 rounded-xl bg-linear-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:brightness-110 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-cyan-500/20 active:scale-95 disabled:opacity-50"
+                  className="w-full sm:w-auto min-h-[44px] px-5 py-3 rounded-xl bg-linear-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:brightness-110 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-cyan-500/20 active:scale-95 disabled:opacity-50 shrink-0"
                 >
                   {isAnalyzingKeyword ? (
                     <>
@@ -1037,21 +1205,6 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     </>
                   )}
                 </button>
-              </div>
-
-              {/* Preset Search Pills */}
-              <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 mr-1">জনপ্রিয় টপিক:</span>
-                {PRESET_TOPICS.map((topic) => (
-                  <button
-                    key={topic}
-                    type="button"
-                    onClick={() => handleAnalyzeCustomKeyword(topic)}
-                    className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-cyan-700 dark:hover:text-cyan-400 transition-all cursor-pointer border border-slate-200 dark:border-slate-800"
-                  >
-                    {topic}
-                  </button>
-                ))}
               </div>
             </div>
 
@@ -1075,7 +1228,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     className="px-4 py-2.5 rounded-xl bg-linear-to-r from-purple-600 via-pink-600 to-rose-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-purple-500/20 cursor-pointer active:scale-95 transition-all"
                   >
                     <Sparkles className="w-4 h-4 text-amber-300 fill-amber-300/20" />
-                    <span>✨ &apos;{searchedKeywordMetrics.keyword}&apos; দিয়ে AI ভাইরাল স্ক্রিপ্ট ও টাইটেল বানান</span>
+                    <span> &apos;{searchedKeywordMetrics.keyword}&apos; দিয়ে ভাইরাল স্ক্রিপ্ট ও টাইটেল বানান</span>
                   </button>
                 </div>
               </div>
@@ -1096,8 +1249,188 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   </span>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                {/* 1. Mobile Cards View (md:hidden) */}
+                <div className="md:hidden p-3.5 space-y-4">
+                  {relatedKeywords.map((item, idx) => {
+                    const isBreakout = item.velocity === 'Breakout';
+                    const volumeParts = (item.searchVolume || '').includes('/')
+                      ? item.searchVolume.split('/')
+                      : [item.searchVolume || 'N/A', 'day'];
+                    const volValue = volumeParts[0];
+                    const volUnit = `/${volumeParts[1]}`;
+
+                    return (
+                      <div
+                        key={`${item.id}-${idx}-mobile`}
+                        className="rounded-2xl p-4 sm:p-5 space-y-4 border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0B1221] shadow-sm dark:shadow-lg transition-all duration-150"
+                      >
+                        {/* Row 1 — Top Metadata Bar */}
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-50 text-cyan-700 border border-cyan-200 dark:bg-slate-800/90 dark:text-cyan-400 dark:border-slate-700/80 font-mono">
+                              #{idx + 1}
+                            </span>
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800/60 dark:text-slate-300 dark:border-slate-700/70">
+                              {item.region || 'BD'}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleCopyRelatedTag(item.keyword)}
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center border transition-colors cursor-pointer ${
+                              copiedRelatedKeyword === item.keyword
+                                ? 'border-emerald-500/50 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:border-emerald-500/60 dark:text-emerald-400'
+                                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800'
+                            }`}
+                            title="ট্যাগ কপি করুন"
+                            aria-label="Copy keyword tag"
+                          >
+                            {copiedRelatedKeyword === item.keyword ? (
+                              <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-3" />
+                            ) : (
+                              <Copy className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+
+                        {/* Row 2 — Keyword Title & Status Pills */}
+                        <div className="space-y-2.5">
+                          <h4 className="text-lg font-bold leading-snug text-slate-950 dark:text-white break-words">
+                            {item.keyword}
+                          </h4>
+
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="bg-linear-to-r from-amber-500 to-orange-500 text-white text-[11px] font-extrabold uppercase tracking-wide px-3 py-1 rounded-full inline-flex items-center gap-1 shadow-xs">
+                              <Flame className="w-3.5 h-3.5 fill-current shrink-0" />
+                              <span>{isBreakout ? 'BREAKOUT' : item.velocity ? item.velocity.toUpperCase() : 'HOT'}</span>
+                            </span>
+
+                            {item.category && (
+                              <span className="bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800/90 dark:text-slate-300 dark:border-slate-700/80 text-xs font-medium px-3 py-1 rounded-full">
+                                {item.category}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Row 3 — 2-Column Stat Cards */}
+                        <div className="grid grid-cols-2 gap-3">
+                          {/* Left Box — Search Volume */}
+                          <div className="rounded-xl p-3.5 bg-slate-50 border border-slate-200/80 dark:bg-[#0F172A]/90 dark:border-slate-800 flex flex-col justify-between overflow-hidden relative">
+                            <div>
+                              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block">
+                                সার্চ ভলিউম (Search Volume)
+                              </span>
+                              <div className="mt-2.5 flex items-baseline gap-1">
+                                <span className="text-xl font-extrabold text-slate-950 dark:text-white font-mono">
+                                  {volValue}
+                                </span>
+                                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                                  {volUnit}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Bottom Sparkline SVG */}
+                            <div className="mt-3 -mx-3.5 -mb-3.5 h-10 w-[calc(100%+1.75rem)] overflow-hidden">
+                              <svg className="w-full h-full" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                <defs>
+                                  <linearGradient id={`sparkGrad-rel-${item.id}-${idx}`} x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.4" />
+                                    <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.0" />
+                                  </linearGradient>
+                                </defs>
+                                <path
+                                  d="M0,35 Q20,32 40,22 T70,16 T100,6 L100,40 L0,40 Z"
+                                  fill={`url(#sparkGrad-rel-${item.id}-${idx})`}
+                                />
+                                <path
+                                  d="M0,35 Q20,32 40,22 T70,16 T100,6"
+                                  fill="none"
+                                  stroke="#22d3ee"
+                                  strokeWidth="2.5"
+                                  strokeLinecap="round"
+                                />
+                              </svg>
+                            </div>
+                          </div>
+
+                          {/* Right Box — Competition & Viral Score */}
+                          <div className="rounded-xl p-3.5 bg-slate-50 border border-slate-200/80 dark:bg-[#0F172A]/90 dark:border-slate-800 flex flex-col justify-between">
+                            <div>
+                              <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block">
+                                কম্পিটিশন ও স্কোর
+                              </span>
+
+                              <div className="mt-2 flex items-center gap-2 flex-wrap">
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                                    item.competition === 'Low'
+                                      ? 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:text-emerald-400'
+                                      : item.competition === 'Medium'
+                                      ? 'bg-amber-500/15 text-amber-700 border-amber-500/30 dark:text-amber-400'
+                                      : 'bg-rose-500/15 text-rose-700 border-rose-500/30 dark:text-rose-400'
+                                  }`}
+                                >
+                                  {item.competition}
+                                </span>
+                                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                                  {item.growth.startsWith('+') ? item.growth : `+${item.growth}`}
+                                </span>
+                              </div>
+
+                              <div className="mt-2.5 flex items-baseline gap-1.5">
+                                <span className="text-xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">
+                                  ({item.viralPotentialScore})
+                                </span>
+                                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                                  ভাইরাল স্কোর
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="mt-2.5 h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-linear-to-r from-amber-400 via-emerald-400 to-cyan-400"
+                                style={{
+                                  width: `${Math.min(100, Math.max(5, item.viralPotentialScore))}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Row 4 — Full-Width Stacked Action Buttons */}
+                        <div className="space-y-2.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => handleJumpToAiStudio(item.keyword, item.category)}
+                            className="w-full min-h-[46px] rounded-xl bg-linear-to-r from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-cyan-500/15 transition-all cursor-pointer"
+                            title="✨ এই কিওয়ার্ড দিয়ে AI স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
+                          >
+                            <Sparkles className="w-4 h-4 text-amber-200 shrink-0" />
+                            <span>কন্টেন্ট বানান</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleFilterVideosInTab(item.keyword)}
+                            className="w-full min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 dark:bg-[#0F172A] dark:hover:bg-slate-800/90 dark:border-slate-800 dark:text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                            title="এই কিওয়ার্ডের ভিডিও দেখুন"
+                          >
+                            <Radio className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                            <span>ভিডিও দেখুন</span>
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* 2. Desktop Table View (hidden md:block) */}
+                <div className="hidden md:block w-full overflow-x-auto no-scrollbar">
+                  <table className="w-full text-left text-xs min-w-[620px]">
                     <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold uppercase tracking-wider">
                       <tr>
                         <th className="py-3 px-4">রিলেটেড কিওয়ার্ড</th>
@@ -1108,15 +1441,32 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                         <th className="py-3 pr-4 pl-3 text-right">অ্যাকশন</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium ">
                       {relatedKeywords.map((item, idx) => (
                         <tr
                           key={`${item.id}-${idx}`}
-                          className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                          className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors "
                         >
+                          
                           <td className="py-3 px-4 font-bold text-slate-900 dark:text-white">
-                            {item.keyword}
+                            <div className="flex items-center gap-2">
+                            <span>{item.keyword}</span>
+                              
+                                <button
+                                type="button"
+                                onClick={() => handleCopyRelatedTag(item.keyword)}
+                                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-400 transition-all cursor-pointer"
+                                title="ট্যাগ কপি করুন"
+                              >
+                                {copiedRelatedKeyword === item.keyword ? (
+                                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500" />
+                                ) : (
+                                  <Copy className="w-3.5 h-3.5" />
+                                )}
+                                </button>
+                                </div>
                           </td>
+
                           <td className="py-3 px-3 font-semibold text-slate-700 dark:text-slate-300">
                             {item.searchVolume}
                           </td>
@@ -1141,32 +1491,18 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                           </td>
                           <td className="py-3 pr-4 pl-3 text-right">
                             <div className="flex items-center justify-end gap-1.5">
-                              {/* 1-Click AI Content Studio shortcut button */}
+                              {/* 1-Click কন্টেন্ট ক্রিয়েটর shortcut button */}
                               <button
                                 type="button"
                                 onClick={() =>
                                   handleJumpToAiStudio(item.keyword, item.category)
                                 }
                                 className="px-2.5 py-1.5 rounded-lg bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
-                                title="✨ এই কিওয়ার্ড দিয়ে AI স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
+                                title=" এই কিওয়ার্ড দিয়ে স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
                               >
                                 <Sparkles className="w-3 h-3 text-amber-300" />
-                                <span>AI কন্টেন্ট</span>
+                                <span>কন্টেন্ট বানান</span>
                               </button>
-
-                              <button
-                                type="button"
-                                onClick={() => handleCopyRelatedTag(item.keyword)}
-                                className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-400 transition-all cursor-pointer"
-                                title="ট্যাগ কপি করুন"
-                              >
-                                {copiedRelatedKeyword === item.keyword ? (
-                                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500" />
-                                ) : (
-                                  <Copy className="w-3.5 h-3.5" />
-                                )}
-                              </button>
-
                               <button
                                 type="button"
                                 onClick={() => handleFilterVideosInTab(item.keyword)}
@@ -1234,8 +1570,8 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 </div>
 
                 {/* Country Quick Selector Pills & Refresh / Scan */}
-                <div className="flex items-center flex-wrap gap-2">
-                  <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+                  <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1 overflow-x-auto no-scrollbar flex-nowrap w-full sm:w-auto">
                     {[
                       { code: 'BD', label: '🇧🇩 বাংলাদেশ (BD)' },
                       { code: 'US', label: '🇺🇸 US' },
@@ -1247,7 +1583,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                         key={item.code}
                         type="button"
                         onClick={() => handleRegionChange(item.code)}
-                        className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                           videoState.regionCode === item.code
                             ? 'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950 font-bold shadow-xs'
                             : 'text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
@@ -1262,7 +1598,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     type="button"
                     onClick={() => handleScanRadar()}
                     disabled={videoState.isLoadingLive}
-                    className="px-3.5 py-2 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 hover:brightness-110 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50"
+                    className="w-full sm:w-auto min-h-[40px] px-3.5 py-2 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 hover:brightness-110 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
                   >
                     <RefreshCw
                       className={`w-3.5 h-3.5 ${
@@ -1309,7 +1645,6 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               onScanRadar={() => handleScanRadar()}
               selectedTopic={videoState.selectedTopic}
               onSelectTopic={(topic) => dispatch(setSelectedTopic(topic))}
-              quickTopics={QUICK_TOPICS}
               timeframe={videoState.timeframe}
               onTimeframeChange={(tf) => dispatch(setTimeframe(tf))}
               minVph={videoState.minVph}
@@ -1375,16 +1710,16 @@ export default function YouTubeSeoPage(): React.JSX.Element {
 
                 {/* Pagination / Load More Bar */}
                 {filteredVideos.length > displayedVideos.length && (
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-md dark:shadow-xl">
-                    <div className="text-xs text-slate-600 dark:text-slate-400">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-md dark:shadow-xl">
+                    <div className="text-xs text-slate-600 dark:text-slate-400 text-center sm:text-left">
                       প্রদর্শিত হচ্ছে <strong className="text-slate-900 dark:text-white font-mono">{displayedVideos.length.toLocaleString()}</strong> টি / মোট <strong className="text-cyan-700 dark:text-cyan-400 font-mono">{filteredVideos.length.toLocaleString()}</strong> টি ভাইরাল ভিডিও
                     </div>
 
-                    <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
                       <button
                         type="button"
                         onClick={() => dispatch(loadMoreVideos(24))}
-                        className="flex-1 sm:flex-initial px-6 py-2.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 text-white dark:from-cyan-500 dark:to-blue-600 dark:text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-500/20 cursor-pointer hover:brightness-105"
+                        className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 text-white dark:from-cyan-500 dark:to-blue-600 dark:text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-500/20 cursor-pointer hover:brightness-105"
                       >
                         <ChevronDown className="w-4 h-4" />
                         <span>আরও ২৪টি ভিডিও লোড করুন (Load More)</span>
@@ -1392,7 +1727,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                       <button
                         type="button"
                         onClick={() => dispatch(showAllVideos(filteredVideos.length))}
-                        className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 font-medium text-xs transition-colors cursor-pointer border border-slate-200 dark:border-slate-700/60"
+                        className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 font-medium text-xs transition-colors cursor-pointer border border-slate-200 dark:border-slate-700/60 flex items-center justify-center"
                       >
                         সবগুলো দেখুন ({filteredVideos.length})
                       </button>

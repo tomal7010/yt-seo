@@ -37,9 +37,9 @@ interface FilterBarProps {
   regionCode?: string;
   onRegionCodeChange?: (val: string) => void;
   onScanRadar?: () => void;
-  selectedTopic: string;
-  onSelectTopic: (val: string) => void;
-  quickTopics: QuickTopic[];
+  selectedTopic?: string;
+  onSelectTopic?: (val: string) => void;
+  quickTopics?: QuickTopic[];
   timeframe: TimeframeFilter;
   onTimeframeChange: (val: TimeframeFilter) => void;
   minVph: number;
@@ -71,9 +71,6 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   regionCode = 'BD',
   onRegionCodeChange,
   onScanRadar,
-  selectedTopic,
-  onSelectTopic,
-  quickTopics,
   timeframe,
   onTimeframeChange,
   minVph,
@@ -132,13 +129,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </div>
 
           {/* Region Code Dropdown & Scan Button */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="relative">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto shrink-0">
+            <div className="relative flex-1 sm:flex-initial">
               <Globe className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none" />
               <select
                 value={regionCode}
                 onChange={(e) => onRegionCodeChange?.(e.target.value)}
-                className="pl-8 pr-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:border-cyan-500 cursor-pointer"
+                className="w-full sm:w-auto pl-8 pr-8 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:border-cyan-500 cursor-pointer min-h-[44px] sm:min-h-0"
                 title="রিজিয়ন কোড (Country Code)"
               >
                 <option value="BD">🇧🇩 BD - বাংলাদেশ</option>
@@ -159,7 +156,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 }
               }}
               disabled={isLoadingLive}
-              className="px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 hover:brightness-110 text-white font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 hover:brightness-110 text-white font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
             >
               {isLoadingLive ? (
                 <>
@@ -215,7 +212,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             }
           }}
           disabled={isLoadingLive}
-          className="px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 text-white dark:from-cyan-500 dark:to-blue-600 dark:text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0 hover:brightness-105"
+          className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 text-white dark:from-cyan-500 dark:to-blue-600 dark:text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0 hover:brightness-105"
         >
           {isLoadingLive ? (
             <>
@@ -235,7 +232,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           <button
             type="button"
             onClick={() => onAnalyzeKeyword(searchQuery.trim())}
-            className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
             title="এই কিওয়ার্ডের SEO স্কোর ও ট্যাগ অ্যানালাইজ করুন"
           >
             <Sparkles className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
@@ -269,26 +266,6 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             <List className="w-4 h-4" />
           </button>
         </div>
-      </div>
-
-      {/* 2. Quick Topic Chips */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-        <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
-          <Sparkles className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> টপিক:
-        </span>
-        {quickTopics.map((topic) => (
-          <button
-            key={topic.value}
-            onClick={() => onSelectTopic(topic.value)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
-              selectedTopic === topic.value
-                ? 'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950 border-cyan-600 dark:border-cyan-400 shadow-sm font-bold'
-                : 'bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-950 border-slate-200/90 shadow-xs dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700 dark:hover:bg-slate-700 dark:hover:text-white'
-            }`}
-          >
-            {topic.label}
-          </button>
-        ))}
       </div>
 
       {/* 3. Deep Filters Row */}

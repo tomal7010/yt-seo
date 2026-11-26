@@ -75,7 +75,7 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
 
   return (
     <div
-      className={`rounded-3xl border border-slate-200 dark:border-cyan-500/30 bg-white dark:bg-[#0E131F]/90 backdrop-blur-xl p-6 sm:p-10 shadow-xl relative overflow-hidden transition-all duration-300 ${className}`}
+      className={`rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-cyan-500/30 bg-white dark:bg-[#0E131F]/90 backdrop-blur-xl p-4 sm:p-10 shadow-xl relative overflow-hidden transition-all duration-300 ${className}`}
     >
       {/* Background Ambient Glow */}
       <div className="absolute -top-24 -right-24 w-72 h-72 bg-cyan-500/10 dark:bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />

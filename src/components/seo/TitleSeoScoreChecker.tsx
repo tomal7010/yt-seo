@@ -19,10 +19,8 @@ interface TitleSeoScoreCheckerProps {
 }
 
 export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
-  const [titleInput, setTitleInput] = useState(
-    'ঘরে বসে AI দিয়ে ভিডিও এডিটিং শিখুন | Full Tutorial 2026'
-  );
-  const [targetKeyword, setTargetKeyword] = useState('AI Video Editing');
+  const [titleInput, setTitleInput] = useState('');
+  const [targetKeyword, setTargetKeyword] = useState('');
   const [copiedTitleIndex, setCopiedTitleIndex] = useState<number | null>(null);
 
   // Analyze Title SEO Metrics
@@ -207,7 +205,7 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
               type="text"
               value={targetKeyword}
               onChange={(e) => setTargetKeyword(e.target.value)}
-              placeholder="যেমন: AI Video Editing"
+              placeholder="যেমন:Video Editing"
               className="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all font-sans"
             />
           </div>

@@ -18,12 +18,12 @@ interface ViralTagGeneratorProps {
 export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
   onNavigateToDashboard,
 }) => {
-  const [topicInput, setTopicInput] = useState('AI Video Editing');
+  const [topicInput, setTopicInput] = useState('');
   const [include2026, setInclude2026] = useState(true);
   const [includeBangla, setIncludeBangla] = useState(true);
   const [includeIntent, setIncludeIntent] = useState(true);
   const [generatedTags, setGeneratedTags] = useState<string[]>(() =>
-    generateTagsForTopic('AI Video Editing', true, true, true)
+    generateTagsForTopic('', true, true, true)
   );
   const [copiedType, setCopiedType] = useState<'comma' | 'hashtag' | null>(null);
   const [copiedSingleTag, setCopiedSingleTag] = useState<string | null>(null);
@@ -143,7 +143,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
                 type="text"
                 value={topicInput}
                 onChange={(e) => setTopicInput(e.target.value)}
-                placeholder="আপনার ভিডিওর বিষয়বস্তু লিখুন (যেমন: AI Video Editing, Bangla Natok, রান্নার রেসিপি)..."
+                placeholder="আপনার ভিডিওর বিষয়বস্তু লিখুন (যেমন:Video Editing, Bangla Natok, রান্নার রেসিপি)..."
                 className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all font-sans"
               />
             </div>
@@ -151,7 +151,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
             <button
               type="submit"
               disabled={!topicInput.trim()}
-              className="px-6 py-3 rounded-2xl bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
+              className="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-2xl bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
             >
               <Sparkles className="w-4 h-4 text-slate-950" />
               <span>ট্যাগ তৈরি করুন</span>
@@ -159,7 +159,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
           </div>
 
           {/* Options Checkboxes */}
-          <div className="flex items-center gap-4 flex-wrap pt-1 text-xs text-slate-700 dark:text-slate-300">
+          <div className="flex items-center gap-3 sm:gap-4 flex-wrap pt-1 text-xs text-slate-700 dark:text-slate-300">
             <label className="flex items-center gap-1.5 cursor-pointer">
               <input
                 type="checkbox"
@@ -222,10 +222,10 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
           </div>
 
           {/* 1-Click Copy Buttons */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
             <button
               onClick={handleCopyComma}
-              className="px-4 py-2 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-black text-xs flex items-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer text-center"
             >
               {copiedType === 'comma' ? (
                 <>
@@ -242,7 +242,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
 
             <button
               onClick={handleCopyHashtags}
-              className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer text-center"
             >
               {copiedType === 'hashtag' ? (
                 <>
@@ -251,8 +251,8 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
                 </>
               ) : (
                 <>
-                  <Hash className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
-                  <span>#হ্যাশট্যাগ আকারে</span>
+                  <Hash className="w-3.5 h-3.5 text-slate-950" />
+                  <span>হ্যাশট্যাগ আকারে</span>
                 </>
               )}
             </button>
@@ -260,12 +260,12 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
             {onNavigateToDashboard && (
               <button
                 onClick={() => onNavigateToDashboard(topicInput)}
-                className="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 dark:border-slate-700 font-semibold text-xs flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
-                title="এই টপিকের ভাইরাল ভিডিও দেখুন"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer text-center"
+               title="এই টপিকের ভাইরাল ভিডিও দেখুন"
               >
-                <Video className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
-                <span className="hidden sm:inline">ভিডিও ড্যাশবোর্ড</span>
-                <ExternalLink className="w-3 h-3 opacity-60" />
+                <Video className="w-3.5 h-3.5 text-slate-950" />
+                <span>ভিডিও ড্যাশবোর্ড</span>
+                <ExternalLink className="w-3 h-3 text-slate-950" />
               </button>
             )}
           </div>

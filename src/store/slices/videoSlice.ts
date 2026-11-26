@@ -340,6 +340,21 @@ export const videoSlice = createSlice({
       const userUid = action.payload;
       try {
         if (typeof window !== 'undefined') {
+          const ytRaw = localStorage.getItem('yt_saved_videos');
+          if (ytRaw) {
+            const parsed = JSON.parse(ytRaw);
+            if (Array.isArray(parsed)) {
+              state.savedVideos = parsed
+                .filter(Boolean)
+                .map((item: unknown) =>
+                  typeof item === 'string'
+                    ? item
+                    : (item as { id?: string })?.id || ''
+                )
+                .filter(Boolean);
+              return;
+            }
+          }
           const key = userUid ? `vidiq_saved_${userUid}` : 'vidiq_saved_guest';
           const raw = localStorage.getItem(key);
           if (raw) {

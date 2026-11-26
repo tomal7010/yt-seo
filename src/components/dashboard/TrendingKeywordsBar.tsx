@@ -148,7 +148,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
             type="text"
             value={customInput}
             onChange={(e) => setCustomInput(e.target.value)}
-            placeholder="যেকোনো কিওয়ার্ড লিখে লাইভ SEO ও ট্যাগ অ্যানালাইজ করুন (যেমন: AI Video Editing, Bangla Vlog, Free Fire)..."
+            placeholder="যেকোনো কিওয়ার্ড লিখে লাইভ SEO ও ট্যাগ অ্যানালাইজ করুন (যেমন:Video Editing, Bangla Vlog, Free Fire)..."
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/40 transition-all font-sans"
           />
         </div>
@@ -156,7 +156,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
         <button
           type="submit"
           disabled={isAnalyzing || !customInput.trim()}
-          className="px-5 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
+          className="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
         >
           {isAnalyzing ? (
             <>
@@ -265,7 +265,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
           {/* Keyword Explorer Modal Button */}
           <button
             onClick={onOpenModal}
-            className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-sm shadow-cyan-500/20 cursor-pointer"
+            className="w-full sm:w-auto min-h-[38px] px-3.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm shadow-cyan-500/20 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-slate-950" />
             <span>সব কিওয়ার্ড দেখুন</span>
@@ -279,7 +279,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
 
       {/* 4. Horizontally Scrollable Trending Keywords Strip */}
       <div className="relative group">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1.5">
           {(isLoading || isAnalyzing) && activeList.length === 0 ? (
             // Skeleton loaders while fetching
             Array.from({ length: 6 }).map((_, idx) => (

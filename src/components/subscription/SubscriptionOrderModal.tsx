@@ -76,25 +76,25 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-colors duration-250">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-[95vw] sm:w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-colors duration-250">
         {/* Glow Header Accent */}
         <div className="h-1 bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-500" />
 
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-cyan-50 border border-cyan-200 dark:bg-cyan-500/15 dark:border-cyan-400/40 flex items-center justify-center text-cyan-700 dark:text-cyan-400">
+            <div className="w-8 h-8 rounded-lg bg-cyan-50 border border-cyan-200 dark:bg-cyan-500/15 dark:border-cyan-400/40 flex items-center justify-center text-cyan-700 dark:text-cyan-400 shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2 flex-wrap">
                 <span>{cta.buttonText || 'গেট সাবস্ক্রিপশন টোকেন'}</span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30">
+                <span className="text-[10px] sm:text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30">
                   {cta.badgeText || 'Instant Key Delivery'}
                 </span>
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
                 {cta.modalDescription || 'পছন্দের পেমেন্ট মাধ্যম বেছে নিয়ে সরাসরি টোকেন বুঝে নিন'}
               </p>
             </div>
@@ -102,17 +102,17 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Modal Content */}
-        <div className="p-6 space-y-5 overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 overflow-y-auto">
           {/* Plan Selector / Switcher */}
           {allPlans && allPlans.length > 1 && onSelectPlan && (
-            <div className="flex rounded-xl bg-slate-100 dark:bg-slate-950/80 p-1 border border-slate-200 dark:border-slate-800 gap-1">
+            <div className="flex overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap rounded-xl bg-slate-100 dark:bg-slate-950/80 p-1 border border-slate-200 dark:border-slate-800 gap-1 pb-1">
               {allPlans.map((p) => {
                 const isActive = p.id === selectedPlan.id;
                 return (
@@ -120,7 +120,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                     key={p.id}
                     type="button"
                     onClick={() => onSelectPlan(p)}
-                    className={`flex-1 py-2 px-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                    className={`shrink-0 sm:flex-1 whitespace-nowrap min-h-[36px] py-2 px-3 sm:px-2 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                       isActive
                         ? 'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950 shadow-md font-bold'
                         : 'text-slate-700 hover:text-slate-950 hover:bg-slate-200 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-900/60'
@@ -273,11 +273,11 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex items-center justify-end">
+        <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 flex items-center justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+            className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700 flex items-center justify-center"
           >
             বন্ধ করুন (Close)
           </button>

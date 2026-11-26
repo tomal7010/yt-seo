@@ -194,7 +194,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Token Input Gateway (5 Cols) */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="relative rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800/90 shadow-xl dark:shadow-2xl backdrop-blur-2xl p-6 sm:p-7 space-y-5 transition-colors duration-250">
+            <div className="relative rounded-2xl bg-white dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800/90 shadow-xl dark:shadow-2xl backdrop-blur-2xl p-4 sm:p-7 space-y-4 sm:space-y-5 transition-colors duration-250">
               {/* Top highlight bar */}
               <div className="absolute top-0 left-6 right-6 h-[2px] bg-linear-to-r from-transparent via-cyan-500 to-transparent" />
 

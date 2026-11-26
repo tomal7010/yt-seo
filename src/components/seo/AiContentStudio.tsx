@@ -40,15 +40,6 @@ interface AiContentStudioProps {
   onClearInitialTopic?: () => void;
 }
 
-const PRESET_TOPIC_SUGGESTIONS = [
-  'AI Video Editing Full Tutorial 2026',
-  'ঘরে বসে ইউটিউব চ্যানেল খুলে ইনকাম',
-  'Top 5 AI Tools Every Creator Needs',
-  'YouTube Shorts Viral Algorithm Secrets',
-  'বাজেট স্মার্টফোন রিভিউ ও ক্যামেরা টেস্ট',
-  'Freelancing Complete Roadmap for Beginners',
-];
-
 export const AiContentStudio: React.FC<AiContentStudioProps> = ({
   initialTopic = '',
   initialNiche = '',
@@ -241,7 +232,7 @@ ${generatedContent.tags}
     }
 
     if (!hasServerKey && !apiKey) {
-      setError('AI কন্টেন্ট তৈরি করতে অনুগ্রহ করে আপনার BBT AI Secret Code দিন।');
+      setError('কন্টেন্ট তৈরি করতে অনুগ্রহ করে আপনার BBT AI Secret Code দিন।');
       setIsApiKeyModalOpen(true);
       return;
     }
@@ -279,7 +270,7 @@ ${generatedContent.tags}
 
       if (!response.ok || !data.success || !data.data) {
         if (response.status === 401 || data.error === 'AI_KEY_REQUIRED') {
-          setError(data.message || 'AI কন্টেন্ট তৈরি করতে একটি বৈধ BBT AI Secret Code দিন।');
+          setError(data.message || 'কন্টেন্ট তৈরি করতে একটি বৈধ BBT AI Secret Code দিন।');
           setIsApiKeyModalOpen(true);
         } else {
           setError(data.message || 'কন্টেন্ট জেনারেশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
@@ -313,7 +304,7 @@ ${generatedContent.tags}
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
-                  AI কন্টেন্ট স্টুডিও (AI Content Studio)
+                  কন্টেন্ট ক্রিয়েটর
                 </h2>
                 <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-linear-to-r from-purple-500/20 to-pink-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
                   <Zap className="w-2.5 h-2.5 fill-current" /> Pro AI
@@ -395,25 +386,10 @@ ${generatedContent.tags}
                 </button>
               )}
             </div>
-
-            {/* Quick Topic Chips */}
-            <div className="flex items-center gap-1.5 flex-wrap pt-1">
-              <span className="text-[10px] font-bold uppercase text-slate-500">আইডিয়া:</span>
-              {PRESET_TOPIC_SUGGESTIONS.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setTopic(preset)}
-                  className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 transition-all cursor-pointer"
-                >
-                  {preset}
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Configuration Grid: Video Format, Language, Creator Tone */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
             {/* 1. Video Format */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
@@ -502,7 +478,7 @@ ${generatedContent.tags}
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{loadingStep || 'AI কন্টেন্ট তৈরি হচ্ছে...'}</span>
+                  <span>{loadingStep || 'কন্টেন্ট তৈরি হচ্ছে...'}</span>
                 </>
               ) : (
                 <>
@@ -1036,8 +1012,8 @@ ${generatedContent.tags}
 
       {/* 5. Custom Gemini API Key Modal */}
       {isApiKeyModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] p-6 shadow-2xl space-y-5 animate-scaleUp">
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+          <div className="w-[95vw] sm:w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] p-4 sm:p-6 shadow-2xl space-y-4 sm:space-y-5 animate-scaleUp">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-purple-500/15 flex items-center justify-center text-purple-600 dark:text-purple-400">
@@ -1053,7 +1029,7 @@ ${generatedContent.tags}
               <button
                 type="button"
                 onClick={() => setIsApiKeyModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer flex items-center justify-center shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

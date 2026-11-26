@@ -256,7 +256,7 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                       href={planWhatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 transition-all duration-200 hover:-translate-y-0.5"
+                      className="flex items-center justify-center gap-1.5 min-h-[38px] py-1.5 px-2 rounded-xl text-[11px] font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 transition-all duration-200"
                     >
                       <MessageCircle className="w-3.5 h-3.5" />
                       <span>WhatsApp</span>
@@ -266,7 +266,7 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                       href={planTelegramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-500/25 transition-all duration-200 hover:-translate-y-0.5"
+                      className="flex items-center justify-center gap-1.5 min-h-[38px] py-1.5 px-2 rounded-xl text-[11px] font-bold bg-sky-500/10 hover:bg-sky-500/20 text-sky-700 dark:text-sky-400 border border-sky-500/25 transition-all duration-200"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Telegram</span>

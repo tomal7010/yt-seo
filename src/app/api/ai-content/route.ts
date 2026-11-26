@@ -273,7 +273,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: 'BBT_AI_Secret_Code_REQUIRED',
-          message: 'AI কন্টেন্ট জেনারেট করতে আপনার BBT AI Secret Code দিন।',
+          message: 'কন্টেন্ট জেনারেট করতে আপনার BBT AI Secret Code দিন।',
         },
         { status: 401 }
       );

@@ -230,10 +230,10 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
             <span>সুপারিশকৃত ইউটিউব ভাইরাল ট্যাগসমূহ ({metrics.recommendedTags.length}টি)</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
             <button
               onClick={handleCopyAllTags}
-              className="px-3 py-1.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 text-white dark:from-cyan-500 dark:to-blue-600 dark:text-slate-950 hover:brightness-110 font-bold text-xs flex items-center gap-1.5 transition-all shadow-sm shadow-cyan-500/20 cursor-pointer"
+              className="w-full sm:w-auto min-h-[38px] px-3.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 text-white dark:from-cyan-500 dark:to-blue-600 dark:text-slate-950 hover:brightness-110 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm shadow-cyan-500/20 cursor-pointer"
             >
               {copiedTags ? (
                 <>
@@ -250,7 +250,7 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
 
             <button
               onClick={() => onFilterVideos(metrics.keyword)}
-              className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
+              className="w-full sm:w-auto min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
             >
               <Video className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
               <span>ভিডিওগুলো দেখুন</span>

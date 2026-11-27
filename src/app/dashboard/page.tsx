@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, Loader2, RefreshCw, ChevronDown } from 'lucide-react';
+import { AlertCircle, Loader2, RefreshCw, ChevronDown, Lock, MessageCircle, Send } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
@@ -12,7 +12,8 @@ import {
 } from '@/store/slices/authSlice';
 import {
   fetchVideosThunk,
-  loadSavedVideos,
+  setSavedVideos,
+  fetchSavedVideosThunk,
   toggleSaveVideo,
   setSelectedVideo,
   setSearchQuery,
@@ -28,12 +29,9 @@ import {
   resetFilters,
   loadMoreVideos,
   showAllVideos,
-  setApiKey,
-  clearApiKey,
   hydrateApiKeyFromStorage,
   setRegionCode,
   setRadarTopicQuery,
-  setIsApiModalOpen,
   
   selectFilteredVideos,
   selectDisplayedVideos,
@@ -42,7 +40,7 @@ import {
 } from '@/store/slices/videoSlice';
 import { isValidSessionProof } from '@/services/tokenAuth';
 import { QUICK_TOPICS } from '@/data/topics';
-import { toggleVideoInStorage, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
+import { toggleVideoInStorage, getSavedVideoIds, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
 
 import { Navbar } from '@/components/layout/Navbar';
 import {
@@ -51,8 +49,6 @@ import {
   VideoGrid,
   VideoTable,
   VideoModal,
-  ApiKeyModal,
-  ApiKeyRequiredCard,
 } from '@/components/dashboard';
 
 export default function DashboardPage(): React.JSX.Element {
@@ -60,7 +56,7 @@ export default function DashboardPage(): React.JSX.Element {
   const dispatch = useAppDispatch();
 
   // Auth State
-  const { user, isAuthenticated, loading: authLoading, isHydrated } = useAppSelector(
+  const { user, isAuthenticated, loading: authLoading, isHydrated, hasYoutubeAccess } = useAppSelector(
     (state) => state.auth
   );
 
@@ -72,6 +68,35 @@ export default function DashboardPage(): React.JSX.Element {
   const hasActiveFilters = useAppSelector(selectHasActiveFilters);
 
   const [isMounted, setIsMounted] = useState<boolean>(false);
+  const [settings, setSettings] = useState<{ whatsappUrl: string; telegramUrl: string }>({
+    whatsappUrl: '',
+    telegramUrl: '',
+  });
+
+  // Fetch dynamic settings from MongoDB /api/settings on mount
+  useEffect(() => {
+    let isSubscribed = true;
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings');
+        if (res.ok) {
+          const data = await res.json();
+          if (isSubscribed) {
+            setSettings({
+              whatsappUrl: data.whatsappUrl || '',
+              telegramUrl: data.telegramUrl || '',
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load settings:', err);
+      }
+    }
+    loadSettings();
+    return () => {
+      isSubscribed = false;
+    };
+  }, []);
 
   // 1. Initial Client Hydration
   useEffect(() => {
@@ -80,23 +105,21 @@ export default function DashboardPage(): React.JSX.Element {
     dispatch(hydrateApiKeyFromStorage());
   }, [dispatch]);
 
-  // 2. Load Saved Videos from storage when authenticated user is determined
+  // 2. Load Saved Videos directly from Database when authenticated user is determined
   useEffect(() => {
-    if (isMounted) {
-      dispatch(loadSavedVideos(user?.uid));
+    if (isMounted && isAuthenticated && user?.uid) {
+      dispatch(fetchSavedVideosThunk());
     }
-  }, [isMounted, user?.uid, dispatch]);
+  }, [isMounted, isAuthenticated, user?.uid, dispatch]);
 
   // 2b. Sync Saved Videos in real-time across tabs and modals
   useEffect(() => {
     const handleSavedUpdated = () => {
-      dispatch(loadSavedVideos(user?.uid));
+      dispatch(setSavedVideos(getSavedVideoIds(user?.uid)));
     };
     window.addEventListener(SAVED_VIDEOS_EVENT, handleSavedUpdated);
-    window.addEventListener('storage', handleSavedUpdated);
     return () => {
       window.removeEventListener(SAVED_VIDEOS_EVENT, handleSavedUpdated);
-      window.removeEventListener('storage', handleSavedUpdated);
     };
   }, [user?.uid, dispatch]);
 
@@ -109,14 +132,14 @@ export default function DashboardPage(): React.JSX.Element {
     }
   }, [isMounted, isHydrated, authLoading, isAuthenticated, user, router]);
 
-  // 4. Initial Real YouTube Videos Load (only when valid API key is present)
+  // 4. Initial Real YouTube Videos Load (when authenticated and has YouTube access)
   useEffect(() => {
-    if (isAuthenticated && videoState.apiKey) {
+    if (isAuthenticated && hasYoutubeAccess) {
       if (videoState.videos.length === 0) {
         dispatch(fetchVideosThunk());
       }
     }
-  }, [isAuthenticated, videoState.apiKey, videoState.videos.length, dispatch]);
+  }, [isAuthenticated, hasYoutubeAccess, videoState.videos.length, dispatch]);
 
   // 5. Real-Time Token Security Heartbeat: verifies session against MongoDB Atlas periodically
   useEffect(() => {
@@ -133,14 +156,15 @@ export default function DashboardPage(): React.JSX.Element {
     router.replace('/');
   };
 
-  const handleToggleSave = (id: string, e?: React.MouseEvent) => {
+  const handleToggleSave = async (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     const videoObj =
       displayedVideos.find((v) => v.id === id) ||
       filteredVideos.find((v) => v.id === id) ||
       videoState.videos.find((v) => v.id === id);
-    toggleVideoInStorage(videoObj || { id }, user?.uid);
+
     dispatch(toggleSaveVideo({ id, userUid: user?.uid }));
+    await toggleVideoInStorage(videoObj || { id }, user?.uid);
   };
 
   const handleFetchVideos = (customQuery?: string) => {
@@ -197,11 +221,52 @@ export default function DashboardPage(): React.JSX.Element {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-20 sm:pt-24 pb-6 sm:pb-8 space-y-4 sm:space-y-6">
-        {!videoState.apiKey ? (
-          <ApiKeyRequiredCard
-            featureName="ভাইরাল ভিডিও রাডার ও আউটলায়ার অ্যানালিটিক্স"
-            onKeySuccess={() => handleFetchVideos()}
-          />
+        {!hasYoutubeAccess ? (
+          <div className="rounded-3xl border border-amber-500/30 bg-white dark:bg-[#0E131F] p-8 sm:p-12 text-center shadow-xl space-y-4 animate-fadeIn">
+            <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 mx-auto">
+              <Lock className="w-8 h-8 text-amber-500" />
+            </div>
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>🔒 অ্যাক্সেস সীমাবদ্ধ (Access Restricted)</span>
+              </div>
+              <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                এই প্রিমিয়াম ফিচারটি আপনার অ্যাকাউন্টে সক্রিয় নেই
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                এই টুলটি ব্যবহার করার জন্য অনুমোদিত অ্যাক্সেস প্রয়োজন। ফিচারটি চালু করতে অনুগ্রহ করে এডমিনের সাথে যোগাযোগ করুন।
+              </p>
+            </div>
+
+            {/* Dynamic Admin Contact Buttons */}
+            {(settings.whatsappUrl || settings.telegramUrl) && (
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                {settings.whatsappUrl && (
+                  <a
+                    href={settings.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>WhatsApp এ যোগাযোগ</span>
+                  </a>
+                )}
+                {settings.telegramUrl && (
+                  <a
+                    href={settings.telegramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Telegram এ যোগাযোগ</span>
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
         ) : (
           <>
             {/* KPI Overview Cards */}
@@ -344,20 +409,6 @@ export default function DashboardPage(): React.JSX.Element {
           onClose={() => dispatch(setSelectedVideo(null))}
         />
       )}
-
-      {/* YouTube API Connection Modal */}
-      <ApiKeyModal
-        isOpen={videoState.isApiModalOpen}
-        onClose={() => dispatch(setIsApiModalOpen(false))}
-        apiKey={videoState.apiKey}
-        onApiKeyChange={(key) => dispatch(setApiKey(key))}
-        isLoadingLive={videoState.isLoadingLive}
-        apiError={videoState.apiError || ''}
-        isLiveMode={videoState.isLiveMode}
-        onFetch={() => handleFetchVideos()}
-        onClearKey={() => dispatch(clearApiKey())}
-      />
-
     </div>
   );
 }

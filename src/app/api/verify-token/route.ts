@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'node:crypto';
 import { getTokensCollection, type TokenDocument } from '@/lib/mongodb';
+import { getUserAssignedApis, getUserAllowedApis } from '@/lib/apiAccess';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -187,6 +188,9 @@ export async function POST(req: NextRequest) {
       const userName = matchedDoc.userName || matchedDoc.user || 'Subscriber';
       const plan = matchedDoc.plan || 'Monthly Pro';
 
+      const assigned = await getUserAssignedApis(matchedDoc);
+      const allowed = await getUserAllowedApis(matchedDoc);
+
       return NextResponse.json(
         {
           valid: true,
@@ -197,6 +201,11 @@ export async function POST(req: NextRequest) {
           daysRemaining,
           active: true,
           token: matchedDoc.token,
+          hasYoutubeAccess: assigned.hasYoutubeAccess,
+          hasGeminiAccess: assigned.hasGeminiAccess,
+          assignedApis: assigned.assignedApis,
+          allowedApis: allowed.allowedApis,
+          assignedServices: allowed.assignedServices,
           sessionSignature: sessionProof,
           sessionProof: sessionProof,
           sessionUser: {
@@ -208,6 +217,11 @@ export async function POST(req: NextRequest) {
             maskedToken: maskToken(matchedDoc.token),
             token: matchedDoc.token,
             active: true,
+            hasYoutubeAccess: assigned.hasYoutubeAccess,
+            hasGeminiAccess: assigned.hasGeminiAccess,
+            assignedApis: assigned.assignedApis,
+            allowedApis: allowed.allowedApis,
+            assignedServices: allowed.assignedServices,
             uid: hashToken(matchedDoc.token),
             sessionProof: sessionProof,
             sessionSignature: sessionProof,
@@ -301,6 +315,9 @@ export async function POST(req: NextRequest) {
 
     const sessionSignature = createSignedSessionProof(payload);
 
+    const assigned = await getUserAssignedApis(tokenDoc);
+    const allowed = await getUserAllowedApis(tokenDoc);
+
     const sessionUser = {
       user: userName,
       plan,
@@ -309,6 +326,11 @@ export async function POST(req: NextRequest) {
       token: tokenDoc.token,
       maskedToken: masked,
       active: true,
+      hasYoutubeAccess: assigned.hasYoutubeAccess,
+      hasGeminiAccess: assigned.hasGeminiAccess,
+      assignedApis: assigned.assignedApis,
+      allowedApis: allowed.allowedApis,
+      assignedServices: allowed.assignedServices,
       loginAt: new Date(nowMs).toISOString(),
       uid: tokenHash,
       sessionProof: sessionSignature,
@@ -326,6 +348,11 @@ export async function POST(req: NextRequest) {
         daysRemaining,
         active: true,
         token: tokenDoc.token,
+        hasYoutubeAccess: assigned.hasYoutubeAccess,
+        hasGeminiAccess: assigned.hasGeminiAccess,
+        assignedApis: assigned.assignedApis,
+        allowedApis: allowed.allowedApis,
+        assignedServices: allowed.assignedServices,
         sessionSignature,
         sessionProof: sessionSignature,
         sessionUser,

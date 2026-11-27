@@ -1,10 +1,12 @@
 import type { VideoItem } from '@/types';
+import { getStoredSession } from '@/services/tokenAuth';
 
-export const SAVED_VIDEOS_STORAGE_KEY = 'yt_saved_videos';
 export const SAVED_VIDEOS_EVENT = 'yt-saved-videos-updated';
 
 export interface SavedVideoItem {
   id: string;
+  videoId?: string;
+  userId?: string;
   title: string;
   channelTitle: string;
   channelName: string;
@@ -19,15 +21,21 @@ export interface SavedVideoItem {
   comments?: number;
   category?: string;
   isShort?: boolean;
+  createdAt?: string;
 }
+
+// In-memory cache for ultra-fast, synchronous reads across components
+let _cachedSavedVideos: SavedVideoItem[] = [];
+let _hasInitialFetched = false;
+let _activeFetchPromise: Promise<SavedVideoItem[]> | null = null;
 
 /**
  * Normalizes any video object or partial video into a consistent SavedVideoItem schema.
  */
 export function normalizeVideo(
-  video: Partial<VideoItem> & { channelTitle?: string; url?: string }
+  video: Partial<VideoItem> & { channelTitle?: string; url?: string; videoId?: string; createdAt?: string }
 ): SavedVideoItem {
-  const id = String(video.id || video.youtubeVideoId || '');
+  const id = String(video.id || video.videoId || video.youtubeVideoId || '');
   const title = String(video.title || 'Untitled Video');
   const channel = String(video.channelTitle || video.channelName || 'YouTube Creator');
   const thumbnail = String(
@@ -46,6 +54,7 @@ export function normalizeVideo(
 
   return {
     id,
+    videoId: id,
     title,
     channelTitle: channel,
     channelName: channel,
@@ -60,6 +69,7 @@ export function normalizeVideo(
     comments: typeof video.comments === 'number' ? video.comments : 0,
     category: video.category || '',
     isShort: Boolean(video.isShort),
+    createdAt: video.createdAt || new Date().toISOString(),
   };
 }
 
@@ -73,42 +83,90 @@ export function broadcastSavedVideosUpdated(): void {
 }
 
 /**
- * Reads all saved video objects from localStorage.
+ * Helper to build authenticated headers for /api/saved-videos.
+ */
+function getAuthHeaders(userUid?: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+
+  const session = getStoredSession();
+  if (session?.sessionProof) {
+    headers['Authorization'] = `Bearer ${session.sessionProof}`;
+    headers['x-session-proof'] = session.sessionProof;
+  } else if (session?.token) {
+    headers['Authorization'] = `Bearer ${session.token}`;
+    headers['x-auth-token'] = session.token;
+  }
+
+  const effectiveUid = userUid || session?.uid;
+  if (effectiveUid) {
+    headers['x-user-uid'] = effectiveUid;
+  }
+
+  return headers;
+}
+
+/**
+ * Fetches all saved videos from the database via GET /api/saved-videos.
+ * Caches the response in memory and triggers a broadcast sync.
+ */
+export async function fetchSavedVideos(
+  forceRefresh = false,
+  userUid?: string
+): Promise<SavedVideoItem[]> {
+  if (typeof window === 'undefined') return [];
+
+  // Return existing in-flight request if deduplication is needed
+  if (_activeFetchPromise && !forceRefresh) {
+    return _activeFetchPromise;
+  }
+
+  if (_hasInitialFetched && !forceRefresh) {
+    return _cachedSavedVideos;
+  }
+
+  _activeFetchPromise = (async () => {
+    try {
+      const headers = getAuthHeaders(userUid);
+      const res = await fetch('/api/saved-videos', {
+        method: 'GET',
+        headers,
+      });
+
+      if (!res.ok) {
+        // Unauthenticated or database error
+        return _cachedSavedVideos;
+      }
+
+      const data = await res.json().catch(() => ({}));
+      if (data && Array.isArray(data.videos)) {
+        _cachedSavedVideos = data.videos.map((item: any) => normalizeVideo(item));
+        _hasInitialFetched = true;
+        broadcastSavedVideosUpdated();
+      }
+    } catch (err) {
+      console.error('[fetchSavedVideos] Error querying database:', err);
+    } finally {
+      _activeFetchPromise = null;
+    }
+    return _cachedSavedVideos;
+  })();
+
+  return _activeFetchPromise;
+}
+
+/**
+ * Synchronous getter returning currently cached saved videos.
+ * Triggers background fetch on initial access.
  */
 export function getSavedVideos(userUid?: string): SavedVideoItem[] {
   if (typeof window === 'undefined') return [];
-  try {
-    const raw = localStorage.getItem(SAVED_VIDEOS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        return parsed
-          .filter(Boolean)
-          .map((item) =>
-            typeof item === 'string'
-              ? normalizeVideo({ id: item, title: `YouTube Video (${item})` })
-              : normalizeVideo(item)
-          );
-      }
-    }
-
-    // Fallback: Check legacy key if empty
-    const legacyKey = userUid ? `vidiq_saved_${userUid}` : 'vidiq_saved_guest';
-    const legacyRaw = localStorage.getItem(legacyKey);
-    if (legacyRaw) {
-      const parsed = JSON.parse(legacyRaw);
-      if (Array.isArray(parsed)) {
-        return parsed.filter(Boolean).map((item) =>
-          typeof item === 'string'
-            ? normalizeVideo({ id: item, title: `YouTube Video (${item})` })
-            : normalizeVideo(item)
-        );
-      }
-    }
-  } catch (err) {
-    console.error('Failed to read saved videos from localStorage:', err);
+  if (!_hasInitialFetched && !_activeFetchPromise) {
+    // Initiate background sync
+    fetchSavedVideos(false, userUid).catch(() => {});
   }
-  return [];
+  return _cachedSavedVideos;
 }
 
 /**
@@ -127,87 +185,134 @@ export function isVideoSaved(id: string, userUid?: string): boolean {
 }
 
 /**
- * Saves or updates a video in localStorage and broadcasts the update event.
+ * Persists a video directly to the database via POST /api/saved-videos.
+ * Applies optimistic state update and broadcasts immediately.
  */
-export function saveVideoToStorage(
+export async function saveVideo(
   video: Partial<VideoItem> & { channelTitle?: string; url?: string },
   userUid?: string
-): SavedVideoItem[] {
-  if (typeof window === 'undefined') return [];
-  const current = getSavedVideos(userUid);
+): Promise<SavedVideoItem[]> {
   const normalized = normalizeVideo(video);
-  if (!normalized.id) return current;
+  if (!normalized.id) return _cachedSavedVideos;
 
-  const filtered = current.filter((v) => v.id !== normalized.id);
-  const updated = [normalized, ...filtered];
+  // Optimistic UI update
+  const previousList = [..._cachedSavedVideos];
+  const filtered = _cachedSavedVideos.filter((v) => v.id !== normalized.id);
+  _cachedSavedVideos = [normalized, ...filtered];
+  _hasInitialFetched = true;
+  broadcastSavedVideosUpdated();
 
   try {
-    localStorage.setItem(SAVED_VIDEOS_STORAGE_KEY, JSON.stringify(updated));
+    const res = await fetch('/api/saved-videos', {
+      method: 'POST',
+      headers: getAuthHeaders(userUid),
+      body: JSON.stringify(normalized),
+    });
 
-    // Also sync string IDs to legacy key for backwards compatibility
-    const legacyKey = userUid ? `vidiq_saved_${userUid}` : 'vidiq_saved_guest';
-    localStorage.setItem(legacyKey, JSON.stringify(updated.map((v) => v.id)));
-
-    broadcastSavedVideosUpdated();
+    if (!res.ok) {
+      console.error('[saveVideo] API returned error status:', res.status);
+      _cachedSavedVideos = previousList;
+      broadcastSavedVideosUpdated();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      if (data?.video) {
+        const savedItem = normalizeVideo(data.video);
+        _cachedSavedVideos = [savedItem, ..._cachedSavedVideos.filter((v) => v.id !== savedItem.id)];
+        broadcastSavedVideosUpdated();
+      }
+    }
   } catch (err) {
-    console.error('Failed to save video to localStorage:', err);
+    console.error('[saveVideo] Failed to save video to database:', err);
+    _cachedSavedVideos = previousList;
+    broadcastSavedVideosUpdated();
   }
-  return updated;
+
+  return _cachedSavedVideos;
 }
 
 /**
- * Removes a video by ID from localStorage and broadcasts the update event.
+ * Deletes a video from the database via DELETE /api/saved-videos?videoId=...
+ * Applies optimistic state update and broadcasts immediately.
  */
-export function removeVideoFromStorage(id: string, userUid?: string): SavedVideoItem[] {
-  if (typeof window === 'undefined') return [];
-  const current = getSavedVideos(userUid);
-  const updated = current.filter((v) => v.id !== id);
+export async function removeVideo(
+  id: string,
+  userUid?: string
+): Promise<SavedVideoItem[]> {
+  if (!id) return _cachedSavedVideos;
+
+  // Optimistic UI update
+  const previousList = [..._cachedSavedVideos];
+  _cachedSavedVideos = _cachedSavedVideos.filter((v) => v.id !== id);
+  broadcastSavedVideosUpdated();
 
   try {
-    localStorage.setItem(SAVED_VIDEOS_STORAGE_KEY, JSON.stringify(updated));
+    const res = await fetch(`/api/saved-videos?videoId=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(userUid),
+    });
 
-    // Also sync string IDs to legacy key for backwards compatibility
-    const legacyKey = userUid ? `vidiq_saved_${userUid}` : 'vidiq_saved_guest';
-    localStorage.setItem(legacyKey, JSON.stringify(updated.map((v) => v.id)));
-
-    broadcastSavedVideosUpdated();
+    if (!res.ok) {
+      console.error('[removeVideo] API returned error status:', res.status);
+      _cachedSavedVideos = previousList;
+      broadcastSavedVideosUpdated();
+    }
   } catch (err) {
-    console.error('Failed to remove video from localStorage:', err);
+    console.error('[removeVideo] Failed to remove video from database:', err);
+    _cachedSavedVideos = previousList;
+    broadcastSavedVideosUpdated();
   }
-  return updated;
+
+  return _cachedSavedVideos;
 }
 
 /**
- * Clears all saved videos from localStorage and broadcasts the update event.
+ * Clears all saved videos from the database via DELETE /api/saved-videos?action=clear_all.
+ * Applies optimistic state update and broadcasts immediately.
  */
-export function clearAllSavedVideos(userUid?: string): void {
-  if (typeof window === 'undefined') return;
+export async function clearAllSavedVideos(userUid?: string): Promise<void> {
+  const previousList = [..._cachedSavedVideos];
+  _cachedSavedVideos = [];
+  broadcastSavedVideosUpdated();
+
   try {
-    localStorage.setItem(SAVED_VIDEOS_STORAGE_KEY, JSON.stringify([]));
-    const legacyKey = userUid ? `vidiq_saved_${userUid}` : 'vidiq_saved_guest';
-    localStorage.setItem(legacyKey, JSON.stringify([]));
-    broadcastSavedVideosUpdated();
+    const res = await fetch('/api/saved-videos?action=clear_all', {
+      method: 'DELETE',
+      headers: getAuthHeaders(userUid),
+    });
+
+    if (!res.ok) {
+      console.error('[clearAllSavedVideos] API returned error status:', res.status);
+      _cachedSavedVideos = previousList;
+      broadcastSavedVideosUpdated();
+    }
   } catch (err) {
-    console.error('Failed to clear saved videos:', err);
+    console.error('[clearAllSavedVideos] Failed to clear saved videos:', err);
+    _cachedSavedVideos = previousList;
+    broadcastSavedVideosUpdated();
   }
 }
 
 /**
- * Toggles a video between saved and unsaved in localStorage and broadcasts the update event.
+ * Toggles a video between saved and unsaved, syncing with the database.
  */
-export function toggleVideoInStorage(
+export async function toggleSavedVideo(
   video: Partial<VideoItem> & { channelTitle?: string; url?: string },
   userUid?: string
-): { isSaved: boolean; list: SavedVideoItem[] } {
+): Promise<{ isSaved: boolean; list: SavedVideoItem[] }> {
   const id = String(video.id || video.youtubeVideoId || '');
-  if (!id) return { isSaved: false, list: getSavedVideos(userUid) };
+  if (!id) return { isSaved: false, list: _cachedSavedVideos };
 
   const isCurrentlySaved = isVideoSaved(id, userUid);
   if (isCurrentlySaved) {
-    const list = removeVideoFromStorage(id, userUid);
+    const list = await removeVideo(id, userUid);
     return { isSaved: false, list };
   } else {
-    const list = saveVideoToStorage(video, userUid);
+    const list = await saveVideo(video, userUid);
     return { isSaved: true, list };
   }
 }
+
+// Backward-compatible aliases for existing callers
+export const saveVideoToStorage = saveVideo;
+export const removeVideoFromStorage = removeVideo;
+export const toggleVideoInStorage = toggleSavedVideo;

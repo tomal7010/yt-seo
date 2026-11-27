@@ -22,13 +22,15 @@ import {
   Radio,
   X,
   Layers,
-  Key,
   ChevronDown,
   AlertCircle,
+  Lock,
+  MessageCircle,
+  Send,
 } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { toggleVideoInStorage, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
+import { toggleVideoInStorage, getSavedVideoIds, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
 import {
   hydrateAuthThunk,
   verifySessionThunk,
@@ -49,15 +51,13 @@ import {
   loadMoreVideos,
   showAllVideos,
   toggleSaveVideo,
-  loadSavedVideos,
+  setSavedVideos,
+  fetchSavedVideosThunk,
   setSelectedVideo,
   fetchVideosThunk,
   setSelectedKeywordRegion,
   clearSearchedKeywordMetrics,
   hydrateApiKeyFromStorage,
-  setIsApiModalOpen,
-  setApiKey,
-  clearApiKey,
   setRegionCode,
   setRadarTopicQuery,
   selectFilteredVideos,
@@ -81,8 +81,6 @@ import {
   VideoGrid,
   VideoTable,
   VideoModal,
-  ApiKeyModal,
-  ApiKeyRequiredCard,
   KeywordSeoOverviewCard,
 } from '@/components/dashboard';
 import {
@@ -96,7 +94,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
   const dispatch = useAppDispatch();
 
   // Auth State
-  const { user, isAuthenticated, loading: authLoading, isHydrated } = useAppSelector(
+  const { user, isAuthenticated, loading: authLoading, isHydrated, hasYoutubeAccess } = useAppSelector(
     (state) => state.auth
   );
 
@@ -143,6 +141,12 @@ export default function YouTubeSeoPage(): React.JSX.Element {
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
   const [copiedSingleId, setCopiedSingleId] = useState<string | null>(null);
 
+  // Dynamic Settings (WhatsApp & Telegram Admin Links from MongoDB)
+  const [settings, setSettings] = useState<{ whatsappUrl: string; telegramUrl: string }>({
+    whatsappUrl: '',
+    telegramUrl: '',
+  });
+
   // Tab 2 (Custom Keyword Research) Input
   const [customKeywordInput, setCustomKeywordInput] = useState<string>('');
   const [copiedRelatedKeyword, setCopiedRelatedKeyword] = useState<string | null>(null);
@@ -154,23 +158,46 @@ export default function YouTubeSeoPage(): React.JSX.Element {
     dispatch(hydrateApiKeyFromStorage());
   }, [dispatch]);
 
-  // 2. Load Saved Videos from storage when authenticated user is determined
+  // Fetch dynamic settings from MongoDB /api/settings on mount
   useEffect(() => {
-    if (isMounted) {
-      dispatch(loadSavedVideos(user?.uid));
+    let isSubscribed = true;
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings');
+        if (res.ok) {
+          const data = await res.json();
+          if (isSubscribed) {
+            setSettings({
+              whatsappUrl: data.whatsappUrl || '',
+              telegramUrl: data.telegramUrl || '',
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load settings:', err);
+      }
     }
-  }, [isMounted, user?.uid, dispatch]);
+    loadSettings();
+    return () => {
+      isSubscribed = false;
+    };
+  }, []);
+
+  // 2. Load Saved Videos directly from Database when authenticated user is determined
+  useEffect(() => {
+    if (isMounted && isAuthenticated && user?.uid) {
+      dispatch(fetchSavedVideosThunk());
+    }
+  }, [isMounted, isAuthenticated, user?.uid, dispatch]);
 
   // 2b. Sync Saved Videos in real-time across tabs and modals
   useEffect(() => {
     const handleSavedUpdated = () => {
-      dispatch(loadSavedVideos(user?.uid));
+      dispatch(setSavedVideos(getSavedVideoIds(user?.uid)));
     };
     window.addEventListener(SAVED_VIDEOS_EVENT, handleSavedUpdated);
-    window.addEventListener('storage', handleSavedUpdated);
     return () => {
       window.removeEventListener(SAVED_VIDEOS_EVENT, handleSavedUpdated);
-      window.removeEventListener('storage', handleSavedUpdated);
     };
   }, [user?.uid, dispatch]);
 
@@ -192,30 +219,30 @@ export default function YouTubeSeoPage(): React.JSX.Element {
     return () => clearInterval(heartbeatTimer);
   }, [isAuthenticated, user, dispatch]);
 
-  // 5. Initial Fetch of Live Trending Keywords (only when valid API key is present)
+  // 5. Initial Fetch of Live Trending Keywords (when user has active YouTube access)
   useEffect(() => {
-    if (isAuthenticated && videoState.apiKey && trendingKeywords.length === 0) {
+    if (isAuthenticated && hasYoutubeAccess && trendingKeywords.length === 0) {
       dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
     }
-  }, [isAuthenticated, videoState.apiKey, trendingKeywords.length, activeRegion, dispatch]);
+  }, [isAuthenticated, hasYoutubeAccess, trendingKeywords.length, activeRegion, dispatch]);
 
-  // 6. Ensure Videos Dataset is Loaded (only when valid API key is present)
+  // 6. Ensure Videos Dataset is Loaded (when user has active YouTube access)
   useEffect(() => {
-    if (isAuthenticated && videoState.apiKey && videoState.videos.length === 0) {
+    if (isAuthenticated && hasYoutubeAccess && videoState.videos.length === 0) {
       dispatch(fetchVideosThunk());
     }
-  }, [isAuthenticated, videoState.apiKey, videoState.videos.length, dispatch]);
+  }, [isAuthenticated, hasYoutubeAccess, videoState.videos.length, dispatch]);
 
-  // 7. Auto-fetch real data when switching tabs if key is present
+  // 7. Auto-fetch real data when switching tabs if has YouTube access
   useEffect(() => {
-    if (!isAuthenticated || !videoState.apiKey) return;
+    if (!isAuthenticated || !hasYoutubeAccess) return;
 
     if (activeTab === 'trending' && trendingKeywords.length === 0) {
       dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
     } else if (activeTab === 'videos' && videoState.videos.length === 0) {
       dispatch(fetchVideosThunk());
     }
-  }, [activeTab, isAuthenticated, videoState.apiKey, trendingKeywords.length, videoState.videos.length, activeRegion, dispatch]);
+  }, [activeTab, isAuthenticated, hasYoutubeAccess, trendingKeywords.length, videoState.videos.length, activeRegion, dispatch]);
 
   // Filtered Trending Keywords for Tab 1
   const filteredTrendingKeywords = useMemo(() => {
@@ -334,14 +361,17 @@ export default function YouTubeSeoPage(): React.JSX.Element {
     router.replace('/');
   };
 
-  const handleToggleSave = (id: string, e?: React.MouseEvent) => {
+  const handleToggleSave = async (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     const videoObj =
       displayedVideos.find((v) => v.id === id) ||
       filteredVideos.find((v) => v.id === id) ||
       videoState.videos.find((v) => v.id === id);
-    toggleVideoInStorage(videoObj || { id }, user?.uid);
+
+    // Optimistically update Redux state
     dispatch(toggleSaveVideo({ id, userUid: user?.uid }));
+    // Persist directly to database via API route
+    await toggleVideoInStorage(videoObj || { id }, user?.uid);
   };
 
   const handleFetchVideos = (customQuery?: string) => {
@@ -356,20 +386,6 @@ export default function YouTubeSeoPage(): React.JSX.Element {
   const handleScanRadar = (topic?: string) => {
     const q = topic !== undefined ? topic : videoState.radarTopicQuery;
     dispatch(fetchVideosThunk({ customQuery: q, regionCode: videoState.regionCode }));
-  };
-
-  const handleKeySuccess = () => {
-    if (activeTab === 'trending') {
-      dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
-    } else if (activeTab === 'research') {
-      if (customKeywordInput.trim()) {
-        handleAnalyzeCustomKeyword();
-      } else {
-        dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
-      }
-    } else if (activeTab === 'videos') {
-      handleFetchVideos();
-    }
   };
 
   // Hydration safety: render matching loading state
@@ -402,10 +418,10 @@ export default function YouTubeSeoPage(): React.JSX.Element {
       {/* 1. Global Navigation Bar */}
       <Navbar onLogout={handleLogout} />
 
-      {/* 2. Sub-Header: Title, BBT Secret Code & Smooth Horizontal Tab Switcher */}
+      {/* 2. Sub-Header: Title, Access Status & Smooth Horizontal Tab Switcher */}
       <div className="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md sticky top-16 z-30 transition-colors mt-16">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 space-y-2.5">
-          {/* Top Row: Workspace Brand / Breadcrumb + BBT Secret Code Trigger */}
+          {/* Top Row: Workspace Brand / Breadcrumb */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-xs sm:text-sm font-black text-slate-900 dark:text-white truncate">
@@ -415,45 +431,6 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 <Sparkles className="w-2.5 h-2.5 text-amber-500" /> PRO Suite
               </span>
             </div>
-
-            {/* BBT Secret Code Live Interactive Badge/Button */}
-            <button
-              type="button"
-              onClick={() => dispatch(setIsApiModalOpen(true))}
-              className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-xs shrink-0 ${
-                videoState.isLiveMode
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:border-emerald-500/40 dark:text-emerald-300'
-                  : 'bg-white hover:bg-slate-100 text-slate-800 border-slate-300 dark:bg-slate-900 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-slate-300'
-              }`}
-              title={
-                videoState.isLiveMode
-                  ? '🟢 BBT Secret Code Live (YouTube Data API সংযুক্ত) - পরিবর্তন বা ডিসকানেক্ট করুন'
-                  : 'YouTube Data API / Secret Code সেটআপ করুন'
-              }
-            >
-              <div className="relative flex items-center justify-center">
-                <Key
-                  className={`w-3.5 h-3.5 ${
-                    videoState.isLiveMode ? 'text-emerald-600 dark:text-emerald-500' : 'text-cyan-600 dark:text-cyan-500'
-                  }`}
-                />
-                {videoState.isLiveMode && (
-                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                )}
-              </div>
-              <span className="font-extrabold whitespace-nowrap text-xs">
-                {videoState.isLiveMode ? '🟢 BBT Code Live' : 'BBT Code'}
-              </span>
-              <span
-                className={`text-[9px] uppercase font-black px-1.5 py-0.2 rounded-full hidden sm:inline ${
-                  videoState.isLiveMode
-                    ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/25 dark:text-emerald-200'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400'
-                }`}
-              >
-                {videoState.isLiveMode ? 'Active' : 'Setup'}
-              </span>
-            </button>
           </div>
 
           {/* Quick Tab Switcher Pills: Smooth Horizontal Scroll on Mobile */}
@@ -549,22 +526,55 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               setAiStudioTopic('');
               setAiStudioNiche('');
             }}
+            whatsappUrl={settings.whatsappUrl}
+            telegramUrl={settings.telegramUrl}
           />
-        ) : !videoState.apiKey ? (
-          <ApiKeyRequiredCard
-            featureName={
-              activeTab === 'trending'
-                ? '🔥 লাইভ ট্রেন্ডিং কিওয়ার্ড রাডার'
-                : activeTab === 'research'
-                ? '🔍 কিওয়ার্ড রিসার্চ ও লাইভ এসইও অ্যানালাইজার'
-                : activeTab === 'videos'
-                ? '📡 ভাইরাল ভিডিও রাডার ও আউটলায়ার অ্যানালিটিক্স'
-                : activeTab === 'tags'
-                ? '🏷️ ভাইরাল ট্যাগ জেনারেটর'
-                : '⚡ টাইটেল ও এসইও চেকার'
-            }
-            onKeySuccess={handleKeySuccess}
-          />
+        ) : !hasYoutubeAccess ? (
+          <div className="rounded-3xl border border-amber-500/30 bg-white dark:bg-[#0E131F] p-8 sm:p-12 text-center shadow-xl space-y-4 animate-fadeIn">
+            <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 mx-auto">
+              <Lock className="w-8 h-8 text-amber-500" />
+            </div>
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>🔒 অ্যাক্সেস সীমাবদ্ধ (Access Restricted)</span>
+              </div>
+              <h3 className="text-lg font-black text-slate-900 dark:text-white">
+                এই প্রিমিয়াম ফিচারটি আপনার অ্যাকাউন্টে সক্রিয় নেই
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                এই টুলটি ব্যবহার করার জন্য অনুমোদিত অ্যাক্সেস প্রয়োজন। ফিচারটি চালু করতে অনুগ্রহ করে এডমিনের সাথে যোগাযোগ করুন।
+              </p>
+            </div>
+
+            {/* Dynamic Admin Contact Buttons */}
+            {(settings.whatsappUrl || settings.telegramUrl) && (
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                {settings.whatsappUrl && (
+                  <a
+                    href={settings.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>WhatsApp এ যোগাযোগ</span>
+                  </a>
+                )}
+                {settings.telegramUrl && (
+                  <a
+                    href={settings.telegramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Telegram এ যোগাযোগ</span>
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
         ) : (
           <>
             {/* ========================================================================= */}
@@ -1531,6 +1541,8 @@ export default function YouTubeSeoPage(): React.JSX.Element {
           <div className="space-y-6 animate-fadeIn">
             <ViralTagGenerator
               onNavigateToDashboard={(keyword) => handleFilterVideosInTab(keyword)}
+              whatsappUrl={settings.whatsappUrl}
+              telegramUrl={settings.telegramUrl}
             />
           </div>
         )}
@@ -1755,22 +1767,6 @@ export default function YouTubeSeoPage(): React.JSX.Element {
           onClose={() => dispatch(setSelectedVideo(null))}
         />
       )}
-
-      {/* YouTube API / BBT Secret Code Connection Modal */}
-      <ApiKeyModal
-        isOpen={videoState.isApiModalOpen}
-        onClose={() => dispatch(setIsApiModalOpen(false))}
-        apiKey={videoState.apiKey}
-        onApiKeyChange={(key) => dispatch(setApiKey(key))}
-        isLoadingLive={videoState.isLoadingLive}
-        apiError={videoState.apiError || ''}
-        isLiveMode={videoState.isLiveMode}
-        onFetch={() => {
-          handleFetchVideos();
-          handleRefreshTrending();
-        }}
-        onClearKey={() => dispatch(clearApiKey())}
-      />
     </div>
   );
 }

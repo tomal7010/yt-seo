@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { resolveUserApiKey, ACCESS_DENIED_ERROR_MESSAGE } from '@/lib/apiAccess';
 import { findLanguage } from '@/constants/languages';
 import { findCreatorTone } from '@/constants/creatorTones';
 import type {
@@ -215,15 +216,23 @@ async function callOpenAiApi(
 }
 
 /**
- * GET: Check if server environment has GEMINI_API_KEY or OPENAI_API_KEY configured
+ * GET: Check if user or server environment has GEMINI_API_KEY or OPENAI_API_KEY configured
  */
-export async function GET() {
-  const hasServerKey = Boolean(
-    process.env.GEMINI_API_KEY?.trim() || process.env.OPENAI_API_KEY?.trim()
-  );
-  return NextResponse.json({
-    serverKeyConfigured: hasServerKey,
-  });
+export async function GET(request: Request) {
+  try {
+    const auth = await resolveUserApiKey('gemini', request);
+    return NextResponse.json({
+      serverKeyConfigured: Boolean(auth.authorized && auth.apiKey),
+      authorized: auth.authorized,
+      name: auth.name,
+      label: auth.name,
+    });
+  } catch {
+    return NextResponse.json({
+      serverKeyConfigured: false,
+      authorized: false,
+    });
+  }
 }
 
 /**
@@ -256,28 +265,20 @@ export async function POST(request: Request) {
     const tone: CreatorTone = rawTone;
     const videoFormat: VideoFormat = body.videoFormat || 'LONG';
 
-    // Extract API Key from request body, request headers, or server environment
-    const authHeader = request.headers.get('authorization') || '';
-    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    // Dynamic Provider Authorization: Resolve user's assigned Gemini AI key from UserApiAccess -> ApiIntegration
+    const auth = await resolveUserApiKey('gemini', request);
 
-    const activeKey =
-      body.apiKey?.trim() ||
-      request.headers.get('x-gemini-api-key')?.trim() ||
-      request.headers.get('x-ai-api-key')?.trim() ||
-      bearerToken ||
-      process.env.GEMINI_API_KEY?.trim() ||
-      process.env.OPENAI_API_KEY?.trim() ||
-      '';
-
-    if (!activeKey) {
+    if (!auth.authorized || !auth.apiKey) {
       return NextResponse.json(
         {
-          error: 'BBT_AI_Secret_Code_REQUIRED',
-          message: 'কন্টেন্ট জেনারেট করতে আপনার BBT AI Secret Code দিন।',
+          error: 'FORBIDDEN',
+          message: auth.error || ACCESS_DENIED_ERROR_MESSAGE,
         },
-        { status: 401 }
+        { status: auth.status || 403 }
       );
     }
+
+    const activeKey = auth.apiKey;
 
     // Comprehensive Language Resolution & Strict Guidelines
     const matchedLang = findLanguage(rawLanguage);

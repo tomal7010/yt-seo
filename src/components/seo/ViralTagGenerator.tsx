@@ -9,15 +9,30 @@ import {
   Hash,
   Video,
   ExternalLink,
+  Lock,
+  AlertCircle,
+  MessageCircle,
+  Send,
 } from 'lucide-react';
+import { useAppSelector } from '@/store/hooks';
 
 interface ViralTagGeneratorProps {
   onNavigateToDashboard?: (keyword: string) => void;
+  whatsappUrl?: string;
+  telegramUrl?: string;
 }
 
 export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
   onNavigateToDashboard,
+  whatsappUrl = '',
+  telegramUrl = '',
 }) => {
+  const { user, allowedApis } = useAppSelector((state) => state.auth);
+  const isAllowed =
+    allowedApis.length === 0 ||
+    allowedApis.includes('YOUTUBE_DATA_V3') ||
+    Boolean(user?.allowedApis?.includes('YOUTUBE_DATA_V3'));
+
   const [topicInput, setTopicInput] = useState('');
   const [include2026, setInclude2026] = useState(true);
   const [includeBangla, setIncludeBangla] = useState(true);
@@ -110,6 +125,56 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
     setCopiedSingleTag(tag);
     setTimeout(() => setCopiedSingleTag(null), 1800);
   };
+
+  if (!isAllowed) {
+    return (
+      <div className="rounded-3xl border border-amber-500/30 bg-white dark:bg-[#0E131F] p-8 sm:p-12 text-center shadow-xl space-y-4">
+        <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 mx-auto">
+          <Lock className="w-8 h-8" />
+        </div>
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+            <AlertCircle className="w-3.5 h-3.5" />
+            <span>🔒 অ্যাক্সেস সীমাবদ্ধ (Access Restricted)</span>
+          </div>
+          <h3 className="text-lg font-black text-slate-900 dark:text-white">
+            এই প্রিমিয়াম ফিচারটি আপনার অ্যাকাউন্টে সক্রিয় নেই
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+            এই টুলটি ব্যবহার করার জন্য অনুমোদিত অ্যাক্সেস প্রয়োজন। ফিচারটি চালু করতে অনুগ্রহ করে এডমিনের সাথে যোগাযোগ করুন।
+          </p>
+        </div>
+
+        {/* Dynamic Admin Contact Buttons */}
+        {(whatsappUrl || telegramUrl) && (
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>WhatsApp এ যোগাযোগ</span>
+              </a>
+            )}
+            {telegramUrl && (
+              <a
+                href={telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+              >
+                <Send className="w-4 h-4" />
+                <span>Telegram এ যোগাযোগ</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

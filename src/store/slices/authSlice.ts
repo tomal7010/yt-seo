@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
-import type { AuthSessionUser, SubscriptionPlan } from '@/types';
+import type { AuthSessionUser, SubscriptionPlan, AssignedServiceInfo, AssignedApiSummary } from '@/types';
 import {
   verifyToken,
   verifySessionWithServer,
@@ -8,6 +8,7 @@ import {
   clearStoredSession,
   isValidSessionProof,
   calculateDaysRemaining,
+  fetchUserPermissions,
 } from '@/services/tokenAuth';
 
 export interface AuthState {
@@ -20,6 +21,11 @@ export interface AuthState {
   expiresAt: string | null;
   daysRemaining: number;
   isHydrated: boolean;
+  hasYoutubeAccess: boolean;
+  hasGeminiAccess: boolean;
+  assignedApis: AssignedApiSummary[];
+  allowedApis: string[];
+  assignedServices: AssignedServiceInfo[];
 }
 
 const initialState: AuthState = {
@@ -32,6 +38,11 @@ const initialState: AuthState = {
   expiresAt: null,
   daysRemaining: 0,
   isHydrated: false,
+  hasYoutubeAccess: false,
+  hasGeminiAccess: false,
+  assignedApis: [],
+  allowedApis: [],
+  assignedServices: [],
 };
 
 /**
@@ -137,6 +148,34 @@ export const hydrateAuthThunk = createAsyncThunk<
   return session;
 });
 
+/**
+ * Async Thunk: Live refresh user API permissions and assigned services from /api/user/permissions
+ */
+export const fetchUserPermissionsThunk = createAsyncThunk<
+  {
+    hasYoutubeAccess: boolean;
+    hasGeminiAccess: boolean;
+    activeCount: number;
+    assignedApis: AssignedApiSummary[];
+    allowedApis: string[];
+    assignedServices: AssignedServiceInfo[];
+  },
+  void,
+  { state: { auth: AuthState } }
+>('auth/fetchUserPermissions', async (_, { getState }) => {
+  const currentUser = getState().auth.user || getStoredSession();
+  const permissions = await fetchUserPermissions(currentUser);
+  if (currentUser) {
+    currentUser.hasYoutubeAccess = permissions.hasYoutubeAccess;
+    currentUser.hasGeminiAccess = permissions.hasGeminiAccess;
+    currentUser.assignedApis = permissions.assignedApis;
+    currentUser.allowedApis = permissions.allowedApis;
+    currentUser.assignedServices = permissions.assignedServices;
+    persistSession(currentUser);
+  }
+  return permissions;
+});
+
 export const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -150,6 +189,11 @@ export const authSlice = createSlice({
       state.expiresAt = null;
       state.daysRemaining = 0;
       state.error = null;
+      state.hasYoutubeAccess = false;
+      state.hasGeminiAccess = false;
+      state.assignedApis = [];
+      state.allowedApis = [];
+      state.assignedServices = [];
       if (action.payload) {
         state.expiredNotice = action.payload;
       }
@@ -181,6 +225,11 @@ export const authSlice = createSlice({
       state.plan = action.payload.plan;
       state.expiresAt = action.payload.expiresAt;
       state.daysRemaining = action.payload.daysRemaining;
+      state.hasYoutubeAccess = Boolean(action.payload.hasYoutubeAccess);
+      state.hasGeminiAccess = Boolean(action.payload.hasGeminiAccess);
+      state.assignedApis = action.payload.assignedApis || [];
+      state.allowedApis = action.payload.allowedApis || [];
+      state.assignedServices = action.payload.assignedServices || [];
       state.error = null;
       state.expiredNotice = null;
       state.isHydrated = true;
@@ -189,6 +238,11 @@ export const authSlice = createSlice({
       state.loading = false;
       state.user = null;
       state.isAuthenticated = false;
+      state.hasYoutubeAccess = false;
+      state.hasGeminiAccess = false;
+      state.assignedApis = [];
+      state.allowedApis = [];
+      state.assignedServices = [];
       state.error = action.payload?.message || 'টোকেন যাচাইকরণ ব্যর্থ হয়েছে।';
       if (action.payload?.expired) {
         state.expiredNotice = action.payload.message;
@@ -202,6 +256,11 @@ export const authSlice = createSlice({
       state.plan = action.payload.plan;
       state.expiresAt = action.payload.expiresAt;
       state.daysRemaining = action.payload.daysRemaining;
+      state.hasYoutubeAccess = action.payload.hasYoutubeAccess ?? state.hasYoutubeAccess;
+      state.hasGeminiAccess = action.payload.hasGeminiAccess ?? state.hasGeminiAccess;
+      state.assignedApis = action.payload.assignedApis || state.assignedApis;
+      state.allowedApis = action.payload.allowedApis || state.allowedApis;
+      state.assignedServices = action.payload.assignedServices || state.assignedServices;
       state.error = null;
     });
     builder.addCase(verifySessionThunk.rejected, (state, action) => {
@@ -211,6 +270,11 @@ export const authSlice = createSlice({
         state.plan = null;
         state.expiresAt = null;
         state.daysRemaining = 0;
+        state.hasYoutubeAccess = false;
+        state.hasGeminiAccess = false;
+        state.assignedApis = [];
+        state.allowedApis = [];
+        state.assignedServices = [];
         state.expiredNotice = action.payload.message;
       }
     });
@@ -228,9 +292,19 @@ export const authSlice = createSlice({
         state.plan = action.payload.plan;
         state.expiresAt = action.payload.expiresAt;
         state.daysRemaining = action.payload.daysRemaining;
+        state.hasYoutubeAccess = Boolean(action.payload.hasYoutubeAccess);
+        state.hasGeminiAccess = Boolean(action.payload.hasGeminiAccess);
+        state.assignedApis = action.payload.assignedApis || [];
+        state.allowedApis = action.payload.allowedApis || [];
+        state.assignedServices = action.payload.assignedServices || [];
       } else {
         state.user = null;
         state.isAuthenticated = false;
+        state.hasYoutubeAccess = false;
+        state.hasGeminiAccess = false;
+        state.assignedApis = [];
+        state.allowedApis = [];
+        state.assignedServices = [];
       }
     });
     builder.addCase(hydrateAuthThunk.rejected, (state, action) => {
@@ -238,8 +312,29 @@ export const authSlice = createSlice({
       state.isHydrated = true;
       state.user = null;
       state.isAuthenticated = false;
+      state.hasYoutubeAccess = false;
+      state.hasGeminiAccess = false;
+      state.assignedApis = [];
+      state.allowedApis = [];
+      state.assignedServices = [];
       if (action.payload?.expired) {
         state.expiredNotice = action.payload.message;
+      }
+    });
+
+    // 4. fetchUserPermissionsThunk
+    builder.addCase(fetchUserPermissionsThunk.fulfilled, (state, action) => {
+      state.hasYoutubeAccess = action.payload.hasYoutubeAccess;
+      state.hasGeminiAccess = action.payload.hasGeminiAccess;
+      state.assignedApis = action.payload.assignedApis;
+      state.allowedApis = action.payload.allowedApis;
+      state.assignedServices = action.payload.assignedServices;
+      if (state.user) {
+        state.user.hasYoutubeAccess = action.payload.hasYoutubeAccess;
+        state.user.hasGeminiAccess = action.payload.hasGeminiAccess;
+        state.user.assignedApis = action.payload.assignedApis;
+        state.user.allowedApis = action.payload.allowedApis;
+        state.user.assignedServices = action.payload.assignedServices;
       }
     });
   },

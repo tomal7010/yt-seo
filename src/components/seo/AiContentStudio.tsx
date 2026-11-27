@@ -7,20 +7,20 @@ import {
   Check,
   Video,
   Smartphone,
-  Key,
   RefreshCw,
   Loader2,
   Tag,
   Zap,
-  CheckCircle2,
   AlertCircle,
   X,
-  Eye,
-  EyeOff,
   Flame,
   FileText,
   Palette,
+  Lock,
+  MessageCircle,
+  Send,
 } from 'lucide-react';
+import { useAppSelector } from '@/store/hooks';
 import { LanguageSelector } from './LanguageSelector';
 import { ToneSelector } from './ToneSelector';
 import { getLanguageDisplayName } from '@/constants/languages';
@@ -31,35 +31,31 @@ import type {
   OutputLanguage,
   CreatorTone,
   AiContentApiResponse,
-  AiKeyStatusResponse,
 } from '@/types';
 
 interface AiContentStudioProps {
   initialTopic?: string;
   initialNiche?: string;
   onClearInitialTopic?: () => void;
+  whatsappUrl?: string;
+  telegramUrl?: string;
 }
 
 export const AiContentStudio: React.FC<AiContentStudioProps> = ({
   initialTopic = '',
   initialNiche = '',
   onClearInitialTopic,
+  whatsappUrl = '',
+  telegramUrl = '',
 }) => {
+  const { user, hasGeminiAccess } = useAppSelector((state) => state.auth);
+
   // Input State
   const [topic, setTopic] = useState<string>(initialTopic);
   const [niche, setNiche] = useState<string>(initialNiche);
   const [videoFormat, setVideoFormat] = useState<VideoFormat>('LONG');
   const [language, setLanguage] = useState<OutputLanguage>('bn');
   const [tone, setTone] = useState<CreatorTone>('storytelling');
-
-  // API Key State
-  const [apiKey, setLocalApiKey] = useState<string>('');
-  const [hasServerKey, setHasServerKey] = useState<boolean>(false);
-  const [isKeyChecking, setIsKeyChecking] = useState<boolean>(true);
-  const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState<boolean>(false);
-  const [keyInput, setKeyInput] = useState<string>('');
-  const [showKeyText, setShowKeyText] = useState<boolean>(false);
-  const [keySaveSuccess, setKeySaveSuccess] = useState<boolean>(false);
 
   // Generation & Results State
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -82,72 +78,6 @@ export const AiContentStudio: React.FC<AiContentStudioProps> = ({
       }
     }
   }, [initialTopic, initialNiche, onClearInitialTopic]);
-
-  // Load API Key from localStorage & check server environment key
-  useEffect(() => {
-    try {
-      const storedKey = localStorage.getItem('yt_gemini_api_key') || '';
-      if (storedKey) {
-        setLocalApiKey(storedKey);
-        setKeyInput(storedKey);
-      }
-    } catch {
-      // Storage access error handling
-    }
-
-    // Check if server already has GEMINI_API_KEY
-    fetch('/api/ai-content')
-      .then((res) => res.json())
-      .then((data: AiKeyStatusResponse) => {
-        if (data && typeof data.serverKeyConfigured === 'boolean') {
-          setHasServerKey(data.serverKeyConfigured);
-        }
-      })
-      .catch(() => {
-        // Silently catch network check errors
-      })
-      .finally(() => {
-        setIsKeyChecking(false);
-      });
-  }, []);
-
-  // Save or update custom API key
-  const handleSaveApiKey = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    const clean = keyInput.trim();
-    if (!clean) {
-      try {
-        localStorage.removeItem('yt_gemini_api_key');
-      } catch {
-        // Safe catch
-      }
-      setLocalApiKey('');
-      setIsApiKeyModalOpen(false);
-      return;
-    }
-
-    try {
-      localStorage.setItem('yt_gemini_api_key', clean);
-    } catch {
-      // Safe catch
-    }
-    setLocalApiKey(clean);
-    setKeySaveSuccess(true);
-    setTimeout(() => {
-      setKeySaveSuccess(false);
-      setIsApiKeyModalOpen(false);
-    }, 1200);
-  };
-
-  const handleClearApiKey = () => {
-    try {
-      localStorage.removeItem('yt_gemini_api_key');
-    } catch {
-      // Safe catch
-    }
-    setLocalApiKey('');
-    setKeyInput('');
-  };
 
   // Copy to clipboard helper
   const handleCopy = useCallback((text: string, identifier: string) => {
@@ -231,9 +161,8 @@ ${generatedContent.tags}
       return;
     }
 
-    if (!hasServerKey && !apiKey) {
-      setError('কন্টেন্ট তৈরি করতে অনুগ্রহ করে আপনার BBT AI Secret Code দিন।');
-      setIsApiKeyModalOpen(true);
+    if (!hasGeminiAccess) {
+      setError('এই টুলটি ব্যবহার করার জন্য অনুমোদিত অ্যাক্সেস প্রয়োজন। ফিচারটি চালু করতে অনুগ্রহ করে এডমিনের সাথে যোগাযোগ করুন।');
       return;
     }
 
@@ -254,7 +183,8 @@ ${generatedContent.tags}
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(apiKey ? { 'x-gemini-api-key': apiKey } : {}),
+          ...(user?.sessionProof ? { Authorization: `Bearer ${user.sessionProof}`, 'x-session-proof': user.sessionProof } : {}),
+          ...(user?.token ? { 'x-auth-token': user.token } : {}),
         },
         body: JSON.stringify({
           topic: topic.trim(),
@@ -262,19 +192,13 @@ ${generatedContent.tags}
           videoFormat,
           language,
           tone,
-          apiKey: apiKey || undefined,
         }),
       });
 
       const data = (await response.json()) as AiContentApiResponse;
 
       if (!response.ok || !data.success || !data.data) {
-        if (response.status === 401 || data.error === 'AI_KEY_REQUIRED') {
-          setError(data.message || 'কন্টেন্ট তৈরি করতে একটি বৈধ BBT AI Secret Code দিন।');
-          setIsApiKeyModalOpen(true);
-        } else {
-          setError(data.message || 'কন্টেন্ট জেনারেশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
-        }
+        setError(data.message || data.error || 'কন্টেন্ট জেনারেশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
         return;
       }
 
@@ -290,71 +214,79 @@ ${generatedContent.tags}
     }
   };
 
-  const isKeyReady = hasServerKey || Boolean(apiKey);
+  if (!hasGeminiAccess) {
+    return (
+      <div className="rounded-3xl border border-amber-500/30 bg-white dark:bg-[#0E131F] p-8 sm:p-12 text-center shadow-xl space-y-4">
+        <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 mx-auto">
+          <Lock className="w-8 h-8" />
+        </div>
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+            <AlertCircle className="w-3.5 h-3.5" />
+            <span>🔒 অ্যাক্সেস সীমাবদ্ধ (Access Restricted)</span>
+          </div>
+          <h3 className="text-lg font-black text-slate-900 dark:text-white">
+            এই প্রিমিয়াম ফিচারটি আপনার অ্যাকাউন্টে সক্রিয় নেই
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+            এই টুলটি ব্যবহার করার জন্য অনুমোদিত অ্যাক্সেস প্রয়োজন। ফিচারটি চালু করতে অনুগ্রহ করে এডমিনের সাথে যোগাযোগ করুন।
+          </p>
+        </div>
+
+        {/* Dynamic Admin Contact Buttons */}
+        {(whatsappUrl || telegramUrl) && (
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>WhatsApp এ যোগাযোগ</span>
+              </a>
+            )}
+            {telegramUrl && (
+              <a
+                href={telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+              >
+                <Send className="w-4 h-4" />
+                <span>Telegram এ যোগাযোগ</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      {/* 1. Header Banner & API Key Status */}
+      {/* 1. Header Banner */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F]/90 p-5 sm:p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-md shadow-purple-500/25">
-              <Sparkles className="w-5 h-5 fill-white/20" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
-                  কন্টেন্ট ক্রিয়েটর
-                </h2>
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-linear-to-r from-purple-500/20 to-pink-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
-                  <Zap className="w-2.5 h-2.5 fill-current" /> Pro AI
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                হাই-সিটিআর টাইটেল, রিটেনশন স্ক্রিপ্ট, থাম্বনেইল কনসেপ্ট ও কমপ্লিট ইউটিউব এসইও প্যাকেজ
-              </p>
-            </div>
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-linear-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-md shadow-purple-500/25">
+            <Sparkles className="w-5 h-5 fill-white/20" />
           </div>
-
-          {/* API Key Status Pill / Setup Button */}
-          <div className="flex items-center gap-2 shrink-0">
-            {isKeyChecking ? (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs text-slate-500">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>কী স্ট্যাটাস লোড হচ্ছে...</span>
-              </div>
-            ) : isKeyReady ? (
-              <button
-                type="button"
-                onClick={() => setIsApiKeyModalOpen(true)}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-800 dark:text-emerald-300 text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-xs"
-                title="BBT AI Secret Code পরিবর্তন বা চেক করুন"
-              >
-                <div className="relative flex items-center justify-center">
-                  <Key className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                </div>
-                <span>
-                  {hasServerKey && !apiKey
-                    ? '🟢 BBT AI Secret Code Active'
-                    : '🟢 BBT AI Secret Code Connected'}
-                </span>
-                <span className="text-[10px] uppercase font-bold opacity-75">Config</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsApiKeyModalOpen(true)}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-900 dark:text-amber-300 text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-xs"
-              >
-                <Key className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span>🔑 BBT AI Secret Code দিন</span>
-              </button>
-            )}
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+                কন্টেন্ট ক্রিয়েটর
+              </h2>
+              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-linear-to-r from-purple-500/20 to-pink-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                <Zap className="w-2.5 h-2.5 fill-current" /> Pro AI
+              </span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              হাই-সিটিআর টাইটেল, রিটেনশন স্ক্রিপ্ট, থাম্বনেইল কনসেপ্ট ও কমপ্লিট ইউটিউব এসইও প্যাকেজ
+            </p>
           </div>
         </div>
       </div>
-
 
       {/* 2. Creator Control Panel */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] p-5 sm:p-6 shadow-xs space-y-6">
@@ -1006,96 +938,6 @@ ${generatedContent.tags}
                 ✓ ইউটিউব স্টুডিওর সর্বোচ্চ ৫০০ ক্যারেক্টারের মধ্যে অপ্টিমাইজড
               </span>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* 5. Custom Gemini API Key Modal */}
-      {isApiKeyModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-          <div className="w-[95vw] sm:w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] p-4 sm:p-6 shadow-2xl space-y-4 sm:space-y-5 animate-scaleUp">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-purple-500/15 flex items-center justify-center text-purple-600 dark:text-purple-400">
-                  <Key className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                    BBT AI Secret Code দিন
-                  </h3>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsApiKeyModalOpen(false)}
-                className="min-w-[40px] min-h-[40px] p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer flex items-center justify-center shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveApiKey} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  BBT AI Secret Code
-                </label>
-                <div className="relative">
-                  <input
-                    type={showKeyText ? 'text' : 'password'}
-                    value={keyInput}
-                    onChange={(e) => setKeyInput(e.target.value)}
-                    placeholder="BBT AI Secret Code দিন"
-                    className="w-full pl-3 pr-10 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowKeyText(!showKeyText)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 cursor-pointer"
-                  >
-                    {showKeyText ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-                <p className="text-[11px] text-slate-500">
-                  আপনার কী ব্রাউজারের লোকাল স্টোরেজে নিরাপদে সংরক্ষিত থাকবে।
-                </p>
-              </div>
-
-              {keySaveSuccess && (
-                <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>BBT AI Secret Code সফলভাবে সংরক্ষিত হয়েছে!</span>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between gap-2 pt-2">
-                
-                  <button
-                    type="button"
-                    onClick={handleClearApiKey}
-                    className="px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-200 dark:hover:bg-rose-950 transition-all cursor-pointer border border-slate-200 dark:border-slate-800"
-                  >
-                    Code মুছে ফেলুন
-                  </button>
-              
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsApiKeyModalOpen(false)}
-                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-                  >
-                    বাতিল
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold cursor-pointer shadow-xs active:scale-95"
-                  >
-                    সেভ করুন
-                  </button>
-                </div>
-              </div>
-            </form>
           </div>
         </div>
       )}

@@ -15,12 +15,9 @@ import type {
   TrendingKeywordItem,
   TrendingKeywordRegionFilter,
   KeywordSeoMetrics,
+  AuthSessionUser,
 } from '@/types';
-import {
-  fetchYouTubeVideosService,
-  fetchRealVideoById,
-  extractYouTubeVideoId,
-} from '@/services/youtubeService';
+import { fetchSavedVideos, getSavedVideoIds } from '@/utils/savedVideos';
 
 export const PAGE_SIZE = 24;
 
@@ -120,23 +117,17 @@ const initialState: VideoState = {
 };
 
 /**
- * Async Thunk: Fetch 1,000 Real Viral YouTube Videos or query Live YouTube Data API v3
+ * Async Thunk: Fetch Real Viral YouTube Videos via server-side /api/videos proxy
+ * Resolves user's assigned API key dynamically from database!
  */
 export const fetchVideosThunk = createAsyncThunk<
   { videos: VideoItem[]; isLiveApi: boolean; message?: string; singleVideo?: VideoItem },
   { customQuery?: string; regionCode?: string; reset?: boolean } | undefined,
-  { state: { video: VideoState }; rejectValue: string }
+  { state: { video: VideoState; auth?: { user?: AuthSessionUser | null } }; rejectValue: string }
 >('video/fetchVideos', async (params, { getState, rejectWithValue }) => {
-  const { video } = getState();
-  const activeKey =
-    video.apiKey?.trim() ||
-    (typeof window !== 'undefined' ? localStorage.getItem('youtube_api_key')?.trim() : '') ||
-    process.env.NEXT_PUBLIC_YOUTUBE_API_KEY?.trim() ||
-    '';
-
-  if (!activeKey) {
-    return rejectWithValue('BBT Secret YT Code Required');
-  }
+  const state = getState();
+  const { video } = state;
+  const user = state.auth?.user;
 
   const query = params?.reset
     ? ''
@@ -151,28 +142,34 @@ export const fetchVideosThunk = createAsyncThunk<
     : video.regionCode || video.liveRegionCode || 'BD';
 
   try {
-    const result = await fetchYouTubeVideosService({
-      apiKey: activeKey,
-      searchTopic: query,
-      regionCode: region,
-    });
+    const searchParams = new URLSearchParams();
+    if (query) searchParams.set('searchTopic', query);
+    if (region) searchParams.set('regionCode', region);
 
-    if (result.videos.length === 0 && result.message) {
-      if (!result.isLiveApi) {
-        return rejectWithValue(result.message);
-      }
+    const headers: Record<string, string> = {};
+    if (user?.sessionProof) {
+      headers['Authorization'] = `Bearer ${user.sessionProof}`;
+      headers['x-session-proof'] = user.sessionProof;
+    }
+    if (user?.token) {
+      headers['x-auth-token'] = user.token;
+    }
+    if (video.apiKey) {
+      headers['x-youtube-api-key'] = video.apiKey;
     }
 
-    let singleVideo: VideoItem | undefined;
-    if (result.videos.length === 1 && extractYouTubeVideoId(query)) {
-      singleVideo = result.videos[0];
+    const res = await fetch(`/api/videos?${searchParams.toString()}`, { headers });
+    const data = await res.json();
+
+    if (!res.ok || !data.success) {
+      return rejectWithValue(data.error || data.message || 'ইউটিউব থেকে ভিডিও ডেটা লোড করা সম্ভব হয়নি।');
     }
 
     return {
-      videos: result.videos,
-      isLiveApi: result.isLiveApi,
-      message: result.message,
-      singleVideo,
+      videos: data.videos || [],
+      isLiveApi: Boolean(data.isLiveApi),
+      message: data.message,
+      singleVideo: data.singleVideo,
     };
   } catch (err: unknown) {
     const msg =
@@ -184,27 +181,38 @@ export const fetchVideosThunk = createAsyncThunk<
 });
 
 /**
- * Async Thunk: Fetch single video by ID for deep breakdown
+ * Async Thunk: Fetch single video by ID for deep breakdown via /api/videos?id=...
  */
 export const fetchSingleVideoThunk = createAsyncThunk<
   VideoItem,
   string,
-  { state: { video: VideoState }; rejectValue: string }
+  { state: { video: VideoState; auth?: { user?: AuthSessionUser | null } }; rejectValue: string }
 >('video/fetchSingleVideo', async (videoId: string, { getState, rejectWithValue }) => {
-  const { video } = getState();
-  const activeKey =
-    video.apiKey?.trim() ||
-    (typeof window !== 'undefined' ? localStorage.getItem('youtube_api_key')?.trim() : '') ||
-    process.env.NEXT_PUBLIC_YOUTUBE_API_KEY?.trim() ||
-    '';
-
-  if (!activeKey) {
-    return rejectWithValue('BBT Secret YT Code Required');
-  }
+  const state = getState();
+  const { video } = state;
+  const user = state.auth?.user;
 
   try {
-    const item = await fetchRealVideoById(videoId, activeKey);
-    return item;
+    const headers: Record<string, string> = {};
+    if (user?.sessionProof) {
+      headers['Authorization'] = `Bearer ${user.sessionProof}`;
+      headers['x-session-proof'] = user.sessionProof;
+    }
+    if (user?.token) {
+      headers['x-auth-token'] = user.token;
+    }
+    if (video.apiKey) {
+      headers['x-youtube-api-key'] = video.apiKey;
+    }
+
+    const res = await fetch(`/api/videos?id=${encodeURIComponent(videoId)}`, { headers });
+    const data = await res.json();
+
+    if (!res.ok || !data.success || !data.video) {
+      return rejectWithValue(data.error || 'Failed to fetch video breakdown');
+    }
+
+    return data.video;
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Failed to fetch video breakdown';
     return rejectWithValue(msg);
@@ -221,33 +229,38 @@ export const fetchTrendingKeywordsThunk = createAsyncThunk<
     searchedKeyword?: string;
   },
   { query?: string; region?: TrendingKeywordRegionFilter; category?: string } | undefined,
-  { state: { video: VideoState }; rejectValue: string }
+  { state: { video: VideoState; auth?: { user?: AuthSessionUser | null } }; rejectValue: string }
 >('video/fetchTrendingKeywords', async (params, { getState, rejectWithValue }) => {
-  const { video } = getState();
-  const activeKey =
-    video.apiKey?.trim() ||
-    (typeof window !== 'undefined' ? localStorage.getItem('youtube_api_key')?.trim() : '') ||
-    process.env.NEXT_PUBLIC_YOUTUBE_API_KEY?.trim() ||
-    '';
-
-  if (!activeKey) {
-    return rejectWithValue('BBT Secret YT Code Required');
-  }
+  const state = getState();
+  const { video } = state;
+  const user = state.auth?.user;
 
   const region = params?.region ?? video.selectedKeywordRegion ?? 'ALL';
   const category = params?.category ?? video.selectedKeywordCategory ?? 'All';
   const query = params?.query !== undefined ? params.query : video.keywordSearchQuery;
 
   try {
-    let url = `/api/trending-keywords?region=${encodeURIComponent(region)}&category=${encodeURIComponent(category)}&apiKey=${encodeURIComponent(activeKey)}`;
+    const searchParams = new URLSearchParams();
+    searchParams.set('region', region);
+    searchParams.set('category', category);
     if (query && query.trim()) {
-      url += `&q=${encodeURIComponent(query.trim())}`;
+      searchParams.set('q', query.trim());
     }
 
-    const response = await fetch(url, {
-      headers: {
-        'x-youtube-api-key': activeKey,
-      },
+    const headers: Record<string, string> = {};
+    if (user?.sessionProof) {
+      headers['Authorization'] = `Bearer ${user.sessionProof}`;
+      headers['x-session-proof'] = user.sessionProof;
+    }
+    if (user?.token) {
+      headers['x-auth-token'] = user.token;
+    }
+    if (video.apiKey) {
+      headers['x-youtube-api-key'] = video.apiKey;
+    }
+
+    const response = await fetch(`/api/trending-keywords?${searchParams.toString()}`, {
+      headers,
     });
 
     const data = await response.json();
@@ -268,6 +281,17 @@ export const fetchTrendingKeywordsThunk = createAsyncThunk<
         : 'ট্রেন্ডিং কিওয়ার্ড লোড করতে সমস্যা হয়েছে।';
     return rejectWithValue(msg);
   }
+});
+
+/**
+ * Async Thunk: Fetch saved videos directly from the Database API
+ */
+export const fetchSavedVideosThunk = createAsyncThunk<
+  string[],
+  void
+>('video/fetchSavedVideos', async () => {
+  const items = await fetchSavedVideos(true);
+  return items.map((v) => v.id);
 });
 
 export const videoSlice = createSlice({
@@ -321,51 +345,22 @@ export const videoSlice = createSlice({
       state,
       action: PayloadAction<{ id: string; userUid?: string }>
     ) => {
-      const { id, userUid } = action.payload;
+      const { id } = action.payload;
       if (state.savedVideos.includes(id)) {
         state.savedVideos = state.savedVideos.filter((vId) => vId !== id);
       } else {
         state.savedVideos.push(id);
       }
-      try {
-        if (typeof window !== 'undefined') {
-          const key = userUid ? `vidiq_saved_${userUid}` : 'vidiq_saved_guest';
-          localStorage.setItem(key, JSON.stringify(state.savedVideos));
-        }
-      } catch {
-        // Ignore storage writes
+    },
+    loadSavedVideos: (state, action: PayloadAction<string[] | string | undefined>) => {
+      if (Array.isArray(action.payload)) {
+        state.savedVideos = action.payload;
+      } else {
+        state.savedVideos = getSavedVideoIds();
       }
     },
-    loadSavedVideos: (state, action: PayloadAction<string | undefined>) => {
-      const userUid = action.payload;
-      try {
-        if (typeof window !== 'undefined') {
-          const ytRaw = localStorage.getItem('yt_saved_videos');
-          if (ytRaw) {
-            const parsed = JSON.parse(ytRaw);
-            if (Array.isArray(parsed)) {
-              state.savedVideos = parsed
-                .filter(Boolean)
-                .map((item: unknown) =>
-                  typeof item === 'string'
-                    ? item
-                    : (item as { id?: string })?.id || ''
-                )
-                .filter(Boolean);
-              return;
-            }
-          }
-          const key = userUid ? `vidiq_saved_${userUid}` : 'vidiq_saved_guest';
-          const raw = localStorage.getItem(key);
-          if (raw) {
-            state.savedVideos = JSON.parse(raw);
-          } else {
-            state.savedVideos = [];
-          }
-        }
-      } catch {
-        state.savedVideos = [];
-      }
+    setSavedVideos: (state, action: PayloadAction<string[]>) => {
+      state.savedVideos = action.payload;
     },
     setSelectedVideo: (state, action: PayloadAction<VideoItem | null>) => {
       state.selectedVideo = action.payload;
@@ -556,6 +551,11 @@ export const videoSlice = createSlice({
       state.relatedKeywords = [];
       state.trendingError = action.payload || 'ট্রেন্ডিং কিওয়ার্ড লোড করা যায়নি।';
     });
+
+    // 4. fetchSavedVideosThunk
+    builder.addCase(fetchSavedVideosThunk.fulfilled, (state, action) => {
+      state.savedVideos = action.payload;
+    });
   },
 });
 
@@ -573,6 +573,7 @@ export const {
   toggleSavedOnly,
   toggleSaveVideo,
   loadSavedVideos,
+  setSavedVideos,
   setSelectedVideo,
   loadMoreVideos,
   showAllVideos,

@@ -2,6 +2,8 @@ import type {
   AuthSessionUser,
   AuthValidationResult,
   SubscriptionPlan,
+  AssignedServiceInfo,
+  AssignedApiSummary,
 } from '@/types';
 
 export const SESSION_STORAGE_KEY = 'vidiq_token_auth_session';
@@ -104,6 +106,11 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
       token?: string;
       sessionSignature?: string;
       sessionProof?: string;
+      hasYoutubeAccess?: boolean;
+      hasGeminiAccess?: boolean;
+      assignedApis?: AssignedApiSummary[];
+      allowedApis?: string[];
+      assignedServices?: AssignedServiceInfo[];
       sessionUser?: Partial<AuthSessionUser>;
     };
 
@@ -118,6 +125,20 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
       const signature = data.sessionSignature || data.sessionProof || '';
       const actualToken = data.token || sanitized;
 
+      const hasYoutubeAccess = Boolean(data.hasYoutubeAccess ?? data.sessionUser?.hasYoutubeAccess);
+      const hasGeminiAccess = Boolean(data.hasGeminiAccess ?? data.sessionUser?.hasGeminiAccess);
+      const assignedApis = Array.isArray(data.assignedApis)
+        ? data.assignedApis
+        : data.sessionUser?.assignedApis || [];
+
+      const allowedApis = Array.isArray(data.allowedApis)
+        ? data.allowedApis
+        : data.sessionUser?.allowedApis || (hasYoutubeAccess ? ['YOUTUBE_DATA_V3'] : []);
+
+      const assignedServices = Array.isArray(data.assignedServices)
+        ? data.assignedServices
+        : data.sessionUser?.assignedServices || [];
+
       const sessionUser: AuthSessionUser = {
         user: userName,
         plan: planName,
@@ -131,6 +152,11 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
         sessionProof: signature,
         sessionSignature: signature,
         role: data.sessionUser?.role || 'subscriber',
+        hasYoutubeAccess,
+        hasGeminiAccess,
+        assignedApis,
+        allowedApis,
+        assignedServices,
       };
 
       return {
@@ -141,6 +167,11 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
         daysRemaining,
         sessionSignature: signature,
         sessionProof: signature,
+        hasYoutubeAccess,
+        hasGeminiAccess,
+        assignedApis,
+        allowedApis,
+        assignedServices,
       };
     }
 
@@ -226,6 +257,11 @@ export async function verifySessionWithServer(
       plan?: SubscriptionPlan;
       expiresAt?: string;
       daysRemaining?: number;
+      hasYoutubeAccess?: boolean;
+      hasGeminiAccess?: boolean;
+      assignedApis?: AssignedApiSummary[];
+      allowedApis?: string[];
+      assignedServices?: AssignedServiceInfo[];
     };
 
     if (res.ok && data.valid) {
@@ -238,6 +274,11 @@ export async function verifySessionWithServer(
           daysRemaining: typeof data.daysRemaining === 'number'
             ? data.daysRemaining
             : calculateDaysRemaining(data.expiresAt || session.expiresAt),
+          hasYoutubeAccess: data.hasYoutubeAccess ?? session.hasYoutubeAccess,
+          hasGeminiAccess: data.hasGeminiAccess ?? session.hasGeminiAccess,
+          assignedApis: data.assignedApis || session.assignedApis || [],
+          allowedApis: data.allowedApis || session.allowedApis,
+          assignedServices: data.assignedServices || session.assignedServices,
         },
       };
     }
@@ -328,4 +369,66 @@ export function clearStoredSession(): void {
   } catch {
     // Ignore storage clear errors
   }
+}
+
+/**
+ * Live queries /api/user/permissions to refresh assignedApis, hasYoutubeAccess, and hasGeminiAccess
+ */
+export async function fetchUserPermissions(
+  session: AuthSessionUser | null
+): Promise<{
+  hasYoutubeAccess: boolean;
+  hasGeminiAccess: boolean;
+  activeCount: number;
+  assignedApis: AssignedApiSummary[];
+  allowedApis: string[];
+  assignedServices: AssignedServiceInfo[];
+}> {
+  if (!session) {
+    return {
+      hasYoutubeAccess: false,
+      hasGeminiAccess: false,
+      activeCount: 0,
+      assignedApis: [],
+      allowedApis: [],
+      assignedServices: [],
+    };
+  }
+
+  try {
+    const res = await fetch('/api/user/permissions', {
+      headers: {
+        Authorization: `Bearer ${session.sessionProof || session.token}`,
+        'x-session-proof': session.sessionProof || '',
+        'x-auth-token': session.token || '',
+      },
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success) {
+        const apis = Array.isArray(data.assignedApis) ? data.assignedApis : [];
+        return {
+          hasYoutubeAccess: Boolean(data.hasYoutubeAccess),
+          hasGeminiAccess: Boolean(data.hasGeminiAccess),
+          activeCount: typeof data.activeCount === 'number' ? data.activeCount : apis.length,
+          assignedApis: apis,
+          allowedApis: Array.isArray(data.allowedApis) ? data.allowedApis : [],
+          assignedServices: Array.isArray(data.assignedServices) ? data.assignedServices : [],
+        };
+      }
+    }
+  } catch {
+    // Silently fall back to cached session permissions on network hiccup
+  }
+
+  const cachedApis = session.assignedApis || [];
+  return {
+    hasYoutubeAccess: Boolean(session.hasYoutubeAccess),
+    hasGeminiAccess: Boolean(session.hasGeminiAccess),
+    activeCount: cachedApis.length,
+    assignedApis: cachedApis,
+    allowedApis: session.allowedApis || [],
+    assignedServices: session.assignedServices || [],
+  };
 }

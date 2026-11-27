@@ -14,19 +14,17 @@ import {
   RefreshCw,
   Sun,
   Moon,
+  ChevronDown,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleTheme } from '@/store/slices/themeSlice';
 import { fetchSubscriptionPlans } from '@/store/slices/planSlice';
-import { logout } from '@/store/slices/authSlice';
+import { logout, fetchUserPermissionsThunk } from '@/store/slices/authSlice';
 import { calculateDaysRemaining, maskToken } from '@/services/tokenAuth';
-import {
-  SubscriptionOrderModal,
-  type PlanDetails,
-} from '../subscription/SubscriptionOrderModal';
+import { SubscriptionOrderModal, type PlanDetails } from '../subscription/SubscriptionOrderModal';
 import { SUBSCRIPTION_PLANS } from '../subscription/SubscriptionPlans';
 import { SavedModal } from '../modals/SavedModal';
-import { getSavedVideos, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
+import { getSavedVideos, fetchSavedVideos, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 
@@ -62,6 +60,69 @@ export const Navbar: React.FC<NavbarProps> = ({
   );
 
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const servicesMenuRef = useRef<HTMLDivElement>(null);
+
+  const authAssignedApis = useAppSelector((state) => state.auth.assignedApis);
+  const assignedApis =
+    authAssignedApis && authAssignedApis.length > 0
+      ? authAssignedApis
+      : user?.assignedApis || [];
+
+  const [isServicesOpen, setIsServicesOpen] = useState<boolean>(false);
+
+  // Refresh user permissions from database on mount / session change / window focus
+  useEffect(() => {
+    if (!user?.sessionProof && !user?.token) return;
+
+    const refreshPermissions = () => {
+      dispatch(fetchUserPermissionsThunk());
+    };
+
+    refreshPermissions();
+
+    window.addEventListener('focus', refreshPermissions);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshPermissions();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.removeEventListener('focus', refreshPermissions);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [user?.sessionProof, user?.token, dispatch]);
+
+  // Outside click & Escape key listener for services dropdown
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (
+        servicesMenuRef.current &&
+        !servicesMenuRef.current.contains(event.target as Node)
+      ) {
+        setIsServicesOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsServicesOpen(false);
+      }
+    };
+
+    if (isServicesOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
+      document.addEventListener('keydown', handleKeyDown);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isServicesOpen]);
 
   useEffect(() => {
     setIsMounted(true);
@@ -72,12 +133,20 @@ export const Navbar: React.FC<NavbarProps> = ({
     const syncCount = () => {
       setLiveSavedCount(getSavedVideos(user?.uid).length);
     };
-    syncCount();
+
+    if (user?.uid) {
+      fetchSavedVideos(false, user.uid).then((items) => {
+        setLiveSavedCount(items.length);
+      }).catch(() => {
+        syncCount();
+      });
+    } else {
+      syncCount();
+    }
+
     window.addEventListener(SAVED_VIDEOS_EVENT, syncCount);
-    window.addEventListener('storage', syncCount);
     return () => {
       window.removeEventListener(SAVED_VIDEOS_EVENT, syncCount);
-      window.removeEventListener('storage', syncCount);
     };
   }, [user?.uid]);
 
@@ -176,9 +245,67 @@ export const Navbar: React.FC<NavbarProps> = ({
           </Link>
 
           {/* ========================================================= */}
-          {/* 2. Right Side: Theme + User Menu                         */}
+          {/* 2. Right Side: Services Dropdown + Theme + User Menu     */}
           {/* ========================================================= */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Services: {count} active Pill Button & Dropdown */}
+            {isMounted && user && (
+              <div className="relative" ref={servicesMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setIsServicesOpen((prev) => !prev)}
+                  aria-expanded={isServicesOpen}
+                  aria-haspopup="true"
+                  aria-label={`Active Services (${assignedApis.length})`}
+                  title={`সক্রিয় সার্ভিসসমূহ (${assignedApis.length})`}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer transition-all active:scale-95 shadow-xs bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 dark:text-slate-100 dark:border-slate-700/80"
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                  <span>
+                    Services: <strong className="font-bold text-cyan-700 dark:text-cyan-400">{assignedApis.length} Actives</strong>
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${
+                      isServicesOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {/* Click-to-Open Dropdown Panel */}
+                {isServicesOpen && (
+                  <div
+                    role="menu"
+                    aria-orientation="vertical"
+                    className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-3 z-50 animate-fadeIn ring-1 ring-slate-900/5 dark:ring-white/5"
+                  >
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                      <span>সক্রিয় সার্ভিসসমূহ ({assignedApis.length})</span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    </div>
+
+                    <div className="mt-2 space-y-1 max-h-56 overflow-y-auto pr-0.5">
+                      {assignedApis.length > 0 ? (
+                        assignedApis.map((api) => (
+                          <div
+                            key={api.id}
+                            className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100/80 dark:bg-slate-800/60 dark:hover:bg-slate-800 transition-colors"
+                          >
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                            <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                              {api.name}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="py-3 px-2 text-center text-xs text-slate-500 dark:text-slate-400">
+                          কোনো সার্ভিস অ্যাক্টিভ নেই
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Theme Toggle Button (Light / Dark) */}
             <button

@@ -12,9 +12,11 @@ import {
   Clock,
   Eye,
   Layers,
+  Loader2,
 } from 'lucide-react';
 import {
   getSavedVideos,
+  fetchSavedVideos,
   removeVideoFromStorage,
   clearAllSavedVideos,
   SAVED_VIDEOS_EVENT,
@@ -36,24 +38,41 @@ export const SavedModal: React.FC<SavedModalProps> = ({
 }) => {
   const user = useAppSelector((state) => state.auth.user);
   const [videos, setVideos] = useState<SavedVideoItem[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [confirmClear, setConfirmClear] = useState<boolean>(false);
 
-  // Sync saved videos on mount, open, and when custom/storage events fire
+  // Sync saved videos directly from Database on open, and when broadcast events fire
   useEffect(() => {
     if (!isOpen) return;
+
+    const currentCached = getSavedVideos(user?.uid);
+    setVideos(currentCached);
+
+    if (currentCached.length === 0) {
+      setIsLoading(true);
+    }
+
+    // Refresh from database
+    fetchSavedVideos(true, user?.uid)
+      .then((items) => {
+        setVideos(items);
+      })
+      .catch((err) => {
+        console.error('Failed to fetch saved videos from database:', err);
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
 
     const syncVideos = () => {
       setVideos(getSavedVideos(user?.uid));
     };
 
-    syncVideos();
     window.addEventListener(SAVED_VIDEOS_EVENT, syncVideos);
-    window.addEventListener('storage', syncVideos);
 
     return () => {
       window.removeEventListener(SAVED_VIDEOS_EVENT, syncVideos);
-      window.removeEventListener('storage', syncVideos);
     };
   }, [isOpen, user?.uid]);
 
@@ -89,13 +108,13 @@ export const SavedModal: React.FC<SavedModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleRemove = (id: string, e: React.MouseEvent) => {
+  const handleRemove = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    removeVideoFromStorage(id, user?.uid);
+    await removeVideoFromStorage(id, user?.uid);
   };
 
-  const handleClearAll = () => {
-    clearAllSavedVideos(user?.uid);
+  const handleClearAll = async () => {
+    await clearAllSavedVideos(user?.uid);
     setConfirmClear(false);
   };
 
@@ -214,7 +233,21 @@ export const SavedModal: React.FC<SavedModalProps> = ({
         {/* 3. Modal Body: Video Cards List                          */}
         {/* ========================================================= */}
         <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3.5 overscroll-contain">
-          {videos.length === 0 ? (
+          {isLoading && videos.length === 0 ? (
+            <div className="py-14 sm:py-20 text-center space-y-4">
+              <div className="w-16 h-16 rounded-3xl bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mx-auto">
+                <Loader2 className="w-8 h-8 animate-spin" />
+              </div>
+              <div className="max-w-md mx-auto space-y-1.5 px-4">
+                <h4 className="text-base font-bold text-slate-900 dark:text-white">
+                  সংরক্ষিত ভিডিও লোড হচ্ছে...
+                </h4>
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  ডেটাবেজ থেকে আপনার বুকমার্ক করা ভিডিও ডেটা সিঙ্ক করা হচ্ছে
+                </p>
+              </div>
+            </div>
+          ) : videos.length === 0 ? (
             <div className="py-14 sm:py-20 text-center space-y-4">
               <div className="w-16 h-16 rounded-3xl bg-amber-500/10 dark:bg-amber-500/15 border border-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto">
                 <Bookmark className="w-8 h-8" />

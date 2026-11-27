@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { resolveUserApiKey, ACCESS_DENIED_ERROR_MESSAGE } from '@/lib/apiAccess';
 import type {
   TrendingKeywordItem,
   TrendingKeywordRegion,
@@ -9,6 +10,19 @@ import type {
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-session-proof, x-auth-token, x-youtube-api-key',
+};
+
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 204,
+    headers: corsHeaders,
+  });
+}
 
 interface YouTubeSearchItem {
   id: {
@@ -90,26 +104,22 @@ export async function GET(request: Request) {
     const competitionFilter = searchParams.get('competition')?.toLowerCase() || '';
     const limit = Math.min(parseInt(searchParams.get('limit') || '80', 10), 120);
 
-    // Extract YouTube API Key from headers, query parameter, or server environment
-    const activeKey =
-      request.headers.get('x-youtube-api-key') ||
-      searchParams.get('apiKey') ||
-      process.env.YOUTUBE_API_KEY ||
-      process.env.NEXT_PUBLIC_YOUTUBE_API_KEY ||
-      '';
+    // Dynamic Provider Authorization: Resolve user's assigned YouTube API key from UserApiAccess -> ApiIntegration
+    const auth = await resolveUserApiKey('youtube', request);
 
-    // 1. Strict API Key Requirement: No mock data or fake data allowed
-    if (!activeKey || !activeKey.trim()) {
+    if (!auth.authorized || !auth.apiKey) {
       return NextResponse.json(
         {
           success: false,
-          error: 'BBT Secret YT Code প্রয়োজন। অনুগ্রহ করে আপনার BBT Secret YT Code প্রদান করুন।',
-          requiresApiKey: true,
+          error: auth.error || ACCESS_DENIED_ERROR_MESSAGE,
+          requiresApiKey: false,
           keywords: [],
         },
-        { status: 401 }
+        { status: auth.status || 403 }
       );
     }
+
+    const activeKey = auth.apiKey;
 
     const defaultRegion: TrendingKeywordRegion = regionParam === 'GLOBAL' ? 'GLOBAL' : 'BD';
 

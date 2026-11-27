@@ -4,6 +4,33 @@
 
 export type SubscriptionPlan = 'Trial (7 Days)' | 'Monthly Pro' | 'Yearly VIP' | 'VIP' | string;
 
+export type ApiKeyType = 'SHARED' | 'DEDICATED';
+
+export interface AssignedApiSummary {
+  id: string;
+  name: string;
+}
+
+export interface UserAssignedApisResult {
+  hasYoutubeAccess: boolean;
+  hasGeminiAccess: boolean;
+  activeCount?: number;
+  assignedApis: AssignedApiSummary[];
+  allowedApis?: string[];
+  userId?: string;
+  userName?: string;
+  plan?: string;
+}
+
+export interface AssignedServiceInfo {
+  provider: string;
+  label: string;
+  keyType: ApiKeyType | string;
+  isActive: boolean;
+  apiKeyPreview?: string;
+  quotaNote?: string;
+}
+
 export interface AuthSessionUser {
   user: string;
   plan: SubscriptionPlan;
@@ -17,6 +44,11 @@ export interface AuthSessionUser {
   sessionProof: string;
   sessionSignature?: string;
   role?: string;
+  hasYoutubeAccess?: boolean;
+  hasGeminiAccess?: boolean;
+  assignedApis?: AssignedApiSummary[];
+  allowedApis?: string[];
+  assignedServices?: AssignedServiceInfo[];
 }
 
 export interface AuthValidationResult {
@@ -30,6 +62,11 @@ export interface AuthValidationResult {
   daysRemaining?: number;
   sessionSignature?: string;
   sessionProof?: string;
+  hasYoutubeAccess?: boolean;
+  hasGeminiAccess?: boolean;
+  assignedApis?: AssignedApiSummary[];
+  allowedApis?: string[];
+  assignedServices?: AssignedServiceInfo[];
 }
 
 export interface HashedTokenEntry {

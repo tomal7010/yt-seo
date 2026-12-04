@@ -61,6 +61,105 @@ function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+export const TOKEN_PROJECTION = {
+  _id: 1,
+  token: 1,
+  tokenHash: 1,
+  userName: 1,
+  user: 1,
+  plan: 1,
+  active: 1,
+  expiresAt: 1,
+  allowedApis: 1,
+} as const;
+
+const ACCESS_RECORD_PROJECTION = {
+  _id: 1,
+  userId: 1,
+  apiIntegrationId: 1,
+  apiKeyId: 1,
+  name: 1,
+  provider: 1,
+  apiIntegration: 1,
+} as const;
+
+const INTEGRATION_PROJECTION = {
+  _id: 1,
+  id: 1,
+  name: 1,
+  label: 1,
+  provider: 1,
+  apiKey: 1,
+  keyType: 1,
+  maxUsers: 1,
+  isActive: 1,
+  quotaNote: 1,
+} as const;
+
+export async function findTokenByRaw(
+  rawToken: string
+): Promise<TokenDocument | null> {
+  const trimmed = rawToken.trim();
+  if (!trimmed) return null;
+
+  const tokensCol = await getTokensCollection();
+  const upper = trimmed.toUpperCase();
+  const exactCandidates = trimmed === upper ? [trimmed] : [trimmed, upper];
+
+  const exactDoc = await tokensCol.findOne(
+    { token: { $in: exactCandidates } },
+    { projection: TOKEN_PROJECTION }
+  );
+  if (exactDoc) return exactDoc;
+
+  return await tokensCol.findOne(
+    { token: { $regex: new RegExp(`^${escapeRegex(trimmed)}$`, 'i') } },
+    { projection: TOKEN_PROJECTION }
+  );
+}
+
+export function backfillTokenHash(doc: TokenDocument, computedHash?: string): void {
+  if (!doc?.token || doc.tokenHash) return;
+  const targetHash = computedHash || hashToken(doc.token);
+  void getTokensCollection()
+    .then((col) =>
+      col.updateOne(
+        { token: doc.token, tokenHash: { $exists: false } },
+        { $set: { tokenHash: targetHash } }
+      )
+    )
+    .catch(() => {});
+}
+
+export async function findTokenByHash(
+  tokenHash: string
+): Promise<TokenDocument | null> {
+  const cleanHash = tokenHash.trim();
+  if (!cleanHash) return null;
+
+  const tokensCol = await getTokensCollection();
+  const indexedDoc = await tokensCol.findOne(
+    { tokenHash: cleanHash },
+    { projection: TOKEN_PROJECTION }
+  );
+  if (indexedDoc) return indexedDoc;
+
+  // Fallback for legacy documents that do not have tokenHash persisted yet
+  const allTokens = await tokensCol
+    .find({}, { projection: TOKEN_PROJECTION })
+    .toArray();
+  const matched =
+    allTokens.find(
+      (t) => hashToken(t.token) === cleanHash || t._id?.toString() === cleanHash
+    ) || null;
+
+  if (matched) {
+    backfillTokenHash(matched);
+  }
+
+  return matched;
+}
+
 /**
  * Resolves a TokenDocument from diverse authentication contexts:
  * - NextRequest / Request headers and cookies
@@ -81,6 +180,12 @@ export async function resolveUserDocument(
       const sessionProofHeader = headerList.get('x-session-proof')?.trim() || '';
       const authTokenHeader = headerList.get('x-auth-token')?.trim() || '';
 
+      const rawToken =
+        (!bearerToken.includes('.') ? bearerToken : '') ||
+        authTokenHeader ||
+        cookieStore.get('token')?.value?.trim() ||
+        '';
+
       const candidateProof =
         (bearerToken.includes('.') ? bearerToken : '') ||
         sessionProofHeader ||
@@ -90,23 +195,18 @@ export async function resolveUserDocument(
       if (candidateProof) {
         const proofResult = verifySessionProof(candidateProof);
         if (proofResult.valid && proofResult.payload?.tokenHash) {
-          const tokensCol = await getTokensCollection();
-          const allTokens = await tokensCol.find({}).toArray();
-          return allTokens.find((t) => hashToken(t.token) === proofResult.payload!.tokenHash) || null;
+          if (rawToken) {
+            const byRaw = await findTokenByRaw(rawToken);
+            if (byRaw && hashToken(byRaw.token) === proofResult.payload.tokenHash) {
+              return byRaw;
+            }
+          }
+          return await findTokenByHash(proofResult.payload.tokenHash);
         }
       }
 
-      const rawToken =
-        (!bearerToken.includes('.') ? bearerToken : '') ||
-        authTokenHeader ||
-        cookieStore.get('token')?.value?.trim() ||
-        '';
-
       if (rawToken) {
-        const tokensCol = await getTokensCollection();
-        return await tokensCol.findOne({
-          token: { $regex: new RegExp(`^${escapeRegex(rawToken)}$`, 'i') },
-        });
+        return await findTokenByRaw(rawToken);
       }
     } catch {
       // In non-request contexts or static generation, nextHeaders() may throw
@@ -137,6 +237,11 @@ export async function resolveUserDocument(
       if (matchToken) tokenCookie = decodeURIComponent(matchToken[1]);
     }
 
+    const rawToken =
+      (!bearerToken.includes('.') ? bearerToken : '') ||
+      authTokenHeader ||
+      tokenCookie;
+
     const candidateProof =
       (bearerToken.includes('.') ? bearerToken : '') ||
       sessionProofHeader ||
@@ -145,22 +250,18 @@ export async function resolveUserDocument(
     if (candidateProof) {
       const proofResult = verifySessionProof(candidateProof);
       if (proofResult.valid && proofResult.payload?.tokenHash) {
-        const tokensCol = await getTokensCollection();
-        const allTokens = await tokensCol.find({}).toArray();
-        return allTokens.find((t) => hashToken(t.token) === proofResult.payload!.tokenHash) || null;
+        if (rawToken) {
+          const byRaw = await findTokenByRaw(rawToken);
+          if (byRaw && hashToken(byRaw.token) === proofResult.payload.tokenHash) {
+            return byRaw;
+          }
+        }
+        return await findTokenByHash(proofResult.payload.tokenHash);
       }
     }
 
-    const rawToken =
-      (!bearerToken.includes('.') ? bearerToken : '') ||
-      authTokenHeader ||
-      tokenCookie;
-
     if (rawToken) {
-      const tokensCol = await getTokensCollection();
-      return await tokensCol.findOne({
-        token: { $regex: new RegExp(`^${escapeRegex(rawToken)}$`, 'i') },
-      });
+      return await findTokenByRaw(rawToken);
     }
 
     return null;
@@ -171,24 +272,22 @@ export async function resolveUserDocument(
     const trimmed = reqOrUser.trim();
     if (!trimmed) return null;
 
-    const tokensCol = await getTokensCollection();
-
     // 1. Try match by token directly
-    const byToken = await tokensCol.findOne({
-      token: { $regex: new RegExp(`^${escapeRegex(trimmed)}$`, 'i') },
-    });
+    const byToken = await findTokenByRaw(trimmed);
     if (byToken) return byToken;
 
     // 2. Try match by ObjectId
     if (ObjectId.isValid(trimmed)) {
-      const byId = await tokensCol.findOne({ _id: new ObjectId(trimmed) });
+      const tokensCol = await getTokensCollection();
+      const byId = await tokensCol.findOne(
+        { _id: new ObjectId(trimmed) },
+        { projection: TOKEN_PROJECTION }
+      );
       if (byId) return byId;
     }
 
     // 3. Try match by Token SHA-256 Hash
-    const allTokens = await tokensCol.find({}).toArray();
-    const byHash = allTokens.find((t) => hashToken(t.token) === trimmed || t._id?.toString() === trimmed);
-    if (byHash) return byHash;
+    return await findTokenByHash(trimmed);
   }
 
   return null;
@@ -223,13 +322,22 @@ export async function getActiveAssignedApisForUser(
     ],
   };
 
-  // Check both user_api_access and user_api_assignments collections for maximal resilience
-  const accessCol = await getUserApiAccessCollection();
-  const assignmentsCol = await getUserApiAssignmentsCollection();
+  // Check both user_api_access and user_api_assignments collections in parallel
+  const [accessCol, assignmentsCol, integrationsCol] = await Promise.all([
+    getUserApiAccessCollection(),
+    getUserApiAssignmentsCollection(),
+    getApiIntegrationsCollection(),
+  ]);
 
   const [accessDocs, assignmentDocs] = await Promise.all([
-    accessCol.find(userFilter).toArray().catch(() => [] as UserApiAccessDocument[]),
-    assignmentsCol.find(userFilter).toArray().catch(() => [] as UserApiAccessDocument[]),
+    accessCol
+      .find(userFilter, { projection: ACCESS_RECORD_PROJECTION })
+      .toArray()
+      .catch(() => [] as UserApiAccessDocument[]),
+    assignmentsCol
+      .find(userFilter, { projection: ACCESS_RECORD_PROJECTION })
+      .toArray()
+      .catch(() => [] as UserApiAccessDocument[]),
   ]);
 
   const allAccessRecords: UserApiAccessDocument[] = [...accessDocs, ...assignmentDocs];
@@ -240,23 +348,27 @@ export async function getActiveAssignedApisForUser(
 
   const objectIds = keyIds.filter((k) => ObjectId.isValid(k)).map((k) => new ObjectId(k));
 
-  const integrationsCol = await getApiIntegrationsCollection();
-
-  // Query ApiIntegration where isActive !== false and apiKey is present
-  const keyDocs = await integrationsCol
-    .find({
-      $and: [
-        {
-          $or: [
-            ...(objectIds.length > 0 ? [{ _id: { $in: objectIds } }] : []),
-            ...(keyIds.length > 0 ? [{ id: { $in: keyIds } }] : []),
-          ],
-        },
-        { isActive: { $ne: false } },
-        { apiKey: { $exists: true, $ne: '' } },
-      ],
-    })
-    .toArray();
+  // Query ApiIntegration only if there are referenced IDs
+  const keyDocs =
+    objectIds.length > 0 || keyIds.length > 0
+      ? await integrationsCol
+          .find(
+            {
+              $and: [
+                {
+                  $or: [
+                    ...(objectIds.length > 0 ? [{ _id: { $in: objectIds } }] : []),
+                    ...(keyIds.length > 0 ? [{ id: { $in: keyIds } }] : []),
+                  ],
+                },
+                { isActive: { $ne: false } },
+                { apiKey: { $exists: true, $ne: '' } },
+              ],
+            },
+            { projection: INTEGRATION_PROJECTION }
+          )
+          .toArray()
+      : [];
 
   const keyMap = new Map<string, ApiIntegrationDocument>();
   for (const kd of keyDocs) {
@@ -290,30 +402,39 @@ export async function getActiveAssignedApisForUser(
     });
   }
 
-  // Fallback: If no explicit records in UserApiAccess tables yet, check token.allowedApis or default pool
+  // Fallback: If no explicit records in UserApiAccess tables yet, check token.allowedApis or default pool in parallel
   if (activeApis.length === 0) {
     const tokenAllowed = Array.isArray(userDoc.allowedApis) && userDoc.allowedApis.length > 0
       ? userDoc.allowedApis
       : ['YOUTUBE_DATA_V3', 'GEMINI_AI'];
 
-    for (const item of tokenAllowed) {
-      if (!item || typeof item !== 'string') continue;
-      const slug = item.trim().toUpperCase();
+    const slugs = tokenAllowed
+      .filter((item): item is string => Boolean(item && typeof item === 'string'))
+      .map((item) => item.trim().toUpperCase());
 
-      const candidateKey = await integrationsCol.findOne({
-        $and: [
+    const fallbackResults = await Promise.all(
+      slugs.map(async (slug) => {
+        const candidateKey = await integrationsCol.findOne(
           {
-            $or: [
-              { provider: slug },
-              { name: { $regex: new RegExp(escapeRegex(slug), 'i') } },
-              { label: { $regex: new RegExp(escapeRegex(slug), 'i') } },
+            $and: [
+              {
+                $or: [
+                  { provider: slug },
+                  { name: { $regex: new RegExp(escapeRegex(slug), 'i') } },
+                  { label: { $regex: new RegExp(escapeRegex(slug), 'i') } },
+                ],
+              },
+              { isActive: { $ne: false } },
+              { apiKey: { $exists: true, $ne: '' } },
             ],
           },
-          { isActive: { $ne: false } },
-          { apiKey: { $exists: true, $ne: '' } },
-        ],
-      });
+          { projection: INTEGRATION_PROJECTION }
+        );
+        return { slug, candidateKey };
+      })
+    );
 
+    for (const { slug, candidateKey } of fallbackResults) {
       if (candidateKey && candidateKey.apiKey) {
         const id = candidateKey._id ? candidateKey._id.toString() : (candidateKey.id || slug);
         if (!seenIds.has(id)) {
@@ -486,13 +607,10 @@ export async function authorizeUserApi(
 }
 
 /**
- * Backward-compatible helper for user permissions
+ * Pure helper to derive allowedApis and assignedServices from an already-fetched UserAssignedApisResult
+ * without running duplicate database queries.
  */
-export async function getUserAllowedApis(
-  reqOrUser?: NextRequest | Request | string | TokenDocument
-): Promise<UserAllowedApisResult> {
-  const assigned = await getUserAssignedApis(reqOrUser);
-
+export function buildUserAllowedApis(assigned: UserAssignedApisResult): UserAllowedApisResult {
   const allowedApis: string[] = [];
   if (assigned.hasYoutubeAccess) allowedApis.push('YOUTUBE_DATA_V3');
   if (assigned.hasGeminiAccess) allowedApis.push('GEMINI_AI');
@@ -523,4 +641,14 @@ export async function getUserAllowedApis(
     userName: assigned.userName,
     plan: assigned.plan,
   };
+}
+
+/**
+ * Backward-compatible helper for user permissions
+ */
+export async function getUserAllowedApis(
+  reqOrUser?: NextRequest | Request | string | TokenDocument
+): Promise<UserAllowedApisResult> {
+  const assigned = await getUserAssignedApis(reqOrUser);
+  return buildUserAllowedApis(assigned);
 }

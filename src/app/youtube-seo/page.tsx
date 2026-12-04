@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Flame,
@@ -33,6 +33,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleVideoInStorage, getSavedVideoIds, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
 import {
   hydrateAuthThunk,
+  fetchUserPermissionsThunk,
   verifySessionThunk,
   logout,
 } from '@/store/slices/authSlice';
@@ -72,6 +73,7 @@ import {
   selectIsAnalyzingKeyword,
 } from '@/store/slices/videoSlice';
 import { isValidSessionProof } from '@/services/tokenAuth';
+import { fetchAppSettings } from '@/utils/appSettings';
 import type { TrendingKeywordItem, TrendingKeywordRegionFilter } from '@/types';
 
 import { Navbar } from '@/components/layout/Navbar';
@@ -79,6 +81,7 @@ import {
   KpiStatsBar,
   FilterBar,
   VideoGrid,
+  VideoGridSkeleton,
   VideoTable,
   VideoModal,
   KeywordSeoOverviewCard,
@@ -150,45 +153,58 @@ export default function YouTubeSeoPage(): React.JSX.Element {
   // Tab 2 (Custom Keyword Research) Input
   const [customKeywordInput, setCustomKeywordInput] = useState<string>('');
   const [copiedRelatedKeyword, setCopiedRelatedKeyword] = useState<string | null>(null);
+  const initialParallelFetchedRef = useRef<boolean>(false);
 
-  // 1. Initial Client Hydration & API Key hydration
+  // 1. Initial Client Hydration & API Key hydration (synchronous, non-blocking)
   useEffect(() => {
     setIsMounted(true);
     dispatch(hydrateAuthThunk());
     dispatch(hydrateApiKeyFromStorage());
   }, [dispatch]);
 
-  // Fetch dynamic settings from MongoDB /api/settings on mount
+  // 2. Parallel Initial Data Fetching (settings, permissions, saved videos, trending keywords, videos)
   useEffect(() => {
+    if (!isMounted || !isHydrated || !isAuthenticated || !user?.uid) return;
+    if (initialParallelFetchedRef.current) return;
+    initialParallelFetchedRef.current = true;
+
     let isSubscribed = true;
-    async function loadSettings() {
-      try {
-        const res = await fetch('/api/settings');
-        if (res.ok) {
-          const data = await res.json();
-          if (isSubscribed) {
-            setSettings({
-              whatsappUrl: data.whatsappUrl || '',
-              telegramUrl: data.telegramUrl || '',
-            });
-          }
+
+    const tasks: Promise<unknown>[] = [
+      fetchAppSettings().then((data) => {
+        if (isSubscribed) {
+          setSettings(data);
         }
-      } catch (err) {
-        console.error('Failed to load settings:', err);
+      }),
+      dispatch(fetchUserPermissionsThunk()),
+      dispatch(fetchSavedVideosThunk()),
+    ];
+
+    if (hasYoutubeAccess) {
+      if (trendingKeywords.length === 0) {
+        tasks.push(dispatch(fetchTrendingKeywordsThunk({ region: activeRegion })));
+      }
+      if (videoState.videos.length === 0) {
+        tasks.push(dispatch(fetchVideosThunk()));
       }
     }
-    loadSettings();
+
+    void Promise.allSettled(tasks);
+
     return () => {
       isSubscribed = false;
     };
-  }, []);
-
-  // 2. Load Saved Videos directly from Database when authenticated user is determined
-  useEffect(() => {
-    if (isMounted && isAuthenticated && user?.uid) {
-      dispatch(fetchSavedVideosThunk());
-    }
-  }, [isMounted, isAuthenticated, user?.uid, dispatch]);
+  }, [
+    isMounted,
+    isHydrated,
+    isAuthenticated,
+    user?.uid,
+    hasYoutubeAccess,
+    trendingKeywords.length,
+    videoState.videos.length,
+    activeRegion,
+    dispatch,
+  ]);
 
   // 2b. Sync Saved Videos in real-time across tabs and modals
   useEffect(() => {
@@ -214,35 +230,33 @@ export default function YouTubeSeoPage(): React.JSX.Element {
   useEffect(() => {
     if (!isAuthenticated || !user) return;
     const heartbeatTimer = setInterval(() => {
-      dispatch(verifySessionThunk());
-    }, 15000);
+      void dispatch(verifySessionThunk());
+    }, 30000);
     return () => clearInterval(heartbeatTimer);
   }, [isAuthenticated, user, dispatch]);
 
-  // 5. Initial Fetch of Live Trending Keywords (when user has active YouTube access)
+  // 5. Auto-fetch real data when switching tabs or when YouTube access activates
   useEffect(() => {
-    if (isAuthenticated && hasYoutubeAccess && trendingKeywords.length === 0) {
-      dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
-    }
-  }, [isAuthenticated, hasYoutubeAccess, trendingKeywords.length, activeRegion, dispatch]);
+    if (!isMounted || !isHydrated || !isAuthenticated || !hasYoutubeAccess) return;
 
-  // 6. Ensure Videos Dataset is Loaded (when user has active YouTube access)
-  useEffect(() => {
-    if (isAuthenticated && hasYoutubeAccess && videoState.videos.length === 0) {
-      dispatch(fetchVideosThunk());
+    if (activeTab === 'trending' && trendingKeywords.length === 0 && !isTrendingLoading) {
+      void dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
+    } else if (activeTab === 'videos' && videoState.videos.length === 0 && !videoState.isLoading) {
+      void dispatch(fetchVideosThunk());
     }
-  }, [isAuthenticated, hasYoutubeAccess, videoState.videos.length, dispatch]);
-
-  // 7. Auto-fetch real data when switching tabs if has YouTube access
-  useEffect(() => {
-    if (!isAuthenticated || !hasYoutubeAccess) return;
-
-    if (activeTab === 'trending' && trendingKeywords.length === 0) {
-      dispatch(fetchTrendingKeywordsThunk({ region: activeRegion }));
-    } else if (activeTab === 'videos' && videoState.videos.length === 0) {
-      dispatch(fetchVideosThunk());
-    }
-  }, [activeTab, isAuthenticated, hasYoutubeAccess, trendingKeywords.length, videoState.videos.length, activeRegion, dispatch]);
+  }, [
+    activeTab,
+    isMounted,
+    isHydrated,
+    isAuthenticated,
+    hasYoutubeAccess,
+    trendingKeywords.length,
+    isTrendingLoading,
+    videoState.videos.length,
+    videoState.isLoading,
+    activeRegion,
+    dispatch,
+  ]);
 
   // Filtered Trending Keywords for Tab 1
   const filteredTrendingKeywords = useMemo(() => {
@@ -388,34 +402,12 @@ export default function YouTubeSeoPage(): React.JSX.Element {
     dispatch(fetchVideosThunk({ customQuery: q, regionCode: videoState.regionCode }));
   };
 
-  // Hydration safety: render matching loading state
-  if (!isMounted || !isHydrated || authLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#070A11] flex items-center justify-center transition-colors">
-        <div className="flex flex-col items-center gap-4 text-cyan-600 dark:text-cyan-400">
-          <Loader2 className="w-9 h-9 animate-spin text-cyan-600 dark:text-cyan-400" />
-          <p className="text-xs font-mono text-slate-600 dark:text-slate-400 tracking-wider">
-            ইউটিউব এসইও স্টুডিও লোড হচ্ছে...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // Route Guard fallback render while redirecting
-  if (!isAuthenticated || !isValidSessionProof(user)) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#070A11] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-rose-500">
-          <p className="text-sm font-semibold">অননুমোদিত অ্যাক্সেস। রিডাইরেক্ট করা হচ্ছে...</p>
-        </div>
-      </div>
-    );
-  }
+  const isAuthReady = isMounted && isHydrated && !authLoading;
+  const isAuthorizedSession = isAuthReady && isAuthenticated && isValidSessionProof(user);
 
   return (
     <div className="min-h-screen bg-slate-100/80 dark:bg-[#070A11] text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-250 overflow-x-hidden">
-      {/* 1. Global Navigation Bar */}
+      {/* 1. Global Navigation Bar rendered immediately */}
       <Navbar onLogout={handleLogout} />
 
       {/* 2. Sub-Header: Title, Access Status & Smooth Horizontal Tab Switcher */}
@@ -518,7 +510,23 @@ export default function YouTubeSeoPage(): React.JSX.Element {
 
       {/* 3. Main Workspace Container */}
       <main className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-8 flex-1 w-full space-y-4 sm:space-y-6">
-        {activeTab === 'ai-content' ? (
+        {!isAuthReady ? (
+          <div className="space-y-4 animate-pulse">
+            <div className="h-32 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60" />
+            <div className="space-y-3">
+              {[1, 2, 3, 4, 5].map((idx) => (
+                <div
+                  key={idx}
+                  className="h-20 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60"
+                />
+              ))}
+            </div>
+          </div>
+        ) : !isAuthorizedSession ? (
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 text-center">
+            <p className="text-sm font-semibold text-rose-500">অননুমোদিত অ্যাক্সেস। রিডাইরেক্ট করা হচ্ছে...</p>
+          </div>
+        ) : activeTab === 'ai-content' ? (
           <AiContentStudio
             initialTopic={aiStudioTopic}
             initialNiche={aiStudioNiche}
@@ -726,8 +734,23 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               </div>
             )}
 
-            {/* Trending Keywords Display: Mobile Cards & Desktop Table */}
-            {filteredTrendingKeywords.length === 0 ? (
+            {/* Trending Keywords Display: Skeleton, Mobile Cards & Desktop Table */}
+            {isTrendingLoading && filteredTrendingKeywords.length === 0 ? (
+              <div className="space-y-3 animate-pulse">
+                {[1, 2, 3, 4, 5, 6].map((idx) => (
+                  <div
+                    key={idx}
+                    className="h-20 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F]/80 p-4 flex items-center justify-between gap-4"
+                  >
+                    <div className="space-y-2 flex-1">
+                      <div className="h-4 w-1/3 rounded bg-slate-200 dark:bg-slate-800" />
+                      <div className="h-3 w-1/4 rounded bg-slate-100 dark:bg-slate-800/70" />
+                    </div>
+                    <div className="h-8 w-28 rounded-xl bg-slate-200 dark:bg-slate-800 shrink-0" />
+                  </div>
+                ))}
+              </div>
+            ) : filteredTrendingKeywords.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] p-8 text-center text-slate-600 dark:text-slate-400">
                 <p className="text-sm font-semibold">কোনো ট্রেন্ডিং কিওয়ার্ড পাওয়া যায়নি</p>
                 <p className="text-xs mt-1">অন্য কোনো ক্যাটাগরি বেছে নিন অথবা সার্চ ফিল্টার পরিবর্তন করুন।</p>
@@ -1676,17 +1699,9 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               onViewModeChange={(vm) => dispatch(setViewMode(vm))}
             />
 
-            {/* Results: Loading, Grid, Table, or Empty State */}
+            {/* Results: Skeleton, Grid, Table, or Empty State */}
             {videoState.isLoading ? (
-              <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-16 text-center space-y-4 shadow-sm dark:shadow-none">
-                <Loader2 className="w-10 h-10 text-cyan-600 dark:text-cyan-400 animate-spin mx-auto" />
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                  রিয়েল ইউটিউব ভিডিও ডেটা ফেচ করা হচ্ছে...
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
-                  ইউটিউব থাম্বনেইল, চ্যানেল ইনফো এবং VPH স্পিড লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন।
-                </p>
-              </div>
+              <VideoGridSkeleton />
             ) : filteredVideos.length === 0 ? (
               <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3 shadow-sm dark:shadow-none">
                 <AlertCircle className="w-12 h-12 text-slate-600 dark:text-slate-400 mx-auto" />

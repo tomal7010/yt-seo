@@ -117,9 +117,22 @@ export async function authenticateServerRequest(req: NextRequest): Promise<Authe
   if (rawToken) {
     try {
       const tokensCollection = await getTokensCollection();
-      const tokenDoc = await tokensCollection.findOne({
-        token: { $regex: new RegExp(`^${escapeRegex(rawToken)}$`, 'i') },
-      });
+      const trimmed = rawToken.trim();
+      const upper = trimmed.toUpperCase();
+      const exactCandidates = trimmed === upper ? [trimmed] : [trimmed, upper];
+      const tokenProjection = { _id: 1, token: 1, userName: 1, user: 1, active: 1, expiresAt: 1 };
+
+      let tokenDoc = await tokensCollection.findOne(
+        { token: { $in: exactCandidates } },
+        { projection: tokenProjection }
+      );
+
+      if (!tokenDoc) {
+        tokenDoc = await tokensCollection.findOne(
+          { token: { $regex: new RegExp(`^${escapeRegex(trimmed)}$`, 'i') } },
+          { projection: tokenProjection }
+        );
+      }
 
       if (tokenDoc && tokenDoc.active === true) {
         const isNotExpired = new Date(tokenDoc.expiresAt) > new Date();

@@ -72,7 +72,7 @@ export const verifyTokenThunk = createAsyncThunk<
 export const verifySessionThunk = createAsyncThunk<
   AuthSessionUser,
   void,
-  { state: { auth: AuthState }; rejectValue: { message: string; expired?: boolean } }
+  { state: { auth: AuthState }; rejectValue: { message: string; expired?: boolean; revoked?: boolean } }
 >('auth/verifySession', async (_, { getState, rejectWithValue }) => {
   const currentUser = getState().auth.user || getStoredSession();
 
@@ -92,6 +92,7 @@ export const verifySessionThunk = createAsyncThunk<
     return rejectWithValue({
       message: result.message || 'Token is invalid or has expired!',
       expired: Boolean(result.expired),
+      revoked: !result.expired,
     });
   }
 
@@ -101,15 +102,21 @@ export const verifySessionThunk = createAsyncThunk<
 });
 
 /**
- * Async Thunk: Hydrate Auth State on Client Mount (Prevents SSR / Client hydration mismatch)
+ * Async Thunk: Hydrate Auth State on Client Mount instantaneously from cryptographic local session.
+ * Never blocks UI behind a slow MongoDB round-trip; runs background verification asynchronously.
  */
 export const hydrateAuthThunk = createAsyncThunk<
   AuthSessionUser | null,
   void,
-  { rejectValue: { message: string; expired?: boolean } }
->('auth/hydrateAuth', async (_, { rejectWithValue }) => {
+  { state: { auth: AuthState }; rejectValue: { message: string; expired?: boolean } }
+>('auth/hydrateAuth', async (_, { getState, dispatch, rejectWithValue }) => {
   if (typeof window === 'undefined') {
     return null;
+  }
+
+  const existing = getState().auth;
+  if (existing.isHydrated && existing.isAuthenticated && isValidSessionProof(existing.user)) {
+    return existing.user;
   }
 
   const session = getStoredSession();
@@ -124,28 +131,16 @@ export const hydrateAuthThunk = createAsyncThunk<
     return rejectWithValue({ message: 'Token is invalid or has expired!', expired: true });
   }
 
-  // Live recalculate days remaining
-  session.daysRemaining = calculateDaysRemaining(session.expiresAt);
+  // Live recalculate days remaining on a shallow copy
+  const hydratedSession: AuthSessionUser = {
+    ...session,
+    daysRemaining: calculateDaysRemaining(session.expiresAt),
+  };
 
-  // Trigger server re-check in background
-  try {
-    const serverCheck = await verifySessionWithServer(session);
-    if (!serverCheck.valid) {
-      clearStoredSession();
-      return rejectWithValue({
-        message: serverCheck.message || 'Token is invalid or has expired!',
-        expired: Boolean(serverCheck.expired),
-      });
-    }
-    if (serverCheck.user) {
-      persistSession(serverCheck.user);
-      return serverCheck.user;
-    }
-  } catch {
-    // Retain valid cryptographic session if network hiccup
-  }
+  // Trigger non-blocking server verification in background
+  void dispatch(verifySessionThunk());
 
-  return session;
+  return hydratedSession;
 });
 
 /**
@@ -160,18 +155,22 @@ export const fetchUserPermissionsThunk = createAsyncThunk<
     allowedApis: string[];
     assignedServices: AssignedServiceInfo[];
   },
-  void,
+  { force?: boolean } | void,
   { state: { auth: AuthState } }
->('auth/fetchUserPermissions', async (_, { getState }) => {
+>('auth/fetchUserPermissions', async (arg, { getState }) => {
   const currentUser = getState().auth.user || getStoredSession();
-  const permissions = await fetchUserPermissions(currentUser);
+  const force = Boolean(arg && typeof arg === 'object' && arg.force);
+  const permissions = await fetchUserPermissions(currentUser, force);
   if (currentUser) {
-    currentUser.hasYoutubeAccess = permissions.hasYoutubeAccess;
-    currentUser.hasGeminiAccess = permissions.hasGeminiAccess;
-    currentUser.assignedApis = permissions.assignedApis;
-    currentUser.allowedApis = permissions.allowedApis;
-    currentUser.assignedServices = permissions.assignedServices;
-    persistSession(currentUser);
+    const updatedSession: AuthSessionUser = {
+      ...currentUser,
+      hasYoutubeAccess: permissions.hasYoutubeAccess,
+      hasGeminiAccess: permissions.hasGeminiAccess,
+      assignedApis: permissions.assignedApis,
+      allowedApis: permissions.allowedApis,
+      assignedServices: permissions.assignedServices,
+    };
+    persistSession(updatedSession);
   }
   return permissions;
 });
@@ -264,7 +263,7 @@ export const authSlice = createSlice({
       state.error = null;
     });
     builder.addCase(verifySessionThunk.rejected, (state, action) => {
-      if (action.payload?.expired) {
+      if (action.payload?.expired || action.payload?.revoked) {
         state.user = null;
         state.isAuthenticated = false;
         state.plan = null;
@@ -281,7 +280,9 @@ export const authSlice = createSlice({
 
     // 3. hydrateAuthThunk
     builder.addCase(hydrateAuthThunk.pending, (state) => {
-      state.loading = true;
+      if (!state.isHydrated) {
+        state.loading = true;
+      }
     });
     builder.addCase(hydrateAuthThunk.fulfilled, (state, action) => {
       state.loading = false;

@@ -8,6 +8,49 @@ import type {
 
 export const SESSION_STORAGE_KEY = 'vidiq_token_auth_session';
 
+export interface UserPermissionsSnapshot {
+  hasYoutubeAccess: boolean;
+  hasGeminiAccess: boolean;
+  activeCount: number;
+  assignedApis: AssignedApiSummary[];
+  allowedApis: string[];
+  assignedServices: AssignedServiceInfo[];
+}
+
+const PERMISSIONS_CACHE_TTL_MS = 15_000;
+let _cachedPermissionsUid: string | null = null;
+let _cachedPermissionsAt = 0;
+let _cachedPermissionsData: UserPermissionsSnapshot | null = null;
+let _inFlightPermissionsUid: string | null = null;
+let _inFlightPermissionsPromise: Promise<UserPermissionsSnapshot> | null = null;
+
+/**
+ * Seeds the in-memory permissions cache from an already-authenticated session response
+ * so immediately mounted components (Navbar, Dashboard) skip redundant /api/user/permissions calls.
+ */
+export function seedUserPermissionsCache(session: AuthSessionUser | null): void {
+  if (!session?.uid) return;
+  const apis = Array.isArray(session.assignedApis) ? session.assignedApis : [];
+  _cachedPermissionsUid = session.uid;
+  _cachedPermissionsAt = Date.now();
+  _cachedPermissionsData = {
+    hasYoutubeAccess: Boolean(session.hasYoutubeAccess),
+    hasGeminiAccess: Boolean(session.hasGeminiAccess),
+    activeCount: apis.length,
+    assignedApis: apis,
+    allowedApis: Array.isArray(session.allowedApis) ? session.allowedApis : [],
+    assignedServices: Array.isArray(session.assignedServices) ? session.assignedServices : [],
+  };
+}
+
+export function clearUserPermissionsCache(): void {
+  _cachedPermissionsUid = null;
+  _cachedPermissionsAt = 0;
+  _cachedPermissionsData = null;
+  _inFlightPermissionsUid = null;
+  _inFlightPermissionsPromise = null;
+}
+
 /**
  * Calculates remaining days until subscription expires.
  */
@@ -159,6 +202,8 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
         assignedServices,
       };
 
+      seedUserPermissionsCache(sessionUser);
+
       return {
         valid: true,
         user: sessionUser,
@@ -265,21 +310,23 @@ export async function verifySessionWithServer(
     };
 
     if (res.ok && data.valid) {
+      const updatedUser: AuthSessionUser = {
+        ...session,
+        plan: data.plan || session.plan,
+        expiresAt: data.expiresAt || session.expiresAt,
+        daysRemaining: typeof data.daysRemaining === 'number'
+          ? data.daysRemaining
+          : calculateDaysRemaining(data.expiresAt || session.expiresAt),
+        hasYoutubeAccess: data.hasYoutubeAccess ?? session.hasYoutubeAccess,
+        hasGeminiAccess: data.hasGeminiAccess ?? session.hasGeminiAccess,
+        assignedApis: data.assignedApis || session.assignedApis || [],
+        allowedApis: data.allowedApis || session.allowedApis,
+        assignedServices: data.assignedServices || session.assignedServices,
+      };
+      seedUserPermissionsCache(updatedUser);
       return {
         valid: true,
-        user: {
-          ...session,
-          plan: data.plan || session.plan,
-          expiresAt: data.expiresAt || session.expiresAt,
-          daysRemaining: typeof data.daysRemaining === 'number'
-            ? data.daysRemaining
-            : calculateDaysRemaining(data.expiresAt || session.expiresAt),
-          hasYoutubeAccess: data.hasYoutubeAccess ?? session.hasYoutubeAccess,
-          hasGeminiAccess: data.hasGeminiAccess ?? session.hasGeminiAccess,
-          assignedApis: data.assignedApis || session.assignedApis || [],
-          allowedApis: data.allowedApis || session.allowedApis,
-          assignedServices: data.assignedServices || session.assignedServices,
-        },
+        user: updatedUser,
       };
     }
 
@@ -360,6 +407,7 @@ export function persistSession(session: AuthSessionUser): void {
  * Completely wipes all authentication tokens and sessions from browser storage.
  */
 export function clearStoredSession(): void {
+  clearUserPermissionsCache();
   try {
     if (typeof window === 'undefined') return;
     localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -372,18 +420,13 @@ export function clearStoredSession(): void {
 }
 
 /**
- * Live queries /api/user/permissions to refresh assignedApis, hasYoutubeAccess, and hasGeminiAccess
+ * Live queries /api/user/permissions to refresh assignedApis, hasYoutubeAccess, and hasGeminiAccess.
+ * Deduplicates simultaneous requests and uses a short TTL cache so Navbar and pages never double-fetch.
  */
 export async function fetchUserPermissions(
-  session: AuthSessionUser | null
-): Promise<{
-  hasYoutubeAccess: boolean;
-  hasGeminiAccess: boolean;
-  activeCount: number;
-  assignedApis: AssignedApiSummary[];
-  allowedApis: string[];
-  assignedServices: AssignedServiceInfo[];
-}> {
+  session: AuthSessionUser | null,
+  forceRefresh = false
+): Promise<UserPermissionsSnapshot> {
   if (!session) {
     return {
       hasYoutubeAccess: false,
@@ -395,40 +438,72 @@ export async function fetchUserPermissions(
     };
   }
 
-  try {
-    const res = await fetch('/api/user/permissions', {
-      headers: {
-        Authorization: `Bearer ${session.sessionProof || session.token}`,
-        'x-session-proof': session.sessionProof || '',
-        'x-auth-token': session.token || '',
-      },
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      if (data.success) {
-        const apis = Array.isArray(data.assignedApis) ? data.assignedApis : [];
-        return {
-          hasYoutubeAccess: Boolean(data.hasYoutubeAccess),
-          hasGeminiAccess: Boolean(data.hasGeminiAccess),
-          activeCount: typeof data.activeCount === 'number' ? data.activeCount : apis.length,
-          assignedApis: apis,
-          allowedApis: Array.isArray(data.allowedApis) ? data.allowedApis : [],
-          assignedServices: Array.isArray(data.assignedServices) ? data.assignedServices : [],
-        };
-      }
-    }
-  } catch {
-    // Silently fall back to cached session permissions on network hiccup
+  const now = Date.now();
+  if (
+    !forceRefresh &&
+    _cachedPermissionsData &&
+    _cachedPermissionsUid === session.uid &&
+    now - _cachedPermissionsAt < PERMISSIONS_CACHE_TTL_MS
+  ) {
+    return _cachedPermissionsData;
   }
 
-  const cachedApis = session.assignedApis || [];
-  return {
-    hasYoutubeAccess: Boolean(session.hasYoutubeAccess),
-    hasGeminiAccess: Boolean(session.hasGeminiAccess),
-    activeCount: cachedApis.length,
-    assignedApis: cachedApis,
-    allowedApis: session.allowedApis || [],
-    assignedServices: session.assignedServices || [],
-  };
+  if (
+    !forceRefresh &&
+    _inFlightPermissionsPromise &&
+    _inFlightPermissionsUid === session.uid
+  ) {
+    return _inFlightPermissionsPromise;
+  }
+
+  _inFlightPermissionsUid = session.uid;
+  _inFlightPermissionsPromise = (async () => {
+    try {
+      const res = await fetch('/api/user/permissions', {
+        headers: {
+          Authorization: `Bearer ${session.sessionProof || session.token}`,
+          'x-session-proof': session.sessionProof || '',
+          'x-auth-token': session.token || '',
+        },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success) {
+          const apis = Array.isArray(data.assignedApis) ? data.assignedApis : [];
+          const snapshot: UserPermissionsSnapshot = {
+            hasYoutubeAccess: Boolean(data.hasYoutubeAccess),
+            hasGeminiAccess: Boolean(data.hasGeminiAccess),
+            activeCount: typeof data.activeCount === 'number' ? data.activeCount : apis.length,
+            assignedApis: apis,
+            allowedApis: Array.isArray(data.allowedApis) ? data.allowedApis : [],
+            assignedServices: Array.isArray(data.assignedServices) ? data.assignedServices : [],
+          };
+          _cachedPermissionsUid = session.uid;
+          _cachedPermissionsAt = Date.now();
+          _cachedPermissionsData = snapshot;
+          return snapshot;
+        }
+      }
+    } catch {
+      // Silently fall back to cached session permissions on network hiccup
+    } finally {
+      if (_inFlightPermissionsUid === session.uid) {
+        _inFlightPermissionsUid = null;
+        _inFlightPermissionsPromise = null;
+      }
+    }
+
+    const cachedApis = session.assignedApis || [];
+    return {
+      hasYoutubeAccess: Boolean(session.hasYoutubeAccess),
+      hasGeminiAccess: Boolean(session.hasGeminiAccess),
+      activeCount: cachedApis.length,
+      assignedApis: cachedApis,
+      allowedApis: session.allowedApis || [],
+      assignedServices: session.assignedServices || [],
+    };
+  })();
+
+  return _inFlightPermissionsPromise;
 }

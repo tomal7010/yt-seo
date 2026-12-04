@@ -3,7 +3,7 @@ import './globals.css';
 import { ReduxProvider } from '@/store/ReduxProvider';
 
 export const metadata: Metadata = {
-  title: 'BBT SEO - Outlier & Viral Video Analytics Dashboard',
+  title: 'BBT SEO TOOL- Outlier & Viral Video Analytics Dashboard',
   description: 'Viral & Outlier Video Intelligence Platform for Content Creators',
   icons: {
     icon: [

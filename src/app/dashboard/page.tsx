@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, Loader2, RefreshCw, ChevronDown, Lock, MessageCircle, Send } from 'lucide-react';
+import { AlertCircle, RefreshCw, ChevronDown, Lock, MessageCircle, Send } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import {
   hydrateAuthThunk,
+  fetchUserPermissionsThunk,
   verifySessionThunk,
   logout,
 } from '@/store/slices/authSlice';
@@ -41,12 +42,14 @@ import {
 import { isValidSessionProof } from '@/services/tokenAuth';
 import { QUICK_TOPICS } from '@/data/topics';
 import { toggleVideoInStorage, getSavedVideoIds, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
+import { fetchAppSettings } from '@/utils/appSettings';
 
 import { Navbar } from '@/components/layout/Navbar';
 import {
   KpiStatsBar,
   FilterBar,
   VideoGrid,
+  VideoGridSkeleton,
   VideoTable,
   VideoModal,
 } from '@/components/dashboard';
@@ -72,47 +75,52 @@ export default function DashboardPage(): React.JSX.Element {
     whatsappUrl: '',
     telegramUrl: '',
   });
+  const initialParallelFetchedRef = useRef<boolean>(false);
 
-  // Fetch dynamic settings from MongoDB /api/settings on mount
-  useEffect(() => {
-    let isSubscribed = true;
-    async function loadSettings() {
-      try {
-        const res = await fetch('/api/settings');
-        if (res.ok) {
-          const data = await res.json();
-          if (isSubscribed) {
-            setSettings({
-              whatsappUrl: data.whatsappUrl || '',
-              telegramUrl: data.telegramUrl || '',
-            });
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load settings:', err);
-      }
-    }
-    loadSettings();
-    return () => {
-      isSubscribed = false;
-    };
-  }, []);
-
-  // 1. Initial Client Hydration
+  // 1. Initial Client Hydration & API Key hydration (synchronous, non-blocking)
   useEffect(() => {
     setIsMounted(true);
     dispatch(hydrateAuthThunk());
     dispatch(hydrateApiKeyFromStorage());
   }, [dispatch]);
 
-  // 2. Load Saved Videos directly from Database when authenticated user is determined
+  // 2. Parallel Initial Data Fetching (settings, permissions, saved videos, viral videos) via Promise.allSettled
   useEffect(() => {
-    if (isMounted && isAuthenticated && user?.uid) {
-      dispatch(fetchSavedVideosThunk());
-    }
-  }, [isMounted, isAuthenticated, user?.uid, dispatch]);
+    if (!isMounted || !isHydrated || !isAuthenticated || !user?.uid) return;
+    if (initialParallelFetchedRef.current) return;
+    initialParallelFetchedRef.current = true;
 
-  // 2b. Sync Saved Videos in real-time across tabs and modals
+    let isSubscribed = true;
+
+    const tasks: Promise<unknown>[] = [
+      fetchAppSettings().then((data) => {
+        if (isSubscribed) {
+          setSettings(data);
+        }
+      }),
+      dispatch(fetchUserPermissionsThunk()),
+      dispatch(fetchSavedVideosThunk()),
+    ];
+
+    if (hasYoutubeAccess && videoState.videos.length === 0) {
+      tasks.push(dispatch(fetchVideosThunk()));
+    }
+
+    void Promise.allSettled(tasks);
+
+    return () => {
+      isSubscribed = false;
+    };
+  }, [isMounted, isHydrated, isAuthenticated, user?.uid, hasYoutubeAccess, videoState.videos.length, dispatch]);
+
+  // 2b. If YouTube access transitions to true after permissions refresh, ensure videos load
+  useEffect(() => {
+    if (isMounted && isHydrated && isAuthenticated && hasYoutubeAccess && videoState.videos.length === 0 && !videoState.isLoading) {
+      void dispatch(fetchVideosThunk());
+    }
+  }, [isMounted, isHydrated, isAuthenticated, hasYoutubeAccess, videoState.videos.length, videoState.isLoading, dispatch]);
+
+  // 2c. Sync Saved Videos in real-time across tabs and modals
   useEffect(() => {
     const handleSavedUpdated = () => {
       dispatch(setSavedVideos(getSavedVideoIds(user?.uid)));
@@ -132,21 +140,12 @@ export default function DashboardPage(): React.JSX.Element {
     }
   }, [isMounted, isHydrated, authLoading, isAuthenticated, user, router]);
 
-  // 4. Initial Real YouTube Videos Load (when authenticated and has YouTube access)
-  useEffect(() => {
-    if (isAuthenticated && hasYoutubeAccess) {
-      if (videoState.videos.length === 0) {
-        dispatch(fetchVideosThunk());
-      }
-    }
-  }, [isAuthenticated, hasYoutubeAccess, videoState.videos.length, dispatch]);
-
-  // 5. Real-Time Token Security Heartbeat: verifies session against MongoDB Atlas periodically
+  // 4. Real-Time Token Security Heartbeat: verifies session against MongoDB Atlas periodically
   useEffect(() => {
     if (!isAuthenticated || !user) return;
     const heartbeatTimer = setInterval(() => {
-      dispatch(verifySessionThunk());
-    }, 15000);
+      void dispatch(verifySessionThunk());
+    }, 30000);
     return () => clearInterval(heartbeatTimer);
   }, [isAuthenticated, user, dispatch]);
 
@@ -181,37 +180,12 @@ export default function DashboardPage(): React.JSX.Element {
     dispatch(fetchVideosThunk({ customQuery: q, regionCode: videoState.regionCode }));
   };
 
-  // Hydration safety: render matching loading state
-  if (!isMounted || !isHydrated || authLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#070A11] flex items-center justify-center transition-colors">
-        <div className="flex flex-col items-center gap-4 text-cyan-600 dark:text-cyan-400">
-          <Loader2 className="w-9 h-9 animate-spin text-cyan-600 dark:text-cyan-400" />
-          <p className="text-xs font-mono text-slate-600 dark:text-slate-400 tracking-wider">
-            ড্যাশবোর্ড নিরাপত্তা যাচাই করা হচ্ছে...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // Route Guard fallback render while redirecting
-  if (!isAuthenticated || !isValidSessionProof(user)) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#070A11] flex items-center justify-center transition-colors">
-        <div className="flex flex-col items-center gap-4 text-cyan-600 dark:text-cyan-400">
-          <Loader2 className="w-9 h-9 animate-spin text-cyan-600 dark:text-cyan-400" />
-          <p className="text-xs font-mono text-slate-600 dark:text-slate-400 tracking-wider">
-            লগইন পেজে রিডাইরেক্ট করা হচ্ছে...
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const isAuthReady = isMounted && isHydrated && !authLoading;
+  const isAuthorizedSession = isAuthReady && isAuthenticated && isValidSessionProof(user);
 
   return (
     <div className="min-h-screen bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950 transition-colors duration-250 overflow-x-hidden">
-      {/* Top Navigation */}
+      {/* Top Navigation rendered immediately */}
       <Navbar
         savedCount={videoState.savedVideos.length}
         showSavedOnly={videoState.showSavedOnly}
@@ -221,7 +195,26 @@ export default function DashboardPage(): React.JSX.Element {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-20 sm:pt-24 pb-6 sm:pb-8 space-y-4 sm:space-y-6">
-        {!hasYoutubeAccess ? (
+        {!isAuthReady ? (
+          <div className="space-y-5 animate-pulse">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {[1, 2, 3, 4].map((idx) => (
+                <div
+                  key={idx}
+                  className="h-24 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800"
+                />
+              ))}
+            </div>
+            <div className="h-28 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800" />
+            <VideoGridSkeleton />
+          </div>
+        ) : !isAuthorizedSession ? (
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 text-center">
+            <p className="text-xs font-mono text-slate-600 dark:text-slate-400 tracking-wider">
+              লগইন পেজে রিডাইরেক্ট করা হচ্ছে...
+            </p>
+          </div>
+        ) : !hasYoutubeAccess ? (
           <div className="rounded-3xl border border-amber-500/30 bg-white dark:bg-[#0E131F] p-8 sm:p-12 text-center shadow-xl space-y-4 animate-fadeIn">
             <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 mx-auto">
               <Lock className="w-8 h-8 text-amber-500" />
@@ -322,17 +315,9 @@ export default function DashboardPage(): React.JSX.Element {
               onViewModeChange={(vm) => dispatch(setViewMode(vm))}
             />
 
-            {/* Results: Loading, Grid, Table, or Empty State */}
+            {/* Results: Skeleton, Grid, Table, or Empty State */}
             {videoState.isLoading ? (
-              <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-16 text-center space-y-4 shadow-sm dark:shadow-none">
-                <Loader2 className="w-10 h-10 text-cyan-600 dark:text-cyan-400 animate-spin mx-auto" />
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                  রিয়েল ইউটিউব ভিডিও ডেটা ফেচ করা হচ্ছে...
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
-                  ইউটিউব থাম্বনেইল, চ্যানেল ইনফো এবং VPH স্পিড লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন।
-                </p>
-              </div>
+              <VideoGridSkeleton />
             ) : filteredVideos.length === 0 ? (
               <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3 shadow-sm dark:shadow-none">
                 <AlertCircle className="w-12 h-12 text-slate-600 dark:text-slate-400 mx-auto" />
@@ -409,6 +394,9 @@ export default function DashboardPage(): React.JSX.Element {
           onClose={() => dispatch(setSelectedVideo(null))}
         />
       )}
+
+      {/*Footer*/}
+      
     </div>
   );
 }

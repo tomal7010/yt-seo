@@ -112,9 +112,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
 
       if (verifyTokenThunk.fulfilled.match(resultAction)) {
         setIsSuccess(true);
-        setTimeout(() => {
-          onSuccess();
-        }, 400);
+        onSuccess();
       } else if (verifyTokenThunk.rejected.match(resultAction)) {
         const payload = resultAction.payload;
         if (payload?.expired) {

@@ -44,40 +44,46 @@ export interface FetchPlansResponse {
 export const fetchSubscriptionPlans = createAsyncThunk<
   FetchPlansResponse,
   void,
-  { rejectValue: string }
->('plan/fetchSubscriptionPlans', async (_, { rejectWithValue }) => {
-  try {
-    const response = await fetch('/api/plans', {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      cache: 'no-store',
-    });
+  { state: { plan: PlanState }; rejectValue: string }
+>(
+  'plan/fetchSubscriptionPlans',
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await fetch('/api/plans', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        cache: 'no-store',
+      });
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => null);
-      return rejectWithValue(
-        errorData?.error || `Server responded with status ${response.status}`
-      );
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        return rejectWithValue(
+          errorData?.error || `Server responded with status ${response.status}`
+        );
+      }
+
+      const data = await response.json();
+      let plans: PlanDetails[] = [];
+      if (data && Array.isArray(data.plans)) {
+        plans = data.plans as PlanDetails[];
+      } else if (Array.isArray(data)) {
+        plans = data as PlanDetails[];
+      }
+
+      const ctaConfig = data?.ctaConfig as Partial<SubscriptionCtaConfig> | undefined;
+      return { plans, ctaConfig };
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Network error fetching subscription plans';
+      return rejectWithValue(message);
     }
-
-    const data = await response.json();
-    let plans: PlanDetails[] = [];
-    if (data && Array.isArray(data.plans)) {
-      plans = data.plans as PlanDetails[];
-    } else if (Array.isArray(data)) {
-      plans = data as PlanDetails[];
-    }
-
-    const ctaConfig = data?.ctaConfig as Partial<SubscriptionCtaConfig> | undefined;
-    return { plans, ctaConfig };
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : 'Network error fetching subscription plans';
-    return rejectWithValue(message);
+  },
+  {
+    condition: (_, { getState }) => !getState().plan.loading,
   }
-});
+);
 
 export const planSlice = createSlice({
   name: 'plan',

@@ -7,7 +7,9 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const db = await getDatabase();
-    const doc = await db.collection<SubscriptionCtaConfigDocument>('settings').findOne({});
+    const doc = await db
+      .collection<SubscriptionCtaConfigDocument>('settings')
+      .findOne({}, { projection: { _id: 0, whatsappUrl: 1, telegramUrl: 1 } });
 
     return NextResponse.json(
       {

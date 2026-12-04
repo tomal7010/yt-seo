@@ -3,6 +3,7 @@ import { MongoClient, type Db, type Collection, type ObjectId } from 'mongodb';
 export interface TokenDocument {
   _id?: ObjectId | string | unknown;
   token: string;
+  tokenHash?: string;
   userName?: string;
   user?: string;
   plan?: string;
@@ -58,7 +59,14 @@ export interface SubscriptionCtaConfigDocument {
 declare global {
   // eslint-disable-next-line no-var
   var _mongoClientPromise: Promise<MongoClient> | undefined;
+  // eslint-disable-next-line no-var
+  var _mongoIndexesPromise: Promise<void> | undefined;
 }
+
+const globalForMongo = globalThis as typeof globalThis & {
+  _mongoClientPromise?: Promise<MongoClient>;
+  _mongoIndexesPromise?: Promise<void>;
+};
 
 function getClientPromise(): Promise<MongoClient> {
   const uri = process.env.MONGODB_URI;
@@ -66,31 +74,47 @@ function getClientPromise(): Promise<MongoClient> {
     throw new Error('Please define the MONGODB_URI environment variable inside .env');
   }
 
-  if (process.env.NODE_ENV === 'development') {
-    if (!global._mongoClientPromise) {
-      const client = new MongoClient(uri, {
-        maxPoolSize: 10,
-        serverSelectionTimeoutMS: 5000,
-      });
-      global._mongoClientPromise = client.connect();
-    }
-    return global._mongoClientPromise;
-  }
-
-  if (!global._mongoClientPromise) {
+  if (!globalForMongo._mongoClientPromise) {
     const client = new MongoClient(uri, {
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 5000,
     });
-    global._mongoClientPromise = client.connect();
+    globalForMongo._mongoClientPromise = client.connect().catch((err) => {
+      globalForMongo._mongoClientPromise = undefined;
+      throw err;
+    });
   }
-  return global._mongoClientPromise;
+
+  return globalForMongo._mongoClientPromise;
+}
+
+function ensureCoreIndexesOnce(db: Db): Promise<void> {
+  if (!globalForMongo._mongoIndexesPromise) {
+    globalForMongo._mongoIndexesPromise = Promise.allSettled([
+      db.collection('tokens').createIndex({ token: 1 }, { unique: true }),
+      db.collection('tokens').createIndex({ tokenHash: 1 }),
+      db.collection('tokens').createIndex({ active: 1 }),
+      db.collection('user_api_access').createIndex({ userId: 1 }),
+      db.collection('user_api_assignments').createIndex({ userId: 1 }),
+      db.collection('api_integrations').createIndex({ isActive: 1 }),
+      db.collection('api_integrations').createIndex({ id: 1 }),
+      db.collection('api_integrations').createIndex({ provider: 1 }),
+      db.collection('settings').createIndex({ key: 1 }),
+      db.collection('plans').createIndex({ active: 1, order: 1, days: 1 }),
+      db.collection('saved_videos').createIndex({ userId: 1, videoId: 1 }, { unique: true }),
+      db.collection('saved_videos').createIndex({ userId: 1, createdAt: -1 }),
+    ]).then(() => undefined);
+  }
+  return globalForMongo._mongoIndexesPromise;
 }
 
 export async function getDatabase(): Promise<Db> {
   const client = await getClientPromise();
   const dbName = process.env.MONGODB_DB_NAME || 'yt_seo';
-  return client.db(dbName);
+  const db = client.db(dbName);
+  // Warm indexes once per serverless container without blocking the hot path
+  void ensureCoreIndexesOnce(db);
+  return db;
 }
 
 export async function getTokensCollection(): Promise<Collection<TokenDocument>> {
@@ -131,23 +155,10 @@ export interface SavedVideoDocument {
   updatedAt?: Date | string;
 }
 
-let _savedVideosIndexesInitialized = false;
-
 export async function getSavedVideosCollection(): Promise<Collection<SavedVideoDocument>> {
   const db = await getDatabase();
   const collection = db.collection<SavedVideoDocument>('saved_videos');
-
-  // Ensure unique index for (userId, videoId) and index for createdAt
-  if (!_savedVideosIndexesInitialized) {
-    try {
-      await collection.createIndex({ userId: 1, videoId: 1 }, { unique: true });
-      await collection.createIndex({ userId: 1, createdAt: -1 });
-      _savedVideosIndexesInitialized = true;
-    } catch {
-      _savedVideosIndexesInitialized = true;
-    }
-  }
-
+  await ensureCoreIndexesOnce(db);
   return collection;
 }
 

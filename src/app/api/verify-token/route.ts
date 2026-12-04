@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'node:crypto';
-import { getTokensCollection, type TokenDocument } from '@/lib/mongodb';
-import { getUserAssignedApis, getUserAllowedApis } from '@/lib/apiAccess';
+import type { TokenDocument } from '@/lib/mongodb';
+import {
+  getUserAssignedApis,
+  buildUserAllowedApis,
+  findTokenByRaw,
+  findTokenByHash,
+  backfillTokenHash,
+} from '@/lib/apiAccess';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,10 +35,6 @@ function maskToken(token: string): string {
 
 function hashToken(token: string): string {
   return crypto.createHash('sha256').update(token.trim().toUpperCase()).digest('hex');
-}
-
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 interface SessionPayload {
@@ -116,16 +118,12 @@ export async function POST(req: NextRequest) {
     const action = body.action || '';
     const sessionProof = body.sessionProof || '';
 
-    const collection = await getTokensCollection();
-
     // 1. Session verification & heartbeat check
     if (action === 'verify_session' || (!rawInput && sessionProof)) {
       let matchedDoc: TokenDocument | null = null;
 
       if (rawInput) {
-        matchedDoc = await collection.findOne({
-          token: { $regex: new RegExp(`^${escapeRegex(rawInput)}$`, 'i') },
-        });
+        matchedDoc = await findTokenByRaw(rawInput);
       } else if (sessionProof) {
         const proofResult = verifySessionProof(sessionProof);
         if (!proofResult.valid || !proofResult.payload) {
@@ -140,10 +138,7 @@ export async function POST(req: NextRequest) {
           );
         }
 
-        const allTokens = await collection.find({}).toArray();
-        matchedDoc = allTokens.find(
-          (t) => hashToken(t.token) === proofResult.payload!.tokenHash
-        ) || null;
+        matchedDoc = await findTokenByHash(proofResult.payload.tokenHash);
       }
 
       if (!matchedDoc) {
@@ -189,7 +184,7 @@ export async function POST(req: NextRequest) {
       const plan = matchedDoc.plan || 'Monthly Pro';
 
       const assigned = await getUserAssignedApis(matchedDoc);
-      const allowed = await getUserAllowedApis(matchedDoc);
+      const allowed = buildUserAllowedApis(assigned);
 
       return NextResponse.json(
         {
@@ -245,10 +240,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Query MongoDB for token (case-insensitive regex match)
-    const tokenDoc = await collection.findOne({
-      token: { $regex: new RegExp(`^${escapeRegex(rawInput)}$`, 'i') },
-    });
+    // Query MongoDB for token using indexed exact match first, regex fallback
+    const tokenDoc = await findTokenByRaw(rawInput);
 
     // Check if token exists in MongoDB
     if (!tokenDoc) {
@@ -315,8 +308,11 @@ export async function POST(req: NextRequest) {
 
     const sessionSignature = createSignedSessionProof(payload);
 
+    // Backfill tokenHash asynchronously for fast future sessionProof lookups
+    backfillTokenHash(tokenDoc, tokenHash);
+
     const assigned = await getUserAssignedApis(tokenDoc);
-    const allowed = await getUserAllowedApis(tokenDoc);
+    const allowed = buildUserAllowedApis(assigned);
 
     const sessionUser = {
       user: userName,

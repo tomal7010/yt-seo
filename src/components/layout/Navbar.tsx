@@ -70,26 +70,33 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const [isServicesOpen, setIsServicesOpen] = useState<boolean>(false);
 
-  // Refresh user permissions from database on mount / session change / window focus
+  // Prefetch sibling dashboard routes for instant navigation
+  useEffect(() => {
+    router.prefetch('/dashboard');
+    router.prefetch('/youtube-seo');
+  }, [router]);
+
+  // Refresh user permissions from database on mount (deduped via cache) & window focus
   useEffect(() => {
     if (!user?.sessionProof && !user?.token) return;
 
-    const refreshPermissions = () => {
-      dispatch(fetchUserPermissionsThunk());
+    // Initial mount uses shared deduplicated cache (no extra network call right after login)
+    void dispatch(fetchUserPermissionsThunk());
+
+    const refreshOnFocus = () => {
+      void dispatch(fetchUserPermissionsThunk());
     };
 
-    refreshPermissions();
-
-    window.addEventListener('focus', refreshPermissions);
+    window.addEventListener('focus', refreshOnFocus);
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') {
-        refreshPermissions();
+        refreshOnFocus();
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      window.removeEventListener('focus', refreshPermissions);
+      window.removeEventListener('focus', refreshOnFocus);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [user?.sessionProof, user?.token, dispatch]);
@@ -128,33 +135,40 @@ export const Navbar: React.FC<NavbarProps> = ({
     setIsMounted(true);
   }, []);
 
-  // Sync Saved Videos count in real-time across tabs and modals
+  // Sync Saved Videos count & subscription plans in parallel on mount
   useEffect(() => {
     const syncCount = () => {
       setLiveSavedCount(getSavedVideos(user?.uid).length);
     };
 
+    const tasks: Promise<unknown>[] = [];
     if (user?.uid) {
-      fetchSavedVideos(false, user.uid).then((items) => {
-        setLiveSavedCount(items.length);
-      }).catch(() => {
-        syncCount();
-      });
+      tasks.push(
+        fetchSavedVideos(false, user.uid)
+          .then((items) => {
+            setLiveSavedCount(items.length);
+          })
+          .catch(() => {
+            syncCount();
+          })
+      );
     } else {
       syncCount();
+    }
+
+    if (dynamicPlans.length === 0) {
+      tasks.push(dispatch(fetchSubscriptionPlans()));
+    }
+
+    if (tasks.length > 0) {
+      void Promise.allSettled(tasks);
     }
 
     window.addEventListener(SAVED_VIDEOS_EVENT, syncCount);
     return () => {
       window.removeEventListener(SAVED_VIDEOS_EVENT, syncCount);
     };
-  }, [user?.uid]);
-
-  useEffect(() => {
-    if (dynamicPlans.length === 0) {
-      dispatch(fetchSubscriptionPlans());
-    }
-  }, [dispatch, dynamicPlans.length]);
+  }, [user?.uid, dispatch, dynamicPlans.length]);
 
   // Outside click & Escape key listener for profile dropdown
   useEffect(() => {

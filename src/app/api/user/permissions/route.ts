@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getUserAssignedApis, getUserAllowedApis } from '@/lib/apiAccess';
+import { getUserAssignedApis, buildUserAllowedApis } from '@/lib/apiAccess';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const allowed = await getUserAllowedApis(req);
+    const allowed = buildUserAllowedApis(assigned);
 
     return NextResponse.json(
       {

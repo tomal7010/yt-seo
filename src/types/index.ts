@@ -253,4 +253,10 @@ export interface KeywordResearchApiResponse {
 // ==========================================
 export * from './aiContent';
 
+// ==========================================
+// Movie Hub Types
+// ==========================================
+export * from './movie';
+
+
 

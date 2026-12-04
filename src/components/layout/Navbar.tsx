@@ -15,6 +15,8 @@ import {
   Sun,
   Moon,
   ChevronDown,
+  Film,
+  LayoutDashboard,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleTheme } from '@/store/slices/themeSlice';
@@ -74,6 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   useEffect(() => {
     router.prefetch('/dashboard');
     router.prefetch('/youtube-seo');
+    router.prefetch('/movie');
   }, [router]);
 
   // Refresh user permissions from database on mount (deduped via cache) & window focus
@@ -276,7 +279,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 >
                   <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                   <span>
-                    Services: <strong className="font-bold text-cyan-700 dark:text-cyan-400">{assignedApis.length} Actives</strong>
+                    <strong className="font-bold text-cyan-700 dark:text-cyan-400">{assignedApis.length}</strong>
                   </span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${
@@ -478,72 +481,122 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                   </div>
 
-                  {/* Dedicated Navigation Item: YouTube SEO or Viral Video Radar */}
-                  {pathname === '/youtube-seo' ? (
-                    <div className="px-3 sm:px-3.5 mb-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsDropdownOpen(false);
-                          router.push('/dashboard');
-                        }}
-                        className="w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer bg-linear-to-r from-cyan-500/10 via-blue-500/10 to-indigo-500/10 hover:from-cyan-500/20 hover:to-blue-500/20 border-cyan-500/30 text-slate-900 dark:text-white"
-                        title="ভাইরাল ভিডিও রাডার ড্যাশবোর্ডে ফিরে যান"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 bg-linear-to-br from-cyan-500 to-blue-600 text-white shadow-xs">
-                            <Flame className="w-3.5 h-3.5 text-white" />
+                  {/* Navigation Items: Dashboard, YouTube SEO, Movie Hub */}
+                  <div className="px-3 sm:px-3.5 space-y-1.5 mb-2">
+                    {[
+                      {
+                        href: '/dashboard',
+                        label: 'Dashboard',
+                        badge: '',
+                        badgeClass: '',
+                        subtitle: 'সকল ফিচার ওভারভিউ',
+                        titleAttr: 'ড্যাশবোর্ড হোম খুলুন',
+                        Icon: LayoutDashboard,
+                        isActive: pathname === '/dashboard',
+                      },
+                      {
+                        href: '/youtube-seo',
+                        label: 'YouTube SEO',
+                        badge: 'PRO',
+                        badgeClass:
+                          'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950',
+                        subtitle: 'কীওয়ার্ড রাডার, ট্যাগ ও টাইটেল চেকার',
+                        titleAttr: 'ইউটিউব এসইও টুলস ও কিওয়ার্ড রাডার খুলুন',
+                        Icon: Sparkles,
+                        isActive:
+                          pathname === '/youtube-seo' ||
+                          Boolean(pathname?.startsWith('/youtube-seo/')),
+                      },
+                      {
+                        href: '/movie',
+                        label: 'Movie Hub',
+                        badge: 'HD',
+                        badgeClass:
+                          'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950',
+                        subtitle: 'মুভি স্ট্রিমিং ও ডাউনলোড',
+                        titleAttr: 'মুভি ও ভিডিও লাইব্রেরি খুলুন',
+                        Icon: Film,
+                        isActive:
+                          pathname === '/movie' ||
+                          Boolean(pathname?.startsWith('/movie/')),
+                      },
+                    ].map((item) => {
+                      const ItemIcon = item.Icon;
+                      return (
+                        <button
+                          key={item.href}
+                          type="button"
+                          onClick={() => {
+                            setIsDropdownOpen(false);
+                            router.push(item.href);
+                          }}
+                          title={item.titleAttr}
+                          className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all cursor-pointer ${
+                            item.isActive
+                              ? 'bg-cyan-500/15 text-cyan-700 border-cyan-500/30 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-400/30 font-semibold'
+                              : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-900/60 dark:hover:bg-slate-800/70 dark:text-slate-200 dark:border-slate-800 font-medium'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div
+                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${
+                                item.isActive
+                                  ? 'bg-cyan-500/20 text-cyan-700 border-cyan-500/30 dark:bg-cyan-400/20 dark:text-cyan-300 dark:border-cyan-400/30'
+                                  : 'bg-slate-100 text-slate-600 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700/80'
+                              }`}
+                            >
+                              <ItemIcon className="w-3.5 h-3.5" />
+                            </div>
+                            <div className="text-left min-w-0">
+                              <p
+                                className={`leading-tight flex items-center gap-1.5 ${
+                                  item.isActive
+                                    ? 'font-bold text-cyan-800 dark:text-cyan-200'
+                                    : 'font-semibold text-slate-800 dark:text-slate-100'
+                                }`}
+                              >
+                                <span className="truncate">{item.label}</span>
+                                {item.badge && (
+                                  <span
+                                    className={`px-1.5 py-0.2 rounded text-[9px] font-black shrink-0 ${item.badgeClass}`}
+                                  >
+                                    {item.badge}
+                                  </span>
+                                )}
+                              </p>
+                              <p
+                                className={`text-[10px] truncate ${
+                                  item.isActive
+                                    ? 'text-cyan-700/80 dark:text-cyan-300/80'
+                                    : 'text-slate-500 dark:text-slate-400'
+                                }`}
+                              >
+                                {item.subtitle}
+                              </p>
+                            </div>
                           </div>
-                          <div className="text-left">
-                            <p className="leading-tight font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                              <span>Viral Video Radar</span>
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950">
-                                DASHBOARD
-                              </span>
-                            </p>
-                            <p className="text-[10px] text-slate-600 dark:text-slate-400">
-                              আউটলায়ার ও ভিপিএইচ ড্যাশবোর্ড
-                            </p>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {item.isActive && (
+                              <span
+                                className="w-2 h-2 rounded-full bg-cyan-600 dark:bg-cyan-400"
+                                aria-label="Active page"
+                              />
+                            )}
+                            <span
+                              className={`text-xs font-mono font-bold ${
+                                item.isActive
+                                  ? 'text-cyan-700 dark:text-cyan-300'
+                                  : 'text-slate-400 dark:text-slate-500'
+                              }`}
+                            >
+                              →
+                            </span>
                           </div>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-cyan-700 dark:text-cyan-400">→</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="px-3 sm:px-3.5 mb-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsDropdownOpen(false);
-                          router.push('/youtube-seo');
-                        }}
-                        className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
-                          pathname === '/youtube-seo'
-                            ? 'bg-cyan-500/15 hover:bg-cyan-500/20 border-cyan-500/40 text-cyan-800 dark:text-cyan-300'
-                            : 'bg-linear-to-r from-amber-500/10 via-rose-500/10 to-cyan-500/10 hover:from-amber-500/20 hover:to-cyan-500/20 border-amber-500/30 text-slate-900 dark:text-white'
-                        }`}
-                        title="ইউটিউব এসইও টুলস ও কিওয়ার্ড রাডার খুলুন"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 bg-linear-to-br from-amber-500 to-rose-500 text-white shadow-xs">
-                            <Sparkles className="w-3.5 h-3.5 text-white" />
-                          </div>
-                          <div className="text-left">
-                            <p className="leading-tight font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                              <span>YouTube SEO</span>
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950">
-                                PRO
-                              </span>
-                            </p>
-                            <p className="text-[10px] text-slate-600 dark:text-slate-400">
-                              কীওয়ার্ড রাডার, ট্যাগ ও টাইটেল চেকার
-                            </p>
-                          </div>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-cyan-700 dark:text-cyan-400">→</span>
-                      </button>
-                    </div>
-                  )}
+                        </button>
+                      );
+                    })}
+                  </div>
 
                   {/* D. Saved Videos Button */}
                   <div className="px-3 sm:px-3.5 mb-3">
@@ -554,47 +607,67 @@ export const Navbar: React.FC<NavbarProps> = ({
                         setIsSavedModalOpen(true);
                         if (onToggleSaved) onToggleSaved();
                       }}
-                      className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                      className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all cursor-pointer ${
                         showSavedOnly || isSavedModalOpen
-                          ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100/80 dark:bg-amber-500/15 dark:hover:bg-amber-500/20 dark:border-amber-500/40 dark:text-amber-300'
-                          : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200 dark:bg-slate-900/80 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-slate-300'
+                          ? 'bg-cyan-500/15 text-cyan-700 border-cyan-500/30 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-400/30 font-semibold'
+                          : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-900/60 dark:hover:bg-slate-800/70 dark:text-slate-200 dark:border-slate-800 font-medium'
                       }`}
                       title={`Saved Videos (${displaySavedCount})`}
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <div
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${
                             showSavedOnly || isSavedModalOpen
-                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-400'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-400'
+                              ? 'bg-cyan-500/20 text-cyan-700 border-cyan-500/30 dark:bg-cyan-400/20 dark:text-cyan-300 dark:border-cyan-400/30'
+                              : 'bg-slate-100 text-slate-600 border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700/80'
                           }`}
                         >
                           <Bookmark
                             className={`w-3.5 h-3.5 ${
                               showSavedOnly || isSavedModalOpen
-                                ? 'fill-amber-600 text-amber-600 dark:fill-amber-400 dark:text-amber-400'
+                                ? 'fill-cyan-600 text-cyan-700 dark:fill-cyan-400 dark:text-cyan-300'
                                 : ''
                             }`}
                           />
                         </div>
-                        <div className="text-left">
-                          <p className="leading-tight font-bold text-slate-900 dark:text-white">
+                        <div className="text-left min-w-0">
+                          <p
+                            className={`leading-tight ${
+                              showSavedOnly || isSavedModalOpen
+                                ? 'font-bold text-cyan-800 dark:text-cyan-200'
+                                : 'font-semibold text-slate-800 dark:text-slate-100'
+                            }`}
+                          >
                             Saved Videos
                           </p>
-                          <p className="text-[10px] text-slate-600 dark:text-slate-400">
+                          <p
+                            className={`text-[10px] truncate ${
+                              showSavedOnly || isSavedModalOpen
+                                ? 'text-cyan-700/80 dark:text-cyan-300/80'
+                                : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
                             View bookmarked items
                           </p>
                         </div>
                       </div>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none ${
-                          showSavedOnly || isSavedModalOpen
-                            ? 'bg-amber-100 text-amber-900 border border-amber-200 dark:bg-amber-400/30 dark:text-amber-200'
-                            : 'bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
-                        }`}
-                      >
-                        Saved {displaySavedCount}
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {(showSavedOnly || isSavedModalOpen) && (
+                          <span
+                            className="w-2 h-2 rounded-full bg-cyan-600 dark:bg-cyan-400"
+                            aria-label="Active view"
+                          />
+                        )}
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none ${
+                            showSavedOnly || isSavedModalOpen
+                              ? 'bg-cyan-500/20 text-cyan-800 border border-cyan-500/30 dark:bg-cyan-400/20 dark:text-cyan-200'
+                              : 'bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'
+                          }`}
+                        >
+                          Saved {displaySavedCount}
+                        </span>
+                      </div>
                     </button>
                   </div>
 

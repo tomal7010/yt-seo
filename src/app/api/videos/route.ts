@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
           { status: 200, headers: corsHeaders }
         );
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'ভিডিও লোড করতে সমস্যা হয়েছে।';
+        const msg = err instanceof Error ? err.message : 'Failed to load video.';
         return NextResponse.json(
           {
             success: false,

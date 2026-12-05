@@ -242,7 +242,7 @@ export const authSlice = createSlice({
       state.assignedApis = [];
       state.allowedApis = [];
       state.assignedServices = [];
-      state.error = action.payload?.message || 'টোকেন যাচাইকরণ ব্যর্থ হয়েছে।';
+      state.error = action.payload?.message || 'Token verification failed.';
       if (action.payload?.expired) {
         state.expiredNotice = action.payload.message;
       }

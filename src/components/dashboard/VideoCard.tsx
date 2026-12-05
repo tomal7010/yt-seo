@@ -134,7 +134,7 @@ export const VideoCard: React.FC<VideoCardProps> = ({
       <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950/40 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px]">
         <span className="text-cyan-700 dark:text-cyan-400 font-bold">#{video.category}</span>
         <span className="text-slate-600 group-hover:text-cyan-700 dark:text-slate-400 dark:group-hover:text-cyan-400 flex items-center gap-0.5 font-semibold transition-colors">
-          বিস্তারিত দেখুন <ChevronRight className="w-3.5 h-3.5" />
+          View Details <ChevronRight className="w-3.5 h-3.5" />
         </span>
       </div>
     </div>

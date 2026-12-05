@@ -57,7 +57,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
               {video.title}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-              চ্যানেল: <strong className="text-slate-800 dark:text-slate-200">{video.channelName}</strong>
+              Channel: <strong className="text-slate-800 dark:text-slate-200">{video.channelName}</strong>
             </p>
           </div>
           <button
@@ -111,7 +111,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
               rel="noopener noreferrer"
               className="flex-1 min-h-[40px] py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-600 dark:text-red-300 font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <ExternalLink className="w-4 h-4" /> YouTube এ সরাসরি দেখুন
+              <ExternalLink className="w-4 h-4" /> Watch on YouTube
             </a>
 
             <a
@@ -121,7 +121,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
               download={`${video.id}-thumbnail.jpg`}
               className="min-h-[40px] py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <ImageIcon className="w-4 h-4 text-cyan-600 dark:text-cyan-400" /> থাম্বনেইল
+              <ImageIcon className="w-4 h-4 text-cyan-600 dark:text-cyan-400" /> Thumbnail
             </a>
           </div>
         </div>
@@ -169,25 +169,25 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
         {/* Channel Outlier Comparison Formula Box */}
         <div className="bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
           <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-800 dark:text-slate-300">
-            চ্যানেল বনাম ভিডিও পারফরম্যান্স
+            Channel vs. Video Performance
           </h4>
           <div className="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 leading-relaxed">
             <div className="flex justify-between">
-              <span>চ্যানেল সাবস্ক্রাইবার:</span>
+              <span>Channel Subscribers:</span>
               <span className="text-slate-900 dark:text-white font-mono font-medium">
                 {formatNumber(video.channelSubs)}
               </span>
             </div>
             <div className="flex justify-between">
-              <span>চ্যানেলের গড় ভিউ (Average Views):</span>
+              <span>Channel Average Views:</span>
               <span className="text-slate-900 dark:text-white font-mono font-medium">
                 ~{formatNumber(video.channelAvgViews)}
               </span>
             </div>
             <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-800">
-              <span className="text-emerald-700 dark:text-emerald-400 font-bold">আউটলায়ার রেশিও:</span>
+              <span className="text-emerald-700 dark:text-emerald-400 font-bold">Outlier Ratio:</span>
               <span className="text-emerald-700 dark:text-emerald-400 font-mono font-bold">
-                {video.outlierScore}x বেশি ভিউ
+                {video.outlierScore}x More Views
               </span>
             </div>
           </div>
@@ -197,7 +197,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
         <div className="bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" /> রিয়েল SEO ট্যাগ ({video.tags.length})
+              <Sparkles className="w-3.5 h-3.5" /> Real SEO Tags ({video.tags.length})
             </h4>
             <button
               onClick={() => handleCopy(video.tags.join(', '), 'all_tags')}
@@ -206,12 +206,12 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
               {copiedText === 'all_tags' ? (
                 <>
                   <Check className="w-3 h-3 text-emerald-500 dark:text-emerald-400" />
-                  <span className="text-emerald-600 dark:text-emerald-400">কপি হয়েছে!</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">Copied!</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3 h-3" />
-                  <span>সব ট্যাগ কপি</span>
+                  <span>Copy All Tags</span>
                 </>
               )}
             </button>
@@ -223,7 +223,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
                 key={idx}
                 onClick={() => handleCopy(tag, `tag_${idx}`)}
                 className="px-2.5 py-1 rounded-lg text-xs bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-300 hover:border-cyan-500/40 hover:text-cyan-700 dark:hover:text-cyan-300 cursor-pointer transition-colors flex items-center gap-1 font-medium"
-                title="ক্লিক করে ট্যাগ কপি করুন"
+                title="Click to copy tag"
               >
                 <span>#{tag}</span>
                 {copiedText === `tag_${idx}` && (
@@ -238,7 +238,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
         <div className="bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-300">
-              টাইটেল টেমপ্লেট
+              Title Template
             </h4>
             <button
               onClick={() => handleCopy(video.title, 'title')}
@@ -249,7 +249,7 @@ export const VideoModal: React.FC<VideoModalProps> = ({ video, onClose }) => {
               ) : (
                 <Copy className="w-3 h-3" />
               )}
-              <span>{copiedText === 'title' ? 'কপি হয়েছে' : 'টাইটেল কপি'}</span>
+              <span>{copiedText === 'title' ? 'Copied' : 'Copy Title'}</span>
             </button>
           </div>
           <p className="text-xs text-slate-800 dark:text-slate-300 font-mono bg-white dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800/80 leading-relaxed">

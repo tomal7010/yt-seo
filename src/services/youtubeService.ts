@@ -175,7 +175,7 @@ export async function validateYouTubeApiKey(
 ): Promise<{ valid: boolean; error?: string }> {
   const key = apiKey.trim();
   if (!key) {
-    return { valid: false, error: 'অনুগ্রহ করে একটি BBT Secret YT Code প্রদান করুন।' };
+    return { valid: false, error: 'Please provide a BBT Secret YT Code.' };
   }
 
   try {
@@ -193,13 +193,13 @@ export async function validateYouTubeApiKey(
         rawError.toLowerCase().includes('api key not valid') ||
         rawError.toLowerCase().includes('keyinvalid')
       ) {
-        errorMsg = 'YouTube API Key টি সঠিক নয় (Invalid API Key)। অনুগ্রহ করে Google Cloud Console থেকে সঠিক কী দিন।';
+        errorMsg = 'Invalid YouTube API Key. Please provide a valid key from Google Cloud Console.';
       } else if (
         res.status === 403 ||
         rawError.toLowerCase().includes('quota') ||
         rawError.toLowerCase().includes('exceeded')
       ) {
-        errorMsg = 'YouTube API কোটা শেষ হয়ে গেছে অথবা এই কী-তে পারমিশন নেই (Quota Exceeded / Permission Denied)।';
+        errorMsg = 'YouTube API Quota Exceeded or Permission Denied for this key.';
       } else if (!errorMsg) {
         errorMsg = `YouTube API Error (${res.status})`;
       }
@@ -209,7 +209,7 @@ export async function validateYouTubeApiKey(
     return { valid: true };
   } catch (err: unknown) {
     const msg =
-      err instanceof Error ? err.message : 'নেটওয়ার্ক সমস্যার কারণে YouTube API যাচাই করা যায়নি।';
+      err instanceof Error ? err.message : 'Unable to verify YouTube API due to a network error.';
     return { valid: false, error: msg };
   }
 }
@@ -236,7 +236,7 @@ export async function fetchRealVideoById(videoId: string, apiKey?: string): Prom
 
   const item: YouTubeVideoItem | undefined = detailsData.items?.[0];
   if (!item) {
-    throw new Error(`ভিডিও ID "${videoId}" ইউটিউবে পাওয়া যায়নি।`);
+    throw new Error(`Video ID "${videoId}" was not found on YouTube.`);
   }
 
   const views = parseInt(item.statistics.viewCount || '0', 10);
@@ -334,7 +334,7 @@ export async function fetchYouTubeVideosService(
     return {
       videos: [singleVideo],
       isLiveApi: true,
-      message: `ভিডিও ID "${directVideoId}" সফলভাবে লোড করা হয়েছে!`,
+      message: `Video ID "${directVideoId}" loaded successfully!`,
     };
   }
 
@@ -388,7 +388,7 @@ export async function fetchYouTubeVideosService(
       return {
         videos: [],
         isLiveApi: true,
-        message: 'এই কিওয়ার্ডে কোনো ভিডিও পাওয়া যায়নি।',
+        message: 'No videos found for this keyword.',
       };
     }
 
@@ -407,7 +407,7 @@ export async function fetchYouTubeVideosService(
     return {
       videos: [],
       isLiveApi: true,
-      message: 'কোনো ভিডিও ডেটা পাওয়া যায়নি।',
+      message: 'No video data found.',
     };
   }
 

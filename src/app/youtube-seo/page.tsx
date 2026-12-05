@@ -333,8 +333,8 @@ export default function YouTubeSeoPage(): React.JSX.Element {
     navigator.clipboard.writeText(textToCopy);
     setCopyFeedback(
       format === 'comma'
-        ? `${selectedKeywords.length}টি কিওয়ার্ড ট্যাগ হিসেবে কপি হয়েছে!`
-        : `${selectedKeywords.length}টি হ্যাশট্যাগ কপি হয়েছে!`
+        ? `Copied ${selectedKeywords.length} keywords as tags!`
+        : `Copied ${selectedKeywords.length} hashtags!`
     );
     setTimeout(() => setCopyFeedback(null), 2500);
   };
@@ -437,7 +437,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               }`}
             >
               <Flame className="w-3.5 h-3.5 text-rose-500 fill-rose-500/20" />
-              <span>ট্রেন্ডিং কিওয়ার্ড</span>
+              <span>Trending Keywords</span>
             </button>
 
             <button
@@ -450,7 +450,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               }`}
             >
               <Search className="w-3.5 h-3.5 text-rose-500" />
-              <span>কিওয়ার্ড রিসার্চ</span>
+              <span>Keyword Research</span>
             </button>
 
             <button
@@ -463,7 +463,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               }`}
             >
               <Radio className="w-3.5 h-3.5 text-rose-500" />
-              <span>ভাইরাল ভিডিও রাডার</span>
+              <span>Viral Video Radar</span>
             </button>
 
             <button
@@ -476,7 +476,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>কন্টেন্ট ক্রিয়েটর</span>
+              <span>AI Content Studio</span>
             </button>
 
             <button
@@ -489,7 +489,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               }`}
             >
               <Tag className="w-3.5 h-3.5 text-amber-500" />
-              <span>ভাইরাল ট্যাগ জেনারেটর</span>
+              <span>Viral Tag Generator</span>
             </button>
 
             <button
@@ -502,7 +502,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               }`}
             >
               <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>টাইটেল ও এসইও চেকার</span>
+              <span>Title &amp; SEO Checker</span>
             </button>
           </div>
         </div>
@@ -524,7 +524,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
           </div>
         ) : !isAuthorizedSession ? (
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 text-center">
-            <p className="text-sm font-semibold text-rose-500">অননুমোদিত অ্যাক্সেস। রিডাইরেক্ট করা হচ্ছে...</p>
+            <p className="text-sm font-semibold text-rose-500">Unauthorized access. Redirecting...</p>
           </div>
         ) : activeTab === 'ai-content' ? (
           <AiContentStudio
@@ -545,13 +545,13 @@ export default function YouTubeSeoPage(): React.JSX.Element {
             <div className="space-y-2">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
                 <AlertCircle className="w-3.5 h-3.5" />
-                <span>🔒 অ্যাক্সেস সীমাবদ্ধ (Access Restricted)</span>
+                <span>🔒 Access Restricted</span>
               </div>
               <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                এই প্রিমিয়াম ফিচারটি আপনার অ্যাকাউন্টে সক্রিয় নেই
+                This premium feature is not active on your account
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                এই টুলটি ব্যবহার করার জন্য অনুমোদিত অ্যাক্সেস প্রয়োজন। ফিচারটি চালু করতে অনুগ্রহ করে এডমিনের সাথে যোগাযোগ করুন।
+                Authorized access is required to use this tool. Please contact an administrator to enable this feature.
               </p>
             </div>
 
@@ -566,7 +566,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    <span>WhatsApp এ যোগাযোগ</span>
+                    <span>Contact on WhatsApp</span>
                   </a>
                 )}
                 {settings.telegramUrl && (
@@ -577,7 +577,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Telegram এ যোগাযোগ</span>
+                    <span>Contact on Telegram</span>
                   </a>
                 )}
               </div>
@@ -598,11 +598,10 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     
                     <div>
                       <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                        লাইভ ইউটিউব ট্রেন্ডিং কিওয়ার্ড রাডার
-                        
+                        Live YouTube Trending Keyword Radar
                       </h2>
                       <p className="text-xs text-slate-600 dark:text-slate-400">
-                        বাংলাদেশ ও বৈশ্বিক ইউটিউবে এখন কোন টপিক ও কিওয়ার্ডগুলো দ্রুত সার্চ হচ্ছে এবং ভিউ পাচ্ছে
+                        Discover high-velocity topics and keywords surging right now across Bangladesh and global YouTube
                       </p>
                     </div>
                   </div>
@@ -625,9 +624,9 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                             : 'text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                         }`}
                       >
-                        {region === 'ALL' && 'সবগুলো (Global & BD)'}
-                        {region === 'BD' && ' বাংলাদেশ (BD)'}
-                        {region === 'GLOBAL' && ' গ্লোবাল (Global)'}
+                        {region === 'ALL' && 'All (Global & BD)'}
+                        {region === 'BD' && 'Bangladesh (BD)'}
+                        {region === 'GLOBAL' && 'Global'}
                       </button>
                     ))}
                   </div>
@@ -637,7 +636,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     onClick={handleRefreshTrending}
                     disabled={isTrendingLoading}
                     className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
-                    title="রিলোড করুন"
+                    title="Reload keywords"
                   >
                     <RefreshCw
                       className={`w-4 h-4 ${
@@ -657,7 +656,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     type="text"
                     value={radarSearchText}
                     onChange={(e) => setRadarSearchText(e.target.value)}
-                    placeholder="ট্রেন্ডিং কিওয়ার্ডের মধ্যে খুঁজুন..."
+                    placeholder="Search trending keywords..."
                     className="w-full pl-10 pr-4 py-2 rounded-xl text-xs bg-white dark:bg-slate-900/80 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
                   />
                   {radarSearchText && (
@@ -682,7 +681,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   }`}
                 >
                   <Filter className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500" />
-                  <span>সহজ র‍্যাঙ্ক (Low Competition)</span>
+                  <span>Easy Rank (Low Competition)</span>
                 </button>
               </div>
             </div>
@@ -692,7 +691,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               <div className="rounded-xl p-3 bg-linear-to-r from-cyan-500/15 via-blue-500/15 to-indigo-500/15 border border-cyan-500/30 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 animate-fadeIn">
                 <div className="flex items-center gap-2 text-xs font-bold text-cyan-800 dark:text-cyan-200">
                   <CheckSquare className="w-4 h-4 text-cyan-500 shrink-0" />
-                  <span>{selectedIds.size}টি কিওয়ার্ড সিলেক্ট করা হয়েছে</span>
+                  <span>{selectedIds.size} keywords selected</span>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
@@ -702,7 +701,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     className="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95 min-h-[40px] sm:min-h-0"
                   >
                     <Copy className="w-3.5 h-3.5" />
-                    <span>কপি ট্যাগ (ট্যাগ বক্সে পেস্ট করুন)</span>
+                    <span>Copy Tags (Comma Separated)</span>
                   </button>
 
                   <button
@@ -711,14 +710,14 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     className="flex-1 sm:flex-initial px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-700 dark:hover:bg-slate-600 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shadow-xs active:scale-95 min-h-[40px] sm:min-h-0"
                   >
                     <Hash className="w-3.5 h-3.5" />
-                    <span>কপি হ্যাশট্যাগ</span>
+                    <span>Copy Hashtags</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setSelectedIds(new Set())}
                     className="p-2 text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer text-xs flex items-center justify-center min-w-[36px] min-h-[36px]"
-                    title="ক্লিয়ার"
+                    title="Clear selection"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -752,8 +751,8 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               </div>
             ) : filteredTrendingKeywords.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] p-8 text-center text-slate-600 dark:text-slate-400">
-                <p className="text-sm font-semibold">কোনো ট্রেন্ডিং কিওয়ার্ড পাওয়া যায়নি</p>
-                <p className="text-xs mt-1">অন্য কোনো ক্যাটাগরি বেছে নিন অথবা সার্চ ফিল্টার পরিবর্তন করুন।</p>
+                <p className="text-sm font-semibold">No trending keywords found</p>
+                <p className="text-xs mt-1">Try choosing another region or adjusting your search filters.</p>
               </div>
             ) : (
               <>
@@ -817,7 +816,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                                 ? 'border-emerald-500/50 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:border-emerald-500/60 dark:text-emerald-400'
                                 : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800'
                             }`}
-                            title="কিওয়ার্ড কপি করুন"
+                            title="Copy keyword"
                             aria-label="Copy keyword"
                           >
                             {copiedSingleId === item.id ? (
@@ -854,7 +853,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                           <div className="rounded-xl p-3.5 bg-slate-50 border border-slate-200/80 dark:bg-[#0F172A]/90 dark:border-slate-800 flex flex-col justify-between overflow-hidden relative">
                             <div>
                               <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block">
-                                সার্চ ভলিউম (Search Volume)
+                                Search Volume
                               </span>
                               <div className="mt-2.5 flex items-baseline gap-1">
                                 <span className="text-xl font-extrabold text-slate-950 dark:text-white font-mono">
@@ -894,7 +893,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                           <div className="rounded-xl p-3.5 bg-slate-50 border border-slate-200/80 dark:bg-[#0F172A]/90 dark:border-slate-800 flex flex-col justify-between">
                             <div>
                               <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block">
-                                কম্পিটিশন ও স্কোর
+                                Competition &amp; Score
                               </span>
 
                               {/* Middle Badge + Growth Row */}
@@ -925,7 +924,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                                   ({item.viralPotentialScore})
                                 </span>
                                 <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                                  ভাইরাল স্কোর
+                                  Viral Score
                                 </span>
                               </div>
                             </div>
@@ -949,10 +948,10 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                             type="button"
                             onClick={() => handleJumpToAiStudio(item.keyword, item.category)}
                             className="w-full min-h-[46px] rounded-xl bg-linear-to-r from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-cyan-500/15 transition-all cursor-pointer"
-                            title=" এই কিওয়ার্ড দিয়ে স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
+                            title="Generate AI script & titles for this keyword"
                           >
                             <Sparkles className="w-4 h-4 text-amber-200 shrink-0" />
-                            <span>কন্টেন্ট বানান</span>
+                            <span>Create Content</span>
                           </button>
 
                           {/* Secondary Button */}
@@ -960,10 +959,10 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                             type="button"
                             onClick={() => handleFilterVideosInTab(item.keyword)}
                             className="w-full min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 dark:bg-[#0F172A] dark:hover:bg-slate-800/90 dark:border-slate-800 dark:text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
-                            title="এই কিওয়ার্ডের ভাইরাল ভিডিও দেখুন"
+                            title="Watch viral videos for this keyword"
                           >
                             <Radio className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
-                            <span> ভিডিও দেখুন</span>
+                            <span>View Videos</span>
                           </button>
                         </div>
                       </div>
@@ -991,13 +990,13 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                               )}
                             </button>
                           </th>
-                          <th className="py-3.5 px-3">ট্রেন্ডিং কিওয়ার্ড (Keyword)</th>
-                          <th className="py-3.5 px-3">ক্যাটাগরি & রিজিয়ন</th>
-                          <th className="py-3.5 px-3">সার্চ ভলিউম</th>
-                          <th className="py-3.5 px-3">গ্রোথ ট্রেন্ড</th>
-                          <th className="py-3.5 px-3">কম্পিটিশন</th>
-                          <th className="py-3.5 px-3">ভাইরাল স্কোর</th>
-                          <th className="py-3.5 pr-4 pl-3 text-right">অ্যাকশন</th>
+                          <th className="py-3.5 px-3">Trending Keyword</th>
+                          <th className="py-3.5 px-3">Category &amp; Region</th>
+                          <th className="py-3.5 px-3">Search Volume</th>
+                          <th className="py-3.5 px-3">Growth Trend</th>
+                          <th className="py-3.5 px-3">Competition</th>
+                          <th className="py-3.5 px-3">Viral Score</th>
+                          <th className="py-3.5 pr-4 pl-3 text-right">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
@@ -1057,7 +1056,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                                         handleCopySingleKeyword(item.keyword, item.id)
                                       }
                                       className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-all cursor-pointer"
-                                      title="ট্যাগ কপি করুন"
+                                      title="Copy tag"
                                     >
                                       {copiedSingleId === item.id ? (
                                         <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500" />
@@ -1105,7 +1104,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                                         : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-300'
                                     }`}
                                   >
-                                    {item.competition === 'Low' && 'Low (সহজ র‍্যাঙ্ক)'}
+                                    {item.competition === 'Low' && 'Low (Easy Rank)'}
                                     {item.competition === 'Medium' && 'Medium'}
                                     {item.competition === 'High' && 'High'}
                                   </span>
@@ -1142,11 +1141,10 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                                         handleJumpToAiStudio(item.keyword, item.category)
                                       }
                                       className="px-2.5 py-1.5 rounded-lg bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
-                                      title="✨ এই কিওয়ার্ড দিয়ে AI স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
+                                      title="Generate AI script & titles for this keyword"
                                     >
                                       <Sparkles className="w-3 h-3 text-amber-300" />
-                                      <span className="hidden xl:inline">কন্টেন্ট বানান</span>
-                                      <span className="xl:hidden">কন্টেন্ট বানান</span>
+                                      <span>Create Content</span>
                                     </button>
 
                                     {/* View Videos for this keyword on this page */}
@@ -1154,10 +1152,10 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                                       type="button"
                                       onClick={() => handleFilterVideosInTab(item.keyword)}
                                       className="px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95"
-                                      title="এই কিওয়ার্ডের ভাইরাল ভিডিও দেখুন"
+                                      title="View viral videos for this keyword"
                                     >
                                       <Video className="w-3 h-3" />
-                                      <span className="hidden sm:inline">ভিডিও দেখুন</span>
+                                      <span className="hidden sm:inline">View Videos</span>
                                     </button>
                                   </div>
                                 </td>
@@ -1187,10 +1185,10 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 </div>
                 <div>
                   <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                    যেকোনো কিওয়ার্ড সার্চ ও লাইভ এসইও অ্যানালাইজার
+                    Keyword Search &amp; Live SEO Analyzer
                   </h2>
                   <p className="text-xs text-slate-600 dark:text-slate-400">
-                    বাংলা বা ইংরেজিতে যেকোনো টপিক লিখে সার্চ করুন — সরাসরি ইউটিউবের লাইভ সার্চ ডেটা ও মেট্রিক্স বের করুন
+                    Enter any topic in any language to pull live YouTube search metrics and opportunities
                   </p>
                 </div>
               </div>
@@ -1206,7 +1204,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') handleAnalyzeCustomKeyword();
                     }}
-                    placeholder="যেকোনো কিওয়ার্ড লিখুন (যেমন:Video Editing, Bangla Vlog, রোস্টিং, Free Fire Update)..."
+                    placeholder="Enter any keyword (e.g., Video Editing, AI Tools, Tech Review)..."
                     className="w-full pl-10 pr-4 py-3 rounded-xl text-sm bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
                   />
                   {customKeywordInput && (
@@ -1229,12 +1227,12 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   {isAnalyzingKeyword ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin text-white" />
-                      <span>অ্যানালাইজ হচ্ছে...</span>
+                      <span>Analyzing...</span>
                     </>
                   ) : (
                     <>
                       <Zap className="w-4 h-4" />
-                      <span>অ্যানালাইজ করুন</span>
+                      <span>Analyze Keyword</span>
                     </>
                   )}
                 </button>
@@ -1261,7 +1259,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     className="px-4 py-2.5 rounded-xl bg-linear-to-r from-purple-600 via-pink-600 to-rose-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-purple-500/20 cursor-pointer active:scale-95 transition-all"
                   >
                     <Sparkles className="w-4 h-4 text-amber-300 fill-amber-300/20" />
-                    <span> &apos;{searchedKeywordMetrics.keyword}&apos; দিয়ে ভাইরাল স্ক্রিপ্ট ও টাইটেল বানান</span>
+                    <span>Generate Viral Script &amp; Titles for &apos;{searchedKeywordMetrics.keyword}&apos;</span>
                   </button>
                 </div>
               </div>
@@ -1274,7 +1272,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   <div className="flex items-center gap-2">
                     <Layers className="w-4 h-4 text-cyan-600 dark:text-cyan-500" />
                     <h3 className="font-extrabold text-sm text-slate-900 dark:text-white">
-                      লাইভ ইউটিউব অটো-কমপ্লিট ও রিলেটেড লং-টেইল কিওয়ার্ডসমূহ ({relatedKeywords.length})
+                      Live YouTube Autocomplete &amp; Related Long-Tail Keywords ({relatedKeywords.length})
                     </h3>
                   </div>
                   <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">
@@ -1316,7 +1314,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                                 ? 'border-emerald-500/50 bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:border-emerald-500/60 dark:text-emerald-400'
                                 : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800'
                             }`}
-                            title="ট্যাগ কপি করুন"
+                            title="Copy tag"
                             aria-label="Copy keyword tag"
                           >
                             {copiedRelatedKeyword === item.keyword ? (
@@ -1353,7 +1351,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                           <div className="rounded-xl p-3.5 bg-slate-50 border border-slate-200/80 dark:bg-[#0F172A]/90 dark:border-slate-800 flex flex-col justify-between overflow-hidden relative">
                             <div>
                               <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block">
-                                সার্চ ভলিউম (Search Volume)
+                                Search Volume
                               </span>
                               <div className="mt-2.5 flex items-baseline gap-1">
                                 <span className="text-xl font-extrabold text-slate-950 dark:text-white font-mono">
@@ -1393,7 +1391,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                           <div className="rounded-xl p-3.5 bg-slate-50 border border-slate-200/80 dark:bg-[#0F172A]/90 dark:border-slate-800 flex flex-col justify-between">
                             <div>
                               <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 block">
-                                কম্পিটিশন ও স্কোর
+                                Competition &amp; Score
                               </span>
 
                               <div className="mt-2 flex items-center gap-2 flex-wrap">
@@ -1418,7 +1416,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                                   ({item.viralPotentialScore})
                                 </span>
                                 <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                                  ভাইরাল স্কোর
+                                  Viral Score
                                 </span>
                               </div>
                             </div>
@@ -1440,20 +1438,20 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                             type="button"
                             onClick={() => handleJumpToAiStudio(item.keyword, item.category)}
                             className="w-full min-h-[46px] rounded-xl bg-linear-to-r from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-cyan-500/15 transition-all cursor-pointer"
-                            title="✨ এই কিওয়ার্ড দিয়ে AI স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
+                            title="Generate AI script & titles for this keyword"
                           >
                             <Sparkles className="w-4 h-4 text-amber-200 shrink-0" />
-                            <span>কন্টেন্ট বানান</span>
+                            <span>Create Content</span>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => handleFilterVideosInTab(item.keyword)}
                             className="w-full min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 dark:bg-[#0F172A] dark:hover:bg-slate-800/90 dark:border-slate-800 dark:text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
-                            title="এই কিওয়ার্ডের ভিডিও দেখুন"
+                            title="View videos for this keyword"
                           >
                             <Radio className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
-                            <span>ভিডিও দেখুন</span>
+                            <span>View Videos</span>
                           </button>
                         </div>
                       </div>
@@ -1466,12 +1464,12 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   <table className="w-full text-left text-xs min-w-[620px]">
                     <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold uppercase tracking-wider">
                       <tr>
-                        <th className="py-3 px-4">রিলেটেড কিওয়ার্ড</th>
-                        <th className="py-3 px-3">সার্চ ভলিউম</th>
-                        <th className="py-3 px-3">কম্পিটিশন লেভেল</th>
-                        <th className="py-3 px-3">গ্রোথ ট্রেন্ড</th>
-                        <th className="py-3 px-3">ভাইরাল স্কোর</th>
-                        <th className="py-3 pr-4 pl-3 text-right">অ্যাকশন</th>
+                        <th className="py-3 px-4">Related Keyword</th>
+                        <th className="py-3 px-3">Search Volume</th>
+                        <th className="py-3 px-3">Competition Level</th>
+                        <th className="py-3 px-3">Growth Trend</th>
+                        <th className="py-3 px-3">Viral Score</th>
+                        <th className="py-3 pr-4 pl-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium ">
@@ -1489,7 +1487,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                                 type="button"
                                 onClick={() => handleCopyRelatedTag(item.keyword)}
                                 className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-400 transition-all cursor-pointer"
-                                title="ট্যাগ কপি করুন"
+                                title="Copy tag"
                               >
                                 {copiedRelatedKeyword === item.keyword ? (
                                   <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500" />
@@ -1531,18 +1529,18 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                                   handleJumpToAiStudio(item.keyword, item.category)
                                 }
                                 className="px-2.5 py-1.5 rounded-lg bg-linear-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
-                                title=" এই কিওয়ার্ড দিয়ে স্ক্রিপ্ট ও টাইটেল তৈরি করুন"
+                                title="Generate AI script & titles for this keyword"
                               >
                                 <Sparkles className="w-3 h-3 text-amber-300" />
-                                <span>কন্টেন্ট বানান</span>
+                                <span>Create Content</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleFilterVideosInTab(item.keyword)}
                                 className="px-2.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 dark:bg-cyan-600 dark:hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-xs active:scale-95"
-                                title="এই কিওয়ার্ডের ভিডিও দেখুন"
+                                title="View videos for this keyword"
                               >
-                                <span>ভিডিও দেখুন</span>
+                                <span>View Videos</span>
                                 <ArrowRight className="w-3 h-3" />
                               </button>
                             </div>
@@ -1593,13 +1591,13 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   </div>
                   <div>
                     <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                      📡 ভাইরাল ভিডিও রাডার ও আউটলায়ার অ্যানালিটিক্স
+                      📡 Viral Video Radar &amp; Outlier Analytics
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
                         Live Radar
                       </span>
                     </h2>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
-                      দেশ ও বিষয়ভিত্তিক রিয়েল ইউটিউব ভিডিও ট্রেন্ডস, ভাইরাল VPH ও আউটলায়ার স্কোর অ্যানালিটিক্স
+                      Real-time regional and topic-based YouTube video trends, viral VPH velocity, and outlier analytics
                     </p>
                   </div>
                 </div>
@@ -1608,11 +1606,11 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
                   <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1 overflow-x-auto no-scrollbar flex-nowrap w-full sm:w-auto">
                     {[
-                      { code: 'BD', label: '🇧🇩 বাংলাদেশ (BD)' },
+                      { code: 'BD', label: '🇧🇩 Bangladesh (BD)' },
                       { code: 'US', label: '🇺🇸 US' },
                       { code: 'IN', label: '🇮🇳 India' },
                       { code: 'GB', label: '🇬🇧 UK' },
-                      { code: 'ALL', label: '🌍 গ্লোবাল' },
+                      { code: 'ALL', label: '🌍 Global' },
                     ].map((item) => (
                       <button
                         key={item.code}
@@ -1640,7 +1638,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                         videoState.isLoadingLive ? 'animate-spin' : ''
                       }`}
                     />
-                    <span>রাডার রিফ্রেশ</span>
+                    <span>Refresh Radar</span>
                   </button>
                 </div>
               </div>
@@ -1661,7 +1659,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                   onClick={() => handleFetchVideos()}
                   className="px-3 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 dark:bg-rose-500/20 dark:hover:bg-rose-500/30 text-rose-700 dark:text-rose-200 font-medium flex items-center gap-1 cursor-pointer transition-colors"
                 >
-                  <RefreshCw className="w-3.5 h-3.5" /> আবার চেষ্টা করুন
+                  <RefreshCw className="w-3.5 h-3.5" /> Try Again
                 </button>
               </div>
             )}
@@ -1706,17 +1704,17 @@ export default function YouTubeSeoPage(): React.JSX.Element {
               <div className="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3 shadow-sm dark:shadow-none">
                 <AlertCircle className="w-12 h-12 text-slate-600 dark:text-slate-400 mx-auto" />
                 <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-                  কোনো ভিডিও পাওয়া যায়নি!
+                  No videos found!
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                  আপনার বর্তমান ফিল্টার বা VPH/Outlier রেঞ্জের সাথে মিলছে না। নিচের বাটনে ক্লিক করে ফিল্টার রিসেট করুন অথবা সার্চ বারে যেকোনো ইউটিউব ভিডিওর লিঙ্ক পেস্ট করুন।
+                  No videos match your current filters or VPH/Outlier range. Reset filters below or paste any YouTube video URL in the search bar.
                 </p>
                 <button
                   type="button"
                   onClick={() => dispatch(resetFilters())}
                   className="px-4 py-2 rounded-xl bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950 font-semibold text-xs hover:bg-cyan-700 dark:hover:bg-cyan-400 transition-all cursor-pointer shadow-xs"
                 >
-                  ফিল্টার রিসেট করুন
+                  Reset Filters
                 </button>
               </div>
             ) : (
@@ -1739,7 +1737,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 {filteredVideos.length > displayedVideos.length && (
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-md dark:shadow-xl">
                     <div className="text-xs text-slate-600 dark:text-slate-400 text-center sm:text-left">
-                      প্রদর্শিত হচ্ছে <strong className="text-slate-900 dark:text-white font-mono">{displayedVideos.length.toLocaleString()}</strong> টি / মোট <strong className="text-cyan-700 dark:text-cyan-400 font-mono">{filteredVideos.length.toLocaleString()}</strong> টি ভাইরাল ভিডিও
+                      Showing <strong className="text-slate-900 dark:text-white font-mono">{displayedVideos.length.toLocaleString()}</strong> of <strong className="text-cyan-700 dark:text-cyan-400 font-mono">{filteredVideos.length.toLocaleString()}</strong> viral videos
                     </div>
 
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
@@ -1749,14 +1747,14 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                         className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-xl bg-linear-to-r from-cyan-600 to-blue-600 text-white dark:from-cyan-500 dark:to-blue-600 dark:text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-cyan-500/20 cursor-pointer hover:brightness-105"
                       >
                         <ChevronDown className="w-4 h-4" />
-                        <span>আরও ২৪টি ভিডিও লোড করুন (Load More)</span>
+                        <span>Load 24 More Videos</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => dispatch(showAllVideos(filteredVideos.length))}
                         className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 font-medium text-xs transition-colors cursor-pointer border border-slate-200 dark:border-slate-700/60 flex items-center justify-center"
                       >
-                        সবগুলো দেখুন ({filteredVideos.length})
+                        Show All ({filteredVideos.length})
                       </button>
                     </div>
                   </div>
@@ -1764,7 +1762,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
 
                 {filteredVideos.length > 24 && displayedVideos.length >= filteredVideos.length && (
                   <div className="text-center py-4 text-xs text-slate-600 dark:text-slate-400 font-mono">
-                    ✓ সব {filteredVideos.length.toLocaleString()}টি ভাইরাল ভিডিও সফলভাবে প্রদর্শিত হয়েছে
+                    ✓ All {filteredVideos.length.toLocaleString()} viral videos displayed
                   </div>
                 )}
               </div>

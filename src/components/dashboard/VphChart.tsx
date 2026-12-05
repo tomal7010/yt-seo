@@ -35,7 +35,7 @@ export const VphChart: React.FC<VphChartProps> = ({ vphHistory, currentVph }) =>
     <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 shadow-xs transition-colors duration-250">
       <div className="flex items-center justify-between">
         <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-          <Flame className="w-4 h-4 text-amber-500 dark:text-amber-400" /> VPH (Views Per Hour) গ্রোথ গ্রাফ
+          <Flame className="w-4 h-4 text-amber-500 dark:text-amber-400" /> VPH (Views Per Hour) Growth Chart
         </h4>
         <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold font-mono">
           Current: {currentVph} VPH

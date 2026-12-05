@@ -162,7 +162,7 @@ export const fetchVideosThunk = createAsyncThunk<
     const data = await res.json();
 
     if (!res.ok || !data.success) {
-      return rejectWithValue(data.error || data.message || 'ইউটিউব থেকে ভিডিও ডেটা লোড করা সম্ভব হয়নি।');
+      return rejectWithValue(data.error || data.message || 'Unable to load video data from YouTube.');
     }
 
     return {
@@ -175,7 +175,7 @@ export const fetchVideosThunk = createAsyncThunk<
     const msg =
       err instanceof Error
         ? err.message
-        : 'ইউটিউব থেকে ভিডিও ডেটা ফেচ করতে সমস্যা হয়েছে।';
+        : 'Failed to fetch video data from YouTube.';
     return rejectWithValue(msg);
   }
 });
@@ -278,7 +278,7 @@ export const fetchTrendingKeywordsThunk = createAsyncThunk<
     const msg =
       err instanceof Error
         ? err.message
-        : 'ট্রেন্ডিং কিওয়ার্ড লোড করতে সমস্যা হয়েছে।';
+        : 'Failed to load trending keywords.';
     return rejectWithValue(msg);
   }
 });
@@ -517,8 +517,8 @@ export const videoSlice = createSlice({
       state.isLoading = false;
       state.isLoadingLive = false;
       state.videos = [];
-      state.error = action.payload || 'ভিডিও ডেটা ফেচ করতে সমস্যা হয়েছে।';
-      state.apiError = action.payload || 'API থেকে ডেটা আনতে সমস্যা হয়েছে।';
+      state.error = action.payload || 'Failed to fetch video data.';
+      state.apiError = action.payload || 'Failed to retrieve data from API.';
     });
 
     // 2. fetchSingleVideoThunk
@@ -549,7 +549,7 @@ export const videoSlice = createSlice({
       state.trendingKeywords = [];
       state.searchedKeywordMetrics = null;
       state.relatedKeywords = [];
-      state.trendingError = action.payload || 'ট্রেন্ডিং কিওয়ার্ড লোড করা যায়নি।';
+      state.trendingError = action.payload || 'Failed to load trending keywords.';
     });
 
     // 4. fetchSavedVideosThunk

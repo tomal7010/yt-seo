@@ -57,7 +57,7 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
       {/* Error Banner */}
       {error && plans.length === 0 && (
         <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3 text-xs text-amber-700 dark:text-amber-300">
-          <span>প্ল্যান লোড করতে সমস্যা হয়েছে ({error}), ডিফল্ট প্ল্যান দেখানো হচ্ছে।</span>
+          <span>Failed to load plans ({error}), showing default plans.</span>
 
           <button
             type="button"
@@ -65,7 +65,7 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-800 dark:text-amber-200 font-bold transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3 h-3" />
-            <span>পুনরায় লোড করুন</span>
+            <span>Reload</span>
           </button>
         </div>
       )}
@@ -218,7 +218,7 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
 
                     {plan.priceUSD && (
                       <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-                        বা {plan.priceUSD} (International)
+                        or {plan.priceUSD} (International)
                       </div>
                     )}
                   </div>

@@ -5,7 +5,7 @@ export const formatNumber = (num?: number | null): string => {
   return num.toLocaleString();
 };
 
-export const getRelativeTime = (isoDate: string, lang: 'bn' | 'en' = 'bn'): string => {
+export const getRelativeTime = (isoDate: string, lang: 'bn' | 'en' = 'en'): string => {
   const diffMs = Date.now() - new Date(isoDate).getTime();
   const hours = Math.max(1, Math.floor(diffMs / (1000 * 60 * 60)));
   if (hours < 24) {

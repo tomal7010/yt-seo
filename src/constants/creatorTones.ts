@@ -25,7 +25,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     icon: '🔥',
     category: 'Popular',
     popular: true,
-    description: 'MrBeast / Dhruv Rathee স্টাইল—দ্রুত গতির হুক, উত্তেজনা ও চরম কৌতূহল',
+    description: 'MrBeast / fast-paced viral style — punchy hooks, urgency & peak curiosity',
     instruction:
       'High-energy, fast-tempo, curiosity-driven YouTube viral style. Use punchy short sentences, urgent pattern-interrupt hooks in the first 3 seconds, intense curiosity loops, and zero boring pauses. Keep the viewer at the edge of their seat.',
   },
@@ -36,7 +36,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     icon: '📖',
     category: 'Popular',
     popular: true,
-    description: 'গভীর আবেগ, সাসপেন্স, চরিত্র ও সিনেমাটিক বর্ণনামূলক রূপরেখা',
+    description: 'Deep emotion, suspense loops, relatable characters & cinematic pacing',
     instruction:
       'Cinematic storytelling style. Build emotional depth, narrative tension, suspense loops, and relatable character journeys. Use vivid sensory metaphors, open loops, and gradual payoff moments that maximize watch time.',
   },
@@ -47,7 +47,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     icon: '🎓',
     category: 'Popular',
     popular: true,
-    description: 'মাস্টারক্লাস স্টাইল—পরিষ্কার, সুসংগঠিত ও বিশ্বাসযোগ্য ফ্রেমওয়ার্ক',
+    description: 'Masterclass style — clear, structured, trustworthy frameworks',
     instruction:
       'Clear, authoritative, step-by-step masterclass teaching style (similar to Veritasium or Ali Abdaal). Break down complex concepts into digestible mental models with actionable frameworks, logical sequencing, and zero fluff.',
   },
@@ -58,7 +58,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     icon: '💻',
     category: 'Popular',
     popular: true,
-    description: 'MKBHD স্টাইল—বস্তুনিষ্ঠ, গভীর স্পেক্স, ডেটা ও প্র্যাকটিকাল টেস্ট',
+    description: 'MKBHD style — objective specs, data benchmarks & real-world testing',
     instruction:
       'MKBHD-style crisp, objective, tech-enthusiast breakdown. Focus on real-world testing, pros and cons, empirical benchmarks, design aesthetics, and honest verdict. Keep the delivery calm, refined, and deeply knowledgeable.',
   },
@@ -69,7 +69,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     icon: '😂',
     category: 'Popular',
     popular: true,
-    description: 'তীক্ষ্ণ হিউমার, উইটি পাঞ্চলাইন, রোস্টিং ও বিনোদনমূলক উপস্থাপনা',
+    description: 'Sharp humor, witty punchlines, playful roasting & entertaining commentary',
     instruction:
       'Witty, comedic, roasting, and satirical entertainment style (similar to CarryMinati or Drew Gooden). Use sharp punchlines, relatable observational jokes, playful irony, and self-deprecating humor to keep the audience laughing while staying engaged.',
   },
@@ -80,7 +80,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     icon: '🎙️',
     category: 'Popular',
     popular: true,
-    description: 'বন্ধুত্বপূর্ণ আড্ডা, গভীর প্রশ্ন ও স্বাভাবিক কথোপকথন',
+    description: 'Friendly conversation, deep probing questions & natural unhurried dialogue',
     instruction:
       'Intimate, natural, conversational podcast style (similar to Joe Rogan or The Ranveer Show). Friendly, unhurried, curious tone with probing questions, authentic dialogue, and casual relatable reflections.',
   },
@@ -94,7 +94,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'রহস্য, ক্রাইম ও ডকুমেন্টারি',
     icon: '🕵️',
     category: 'Knowledge',
-    description: 'অন্ধকার রহস্য, তদন্তমূলক ক্লাইম্যাক্স ও শ্বাসরুদ্ধকর আবহ',
+    description: 'Dark mysteries, investigative tension & gripping documentary atmosphere',
     instruction:
       'Dark, atmospheric investigative documentary style. Build gripping suspense, mysterious forensic details, dramatic pauses, unresolved questions, and eerie mood shifts that compel the viewer to watch till the mystery unfolds.',
   },
@@ -104,7 +104,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'মিথ-বাস্টিং ও ফ্যাক্ট-চেক',
     icon: '🧪',
     category: 'Knowledge',
-    description: 'প্রচলিত ভুল ধারণা ভেঙে সত্য উন্মোচন ও বৈজ্ঞানিক প্রমাণ',
+    description: 'Debunking common misconceptions with hard facts & scientific evidence',
     instruction:
       'Contrarian, shocking, evidence-backed myth-busting style. Open with a widely accepted belief, smash it with undeniable counter-evidence and scientific facts, and guide the viewer to a paradigm-shifting revelation.',
   },
@@ -114,7 +114,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'ব্রেকিং নিউজ ও সমসাময়িক',
     icon: '📰',
     category: 'Knowledge',
-    description: 'জরুরি বার্তা, নিরপেক্ষ সাংবাদিকতা ও টাইমলাইন বিশ্লেষণ',
+    description: 'Urgent reporting, objective journalism & clear timeline breakdown',
     instruction:
       'Urgent, authoritative, Johnny Harris / Vox-style journalistic reporting. Crisp timeline reconstruction, verified fact breakdown, historical context maps, and clear geo-political or cultural implications.',
   },
@@ -124,7 +124,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'বিজনেস কেস স্টাডি ও স্ট্র্যাটেজি',
     icon: '📊',
     category: 'Knowledge',
-    description: 'কোম্পানি কীভাবে সফল বা ব্যর্থ হলো—গভীর ইনসাইট ও স্ট্র্যাটেজি',
+    description: 'How companies win or fail — deep business insights & strategy breakdowns',
     instruction:
       'Think School / MagnatesMedia-style business documentary. Dissect corporate triumphs, tragic bankruptcies, brilliant marketing coups, unit economics, and hidden insider secrets with dramatic storytelling flair.',
   },
@@ -134,7 +134,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'ঐতিহাসিক ও ডার্ক একাডেমিয়া',
     icon: '🕯️',
     category: 'Knowledge',
-    description: 'প্রাচীন ইতিহাস, হারানো সভ্যতা ও গভীর দার্শনিক রূপরেখা',
+    description: 'Ancient history, forgotten civilizations & poetic philosophical exploration',
     instruction:
       'Atmospheric, scholarly, poetic exploration of forgotten history, classical literature, ancient empires, and philosophical enigmas. Rich prose, thoughtful pauses, and melancholic grandeur.',
   },
@@ -148,7 +148,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'মোটিভেশনাল ও অনুপ্রেরণাদায়ক',
     icon: '💪',
     category: 'Specialized',
-    description: 'আত্মবিশ্বাস জাগানো, জীবন বদলে দেওয়ার মতো বাস্তবসম্মত তাগিদ',
+    description: 'Confidence-building, realistic urgency & life-changing action prompts',
     instruction:
       'High-impact, empowering, urgent personal development tone. Challenge the viewer to stop procrastinating, awaken their inner drive, overcome adversity, and take relentless action today. Use inspiring crescendo pacing.',
   },
@@ -158,7 +158,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'ফিটনেস ও বডি ট্রান্সফরমেশন',
     icon: '🏋️',
     category: 'Specialized',
-    description: 'কঠোর ডিসিপ্লিন, সঠিক ফর্ম, ডায়েট ও নো-এক্সকিউজ অ্যাপ্রোচ',
+    description: 'Strict discipline, proper form, nutrition science & no-excuses coaching',
     instruction:
       'Direct, high-accountability coaching style. Emphasize physical discipline, scientific hypertrophy/fat-loss principles, proper biomechanics, and tough love with zero room for excuses.',
   },
@@ -168,7 +168,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'ফাইন্যান্স ও সম্পদ গড়ার গাইড',
     icon: '💰',
     category: 'Specialized',
-    description: 'টাকা জমানো, স্মার্ট ইনভেস্টিং, ক্রিপ্টো ও আর্থিক স্বাধীনতা',
+    description: 'Smart saving, investing frameworks, crypto & financial independence',
     instruction:
       'Authoritative, risk-conscious financial strategist persona. Focus on ROI, passive income frameworks, compounding interest, inflation hedges, and disciplined portfolio building without gimmicky hype.',
   },
@@ -178,7 +178,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'ক্যারিয়ার ও কর্পোরেট গাইড',
     icon: '👔',
     category: 'Specialized',
-    description: 'চাকরি পাওয়া, ইন্টারভিউ ক্র্যাক করা ও প্রোমোশনের স্মার্ট টিপস',
+    description: 'Landing jobs, acing interviews & smart strategies for career growth',
     instruction:
       'Pragmatic, executive-level corporate mentor style. Teach high-leverage negotiation tactics, resume optimization, executive presence, and strategic workplace maneuvers with actionable confidence.',
   },
@@ -192,7 +192,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'গেমিং ও লাইভ কমেন্ট্রি',
     icon: '🎮',
     category: 'Entertainment',
-    description: 'উত্তেজনাপূর্ণ মুহূর্ত, গেমার স্ল্যাং, ক্লাচ রিঅ্যাকশন ও হাইপ',
+    description: 'High-energy gameplay reactions, clutch moments & infectious hype',
     instruction:
       'Energetic, reactive gaming commentary style. Use gaming terminology, clutch moment screams, situational humor, live play-by-play tactical reactions, and infectious enthusiasm.',
   },
@@ -202,7 +202,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'বিতর্কমূলক ও সাহসী মতামত',
     icon: '💥',
     category: 'Entertainment',
-    description: 'সাহসী বক্তব্য, ট্রেন্ডিং বিতর্ক ও কমেন্ট সেকশন তোলপাড় করা স্টাইল',
+    description: 'Bold viewpoints, trending debates & comment-sparking hot takes',
     instruction:
       'Bold, unapologetic, provocative contrarian commentary. State shocking but defensible viewpoints, challenge mainstream consensus, provoke passionate debate in the comment section, and stand firm on hot takes.',
   },
@@ -212,7 +212,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'ইন্টারভিউ ও এক্সক্লুসিভ আড্ডা',
     icon: '🤝',
     category: 'Entertainment',
-    description: 'অতিথির কাছ থেকে ভেতরের সত্য বের করে আনার স্কিলফুল স্টাইল',
+    description: 'Skillful questioning that uncovers authentic stories and hidden truths',
     instruction:
       'Polished, respectful yet incisive interview style. Formulate open-ended psychological questions, listen keenly, extract untold personal revelations, and keep the spotlight firmly on the guest.',
   },
@@ -222,7 +222,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'ভিডিও রচনা ও সিনেমা বিশ্লেষণ',
     icon: '🎬',
     category: 'Entertainment',
-    description: 'সিনেমা, ভিজ্যুয়াল আর্ট ও সমাজ নিয়ে গভীর বিশ্লেষণধর্মী রচনা',
+    description: 'Thoughtful analysis of cinema, visual storytelling & cultural themes',
     instruction:
       'Every Frame a Painting / Nerdwriter-style film analysis. Deep aesthetic analysis of lighting, blocking, thematic subtext, narrative arcs, and cultural significance with eloquent prose.',
   },
@@ -232,7 +232,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'নাটকীয় ও রোমাঞ্চকর থ্রিলার',
     icon: '🎭',
     category: 'Entertainment',
-    description: 'কাউন্টডাউন, জীবন-মরণ টানাপোড়েন ও তীব্র নাটকীয় মুহূর্ত',
+    description: 'Countdowns, high-stakes tension & gripping dramatic twists',
     instruction:
       'High-stakes thriller pacing. Use countdown timers, perilous consequences, dramatic emotional swings, and life-altering decisions to manufacture relentless momentum.',
   },
@@ -242,7 +242,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'নস্টালজিয়া ও রেট্রো স্মৃতি',
     icon: '📼',
     category: 'Entertainment',
-    description: 'অতীতের সোনালী দিন, পুরনো কার্টুন, গেম ও মধুর নস্টালজিয়া',
+    description: 'Golden memories, classic cartoons, retro games & heartfelt nostalgia',
     instruction:
       'Warm, sentimental, bittersweet retrospective tone. Evoke vivid memories of childhood, classic tech, 90s/2000s pop culture, retro aesthetics, and the timeless magic of simpler times.',
   },
@@ -256,7 +256,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'লাইফস্টাইল, ভ্লগ ও নান্দনিক',
     icon: '🍳',
     category: 'Lifestyle',
-    description: 'ঘরোয়া অনুভূতি, নান্দনিক ভিজ্যুয়াল ও প্রতিদিনের জীবনের গল্প',
+    description: 'Cozy vibes, aesthetic visuals & relatable everyday storytelling',
     instruction:
       'Warm, aesthetic, intimate daily vlog style. Focus on sensory morning routines, relatable personal reflections, coffee brewing moments, thoughtful productivity, and gentle self-love.',
   },
@@ -266,7 +266,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'ভ্রমণ ও রোমাঞ্চ অভিযান',
     icon: '✈️',
     category: 'Lifestyle',
-    description: 'নতুন দেশ, অচেনা সংস্কৃতি, অ্যাডভেঞ্চার ও রোমাঞ্চকর জার্নি',
+    description: 'New destinations, local cultures, adventure & unforgettable journeys',
     instruction:
       'Adventurous, culturally respectful explorer tone. Describe breathtaking landscapes, local street encounters, hidden gems, culinary discoveries, and the personal transformation of world travel.',
   },
@@ -276,7 +276,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'রান্না ও ফুড রিভিউ',
     icon: '🍲',
     category: 'Lifestyle',
-    description: 'জিভে জল আনা স্বাদ, মসলার জাদু ও ক্রিস্পি ফুড বিবরণ',
+    description: 'Mouth-watering flavors, spice craft & vivid sensory food descriptions',
     instruction:
       'Mouth-watering, sensory-rich culinary presentation. Describe sizzling sounds, aromatic spice blends, umami textures, cross-sections of crispy dishes, and passionate cooking enthusiasm.',
   },
@@ -286,7 +286,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'শান্ত, ধীরস্থির ও মিনিমালিস্ট',
     icon: '🧘',
     category: 'Lifestyle',
-    description: 'মানসিক প্রশান্তি, মৃদু কণ্ঠ ও নিখুঁত আরামদায়ক পরিবেশ',
+    description: 'Peaceful ambiance, soft-spoken narration & soothing minimalist calm',
     instruction:
       'Soft-spoken, whisper-gentle, meditative ASMR pacing. Focus on tactile sounds, slow deliberate camera movements, uncluttered minimalism, and deep stress relief.',
   },
@@ -296,7 +296,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'ডিআইওয়াই ও মেকার ওয়ার্কশপ',
     icon: '🛠️',
     category: 'Lifestyle',
-    description: 'নিজে হাতে তৈরি, কাঠমিস্ত্রি, ইলেকট্রনিক্স ও ক্রাফটিং টিপস',
+    description: 'Hands-on building, woodworking, electronics & practical maker tips',
     instruction:
       'Hands-on, encouraging maker mindset. Walk through tool selection, safety warnings, precision measurements, clever workarounds, and the immense satisfaction of creating with your own hands.',
   },
@@ -306,7 +306,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'আধ্যাত্মিক ও মানসিক প্রশান্তি',
     icon: '🕊️',
     category: 'Lifestyle',
-    description: 'আত্মশুদ্ধি, নৈতিক শিক্ষা ও মনের গভীর প্রশান্তি লাভ',
+    description: 'Mindfulness, ethical wisdom & heartfelt reflections for inner peace',
     instruction:
       'Heartfelt, gentle, spiritually uplifting reflection. Offer ethical wisdom, inner peace reflections, gratitude practices, and compassionate guidance to soothe an anxious mind.',
   },
@@ -316,7 +316,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'প্যারেন্টিং ও পারিবারিক টিপস',
     icon: '👶',
     category: 'Lifestyle',
-    description: 'সন্তান লালন-পালন, মানসিক যত্ন ও পারিবারিক সুখের উপায়',
+    description: 'Practical child-rearing, emotional care & warm family guidance',
     instruction:
       'Empathetic, reassuring, non-judgmental parenting coach tone. Provide realistic, scientifically backed child development tips, emotional regulation tools, and warm encouragement for exhausted parents.',
   },
@@ -330,7 +330,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'শর্টস ও রিলস স্টাইল',
     icon: '⚡',
     category: 'Specialized',
-    description: '১-৩ সেকেন্ডে হুক, সুপারফাস্ট কাটিং ও জিরো ওয়েস্ট অব টাইম',
+    description: '1–3 second instant hooks, rapid cuts & zero wasted seconds',
     instruction:
       'Extreme short-form retention optimization. Under 3-second instant visual/audio hook, zero breathing room, lightning-fast kinetic pacing, dynamic text graphics, and immediate payoff in every sentence.',
   },
@@ -340,7 +340,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'এআই ও ফিউচারিস্টিক রূপরেখা',
     icon: '🤖',
     category: 'Specialized',
-    description: 'কৃত্রিম বুদ্ধিমত্তা, রোবটিক্স ও ভবিষ্যতের বিজ্ঞান-কল্পকাহিনী',
+    description: 'Artificial intelligence, robotics & visionary future-tech exploration',
     instruction:
       'Visionary, mind-bending, technological singularity exploration. Speculate on artificial general intelligence, humanoid robotics, neural implants, and the philosophical future of humanity with cutting-edge authority.',
   },
@@ -350,7 +350,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'সারভাইভাল ও বুনো অভিযান',
     icon: '🏕️',
     category: 'Specialized',
-    description: 'প্রকৃতির সাথে লড়াই, শেল্টার তৈরি ও বুনো পরিবেশে বেঁচে থাকা',
+    description: 'Wilderness survival, shelter craft & rugged outdoor resilience',
     instruction:
       'Rugged, pragmatic, survivalist expertise. Teach fire-starting techniques, wild foraging, knife craft, weather shelter construction, and primal resilience with stoic self-reliance.',
   },
@@ -360,7 +360,7 @@ export const CREATOR_TONES: CreatorToneItem[] = [
     bengaliLabel: 'চ্যাম্পিয়ন স্পোর্টস মানসিকতা',
     icon: '🏆',
     category: 'Specialized',
-    description: 'আন্ডারডগ থেকে কিংবদন্তি—খেলার মাঠের রোমহর্ষক গল্প ও প্রেরণা',
+    description: 'Underdog triumphs, athletic grit & thrilling sports storytelling',
     instruction:
       'Adrenaline-fueled sports documentary style. Celebrate underdog triumphs, legendary training grit, clutch fourth-quarter heart, and the relentless championship mindset that defines sporting legends.',
   },
@@ -408,19 +408,19 @@ export function stripLeadingEmoji(str: string): string {
  * e.g. "High-Energy & Viral (হাই-এনার্জি ও ভাইরাল)"
  */
 export function formatToneDisplay(tone: CreatorToneItem): string {
-  return `${tone.label} (${tone.bengaliLabel})`;
+  return tone.label;
 }
 
 /**
  * Get user-friendly display string for any tone ID or custom tone string (with icon for badges/exports)
  */
 export function getToneDisplayName(idOrCustom: string): string {
-  if (!idOrCustom) return '📖 Storytelling & Cinematic (গল্প বলার ধরন ও সিনেমাটিক)';
+  if (!idOrCustom) return '📖 Storytelling & Cinematic';
   const matched = findCreatorTone(idOrCustom);
   if (matched) {
-    return `${matched.icon} ${matched.label} (${matched.bengaliLabel})`;
+    return `${matched.icon} ${matched.label}`;
   }
-  return `✍️ ${stripLeadingEmoji(idOrCustom)} (কাস্টম)`;
+  return `✍️ ${stripLeadingEmoji(idOrCustom)} (Custom)`;
 }
 
 /**

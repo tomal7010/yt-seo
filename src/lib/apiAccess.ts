@@ -55,7 +55,7 @@ export interface UserAllowedApisResult {
 }
 
 export const ACCESS_DENIED_ERROR_MESSAGE =
-  'আপনার অ্যাকাউন্টে এই API-এর অ্যাক্সেস দেওয়া হয়নি। অ্যাক্সেস নিতে এডমিনের সাথে যোগাযোগ করুন।';
+  'Your account does not have access to this API. Please contact an administrator to request access.';
 
 function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -551,7 +551,7 @@ export async function resolveUserApiKey(
   if (!userDoc) {
     return {
       authorized: false,
-      error: 'অননুমোদিত অ্যাক্সেস। অনুগ্রহ করে সক্রিয় সাবস্ক্রিপশন সেশন প্রদান করুন। (Unauthorized: Active session required)',
+      error: 'Unauthorized: Active subscription session required.',
       status: 401,
     };
   }

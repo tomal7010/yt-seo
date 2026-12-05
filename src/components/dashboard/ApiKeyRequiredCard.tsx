@@ -27,7 +27,7 @@ interface ApiKeyRequiredCardProps {
 }
 
 export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
-  featureName = 'ভাইরাল ভিডিও রাডার ও ট্রেন্ডিং অ্যানালিটিক্স',
+  featureName = 'Viral Video Radar & Trending Analytics',
   onKeySuccess,
   className = '',
 }) => {
@@ -43,7 +43,7 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
     const cleanKey = inputKey.trim();
 
     if (!cleanKey) {
-      setErrorMessage('অনুগ্রহ করে একটি বৈধ YouTube Data API v3 Key প্রদান করুন।');
+      setErrorMessage('Please enter a valid YouTube Data API v3 Key.');
       return;
     }
 
@@ -55,13 +55,13 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
 
     if (!check.valid) {
       setIsVerifying(false);
-      setErrorMessage(check.error || 'YouTube API Key যাচাই ব্যর্থ হয়েছে। দয়া করে সঠিক কী দিন।');
+      setErrorMessage(check.error || 'YouTube API Key validation failed. Please enter a valid key.');
       return;
     }
 
     // Key is verified and valid! Save to Redux and storage
     dispatch(setApiKey(cleanKey));
-    setSuccessMessage('YouTube API Key সফলভাবে যাচাই ও সংযুক্ত হয়েছে! রিয়েল ডেটা আনলক হচ্ছে...');
+    setSuccessMessage('YouTube API Key verified and connected! Unlocking live data...');
     setIsVerifying(false);
 
     if (onKeySuccess) {
@@ -96,17 +96,17 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
         <div className="space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30">
             <Sparkles className="w-3 h-3 text-cyan-600 dark:text-cyan-500" />
-            <span>১০০% অফিসিয়াল রিয়েল YouTube ডেটা ইঞ্জিন</span>
+            <span>100% Official Live YouTube Data Engine</span>
           </div>
 
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            🔑 BBT Secret YT Code প্রয়োজন
+            🔑 BBT Secret YT Code Required
           </h2>
 
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-lg mx-auto">
-            <strong className="text-slate-900 dark:text-white font-semibold">{featureName}</strong> দেখতে
-            আপনার নিজস্ব BBT Secret YT Code প্রদান করুন। কোনো ডামি বা ফেক ডেটা নেই
-            — সমস্ত ভিউজ, VPH, ট্যাগ এবং মেট্রিক্স সরাসরি ইউটিউব থেকে লাইভ লোড করা হবে।
+            Enter your BBT Secret YT Code to view{' '}
+            <strong className="text-slate-900 dark:text-white font-semibold">{featureName}</strong>.
+            No dummy or mock data — all views, VPH, tags, and metrics are loaded live from YouTube.
           </p>
         </div>
 
@@ -122,11 +122,11 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
               >
                 {showKey ? (
                   <>
-                    <EyeOff className="w-3 h-3" /> লুকান
+                    <EyeOff className="w-3 h-3" /> Hide
                   </>
                 ) : (
                   <>
-                    <Eye className="w-3 h-3" /> দেখুন
+                    <Eye className="w-3 h-3" /> Show
                   </>
                 )}
               </button>
@@ -143,7 +143,7 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
               />
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              এটি নিরাপদভাবে আপনার ব্রাউজারের লোকাল স্টোরেজে সংরক্ষিত থাকে।
+              Stored securely in your browser&apos;s local storage.
             </p>
           </div>
 
@@ -177,12 +177,12 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
               {isVerifying ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin text-white" />
-                  <span>YT লাইভ যাচাই করা হচ্ছে...</span>
+                  <span>Verifying YT Live...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 text-white" />
-                  <span>ভেরিফাই ও কানেক্ট করুন (Verify & Unlock Real Data)</span>
+                  <span>Verify &amp; Unlock Real Data</span>
                 </>
               )}
             </button>
@@ -193,7 +193,7 @@ export const ApiKeyRequiredCard: React.FC<ApiKeyRequiredCardProps> = ({
               className="w-full py-2 px-4 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-1.5 cursor-pointer border border-slate-200 dark:border-slate-800"
             >
               <Key className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
-              <span>BBT Secret Code মডাল খুলুন</span>
+              <span>Open BBT Secret Code Modal</span>
             </button>
           </div>
         </form>

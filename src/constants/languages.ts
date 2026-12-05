@@ -196,7 +196,7 @@ export function formatLanguageDisplay(lang: WorldLanguage): string {
  * Get user-friendly display string for any language code or custom language name (with flag for badges/exports)
  */
 export function getLanguageDisplayName(codeOrCustom: string): string {
-  if (!codeOrCustom) return '🇧🇩 বাংলা (Bengali)';
+  if (!codeOrCustom) return '🇺🇸 English';
   const matched = findLanguage(codeOrCustom);
   if (matched) {
     if (matched.name.toLowerCase() === matched.englishName.toLowerCase()) {
@@ -204,5 +204,5 @@ export function getLanguageDisplayName(codeOrCustom: string): string {
     }
     return `${matched.flag} ${matched.name} (${matched.englishName})`;
   }
-  return `🌐 ${stripLeadingFlag(codeOrCustom)} (কাস্টম)`;
+  return `🌐 ${stripLeadingFlag(codeOrCustom)} (Custom)`;
 }

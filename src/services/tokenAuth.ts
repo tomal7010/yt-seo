@@ -123,7 +123,7 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
   if (!sanitized) {
     return {
       valid: false,
-      error: 'অনুগ্রহ করে অ্যাক্সেস টোকেন লিখুন। (Access token is required)',
+      error: 'Access token is required.',
     };
   }
 
@@ -233,14 +233,14 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
     return {
       valid: false,
       expired: false,
-      error: data.message || data.error || 'অকার্যকর অ্যাক্সেস টোকেন!',
+      error: data.message || data.error || 'Invalid access token!',
     };
   } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি।';
+    const msg = err instanceof Error ? err.message : 'Unable to connect to the server.';
     return {
       valid: false,
       expired: false,
-      error: `টোকেন যাচাই করতে সার্ভারে সংযোগ করা যায়নি: ${msg}`,
+      error: `Unable to connect to server to verify token: ${msg}`,
     };
   }
 }

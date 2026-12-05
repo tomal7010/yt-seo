@@ -89,13 +89,13 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <span>{cta.buttonText || 'গেট সাবস্ক্রিপশন টোকেন'}</span>
+                <span>{cta.buttonText || 'Get Subscription Token'}</span>
                 <span className="text-[10px] sm:text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border-cyan-200 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/30">
                   {cta.badgeText || 'Instant Key Delivery'}
                 </span>
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
-                {cta.modalDescription || 'পছন্দের পেমেন্ট মাধ্যম বেছে নিয়ে সরাসরি টোকেন বুঝে নিন'}
+                {cta.modalDescription || 'Choose your preferred payment method to receive your access token'}
               </p>
             </div>
           </div>
@@ -144,14 +144,14 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                <span>মেয়াদ: {selectedPlan.period}</span>
+                <span>Duration: {selectedPlan.period}</span>
               </p>
             </div>
             <div className="text-right">
               <div className="text-xl font-extrabold text-cyan-700 dark:text-cyan-400 tracking-tight">
                 {selectedPlan.priceBDT}
               </div>
-              <div className="text-[11px] text-slate-600 dark:text-slate-400">বা {selectedPlan.priceUSD}</div>
+              <div className="text-[11px] text-slate-600 dark:text-slate-400">or {selectedPlan.priceUSD}</div>
             </div>
           </div>
 
@@ -166,7 +166,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
           <div className="space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
               <PhoneCall className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-              <span>ধাপ ১: সরাসরি যোগাযোগ করুন (Fastest Option)</span>
+              <span>Step 1: Direct Contact (Fastest Option)</span>
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -182,14 +182,14 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                     <MessageCircle className="w-5 h-5" />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">WhatsApp এ অর্ডার করুন</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Order via WhatsApp</div>
                     <div className="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono">
                       {whatsappNumber}
                     </div>
                   </div>
                 </div>
                 <span className="text-xs font-semibold px-2 py-1 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">
-                  ইনস্ট্যান্ট চ্যাট ↗
+                  Instant Chat ↗
                 </span>
               </a>
 
@@ -205,12 +205,12 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                     <Send className="w-5 h-5" />
                   </div>
                   <div className="text-left">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">Telegram এ যোগাযোগ</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Contact via Telegram</div>
                     <div className="text-[11px] text-sky-700 dark:text-sky-400 font-mono">@{telegramUsername}</div>
                   </div>
                 </div>
                 <span className="text-xs font-semibold px-2 py-1 rounded bg-sky-500/20 text-sky-800 dark:text-sky-300">
-                  চ্যাট করুন ↗
+                  Chat Now ↗
                 </span>
               </a>
             </div>
@@ -221,9 +221,9 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                 <CreditCard className="w-3.5 h-3.5 text-pink-500 dark:text-pink-400" />
-                <span>বিকাশ / নগদ (Personal Send Money)</span>
+                <span>bKash / Nagad (Personal Send Money)</span>
               </span>
-              <span className="text-[11px] text-slate-600 dark:text-slate-400">বাংলাদেশ ক্রিয়েটর</span>
+              <span className="text-[11px] text-slate-600 dark:text-slate-400">Bangladesh Creators</span>
             </div>
 
             <div className="flex items-center justify-between bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 rounded-lg px-3.5 py-2.5">
@@ -238,12 +238,12 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
                 {copiedType === 'bkash' ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-                    <span className="text-emerald-600 dark:text-emerald-400">কপি হয়েছে!</span>
+                    <span className="text-emerald-600 dark:text-emerald-400">Copied!</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    <span>কপি নাম্বার</span>
+                    <span>Copy Number</span>
                   </>
                 )}
               </button>
@@ -251,14 +251,13 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
 
             <ol className="text-xs text-slate-600 dark:text-slate-400 space-y-1 list-decimal list-inside leading-relaxed">
               <li>
-                উপরের নাম্বারে <strong className="text-slate-900 dark:text-slate-200">{selectedPlan.priceBDT}</strong> টাকা
-                সেন্ড মানি করুন।
+                Send Money <strong className="text-slate-900 dark:text-slate-200">{selectedPlan.priceBDT}</strong> to the number above.
               </li>
-              <li>রেফারেন্সে আপনার নাম বা ইমেইল লিখুন।</li>
+              <li>Enter your name or email as the payment reference.</li>
               <li>
-                পেমেন্টের TrxID এবং স্ক্রিনশট হোয়াটসঅ্যাপ বা টেলিগ্রামে পাঠান।
+                Send the payment TrxID and screenshot via WhatsApp or Telegram.
               </li>
-              <li>৫ মিনিটের মধ্যে আপনার ব্যক্তিগত সিক্রেট অ্যাক্সেস টোকেন প্রদান করা হবে।</li>
+              <li>Your personal secret access token will be delivered within 5 minutes.</li>
             </ol>
           </div>
 
@@ -279,7 +278,7 @@ export const SubscriptionOrderModal: React.FC<SubscriptionOrderModalProps> = ({
             onClick={onClose}
             className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700 flex items-center justify-center"
           >
-            বন্ধ করুন (Close)
+            Close
           </button>
         </div>
       </div>

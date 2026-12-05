@@ -1,7 +1,7 @@
 import type { QuickTopic } from '@/types';
 
 export const QUICK_TOPICS: QuickTopic[] = [
-  { label: 'সব (All)', value: 'ALL' },
+  { label: 'All', value: 'ALL' },
   { label: '🤖 AI & ChatGPT', value: 'AI Tutorial' },
   { label: '📱 Tech & Gadgets', value: 'Tech Review' },
   { label: '💻 Coding & Dev', value: 'Coding' },

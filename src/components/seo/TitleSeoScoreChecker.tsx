@@ -33,20 +33,20 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
     // 1. Length Check (50-70 chars is optimal)
     let lengthScore = 20;
     let lengthStatus: 'good' | 'warning' | 'bad' = 'good';
-    let lengthMsg = 'টাইটেলের দৈর্ঘ্য আদর্শ (৫০–৭০ ক্যারেক্টার)। মোবাইলে পুরো টাইটেল প্রদর্শিত হবে।';
+    let lengthMsg = 'Ideal title length (50–70 characters). The full title will be visible on mobile.';
 
     if (length === 0) {
       lengthScore = 0;
       lengthStatus = 'bad';
-      lengthMsg = 'একটি আকর্ষণীয় ভিডিও টাইটেল লিখুন।';
+      lengthMsg = 'Enter an engaging video title to analyze.';
     } else if (length < 35) {
       lengthScore = 10;
       lengthStatus = 'warning';
-      lengthMsg = 'টাইটেলটি কিছুটা ছোট (৩৫ ক্যারেক্টারের কম)। আরও কিছু তথ্য বা কিওয়ার্ড যোগ করুন।';
+      lengthMsg = 'Title is a bit short (under 35 characters). Consider adding more context or keywords.';
     } else if (length > 70) {
       lengthScore = 12;
       lengthStatus = 'warning';
-      lengthMsg = 'টাইটেলটি ৭০ ক্যারেক্টারের চেয়ে বড়। ইউটিউব মোবাইল অ্যাপে শেষের অংশ কেটে যেতে পারে।';
+      lengthMsg = 'Title exceeds 70 characters. It may get truncated in the YouTube mobile app.';
     }
 
     // 2. Power Words & Emotional Triggers Check
@@ -63,55 +63,55 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
     // 4. Keyword Placement Check
     const kw = targetKeyword.trim().toLowerCase();
     let keywordScore = 20;
-    let keywordMsg = 'টার্গেট কিওয়ার্ড টাইটেলে অন্তর্ভুক্ত আছে।';
+    let keywordMsg = 'Target keyword is included in the title.';
 
     if (kw) {
       const titleLower = title.toLowerCase();
       const first40 = titleLower.slice(0, 40);
       if (first40.includes(kw)) {
         keywordScore = 25;
-        keywordMsg = 'চমৎকার! টার্গেট কিওয়ার্ডটি টাইটেলের প্রথম ৪০ ক্যারেক্টারে অবস্থান করছে।';
+        keywordMsg = 'Great! Your target keyword appears within the first 40 characters of the title.';
       } else if (titleLower.includes(kw)) {
         keywordScore = 18;
-        keywordMsg = 'কিওয়ার্ড উপস্থিত আছে, তবে টাইটেলের শুরুতে রাখলে CTR ও সার্চ ভিজিবিলিটি আরও বাড়বে।';
+        keywordMsg = 'Keyword is present, but placing it closer to the start improves CTR and search visibility.';
       } else {
         keywordScore = 5;
-        keywordMsg = 'টার্গেট কিওয়ার্ডটি টাইটেলে পাওয়া যায়নি। কিওয়ার্ডটি টাইটেলে যোগ করুন।';
+        keywordMsg = 'Target keyword was not found in the title. Consider adding it naturally.';
       }
     } else {
       keywordScore = 15;
-      keywordMsg = 'টার্গেট কিওয়ার্ড উল্লেখ করলে আরও নিখুঁত স্কোর পাওয়া যাবে।';
+      keywordMsg = 'Add a target keyword for a more accurate SEO score.';
     }
 
     // 5. Overall Score Calculation (0 - 100)
     const rawTotal = lengthScore + powerScore + formattingScore + keywordScore + 15;
     const totalScore = Math.min(100, Math.max(10, rawTotal));
 
-    // Suggestions / Bengali Improvement Tips
+    // Suggestions / Optimization Tips
     const tips: string[] = [];
     if (!hasPowerWord) {
-      tips.push('একটি পাওয়ার ওয়ার্ড যোগ করুন (যেমন: "সেরা", "সহজ", "গোপন", "১০০%", "Masterclass")।');
+      tips.push('Add a power word (e.g., "Best", "Secret", "Easy", "Masterclass", "Free").');
     }
     if (!hasNumber) {
-      tips.push('সংখ্যা বা সাল ব্যবহার করুন (যেমন: "২০২৬", "Top 5", "১০ মিনিটে")।');
+      tips.push('Include a number or year (e.g., "2026", "Top 5", "In 10 Minutes").');
     }
     if (!hasBrackets) {
-      tips.push('ব্র্যাকেট বা ডিভাইডার ব্যবহার করুন (যেমন: [Full Guide], | Step by Step)।');
+      tips.push('Use brackets or dividers for scannability (e.g., [Full Guide], | Step by Step).');
     }
     if (length > 70) {
-      tips.push('টাইটেল সংক্ষেপ করে ৫০–৬৫ ক্যারেক্টারের মধ্যে রাখুন যেন মোবাইলে কেটে না যায়।');
+      tips.push('Shorten the title to 50–65 characters so it does not get cut off on mobile.');
     }
     if (tips.length === 0) {
-      tips.push('আপনার টাইটেলটি চমৎকারভাবে অপটিমাইজড! এটি হাই CTR অর্জনের জন্য আদর্শ।');
+      tips.push('Your title is well-optimized and ready for high click-through rates!');
     }
 
     // Generate 4 optimized alternative titles
     const baseTopic = kw || (words.slice(0, 3).join(' ') || 'AI Tutorial');
     const optimizedSuggestions = [
       `${title.split('|')[0].trim()} | Complete Masterclass 2026`,
-      `মাত্র ১০ মিনিটে ${baseTopic} শিখুন (সহজ বাংলায় Full Guide)`,
-      `কেন ${baseTopic} এখন সবচেয়ে বেশি ভাইরাল? গোপন ট্রিকস 🔥`,
-      `২০২৬ সালে ${baseTopic} করার সেরা ৫টি গোপন নিয়ম [100% প্রমাণিত]`,
+      `Learn ${baseTopic} in Just 10 Minutes [Step-by-Step Full Guide]`,
+      `Why ${baseTopic} Is Going Viral Right Now (Hidden Secrets 🔥)`,
+      `Top 5 Proven ${baseTopic} Strategies for 2026 [100% Tested]`,
     ];
 
     return {
@@ -141,7 +141,7 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
         bg: 'bg-emerald-600 dark:bg-emerald-500',
         text: 'text-emerald-800 dark:text-emerald-300',
         badge: 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300',
-        label: 'অসাধারণ টাইটেল (High CTR & Search Ready)',
+        label: 'Excellent Title (High CTR & Search Ready)',
       };
     }
     if (score >= 70) {
@@ -149,14 +149,14 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
         bg: 'bg-cyan-600 dark:bg-cyan-500',
         text: 'text-cyan-800 dark:text-cyan-300',
         badge: 'bg-cyan-50 text-cyan-800 border-cyan-300 dark:bg-cyan-500/15 dark:border-cyan-500/30 dark:text-cyan-300',
-        label: 'ভালো টাইটেল (Good Title)',
+        label: 'Good Title',
       };
     }
     return {
       bg: 'bg-amber-600 dark:bg-amber-500',
       text: 'text-amber-800 dark:text-amber-300',
       badge: 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300',
-      label: 'মাঝারি টাইটেল (Needs Improvement)',
+      label: 'Needs Improvement',
     };
   };
 
@@ -172,13 +172,13 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <span>ইউটিউব ভিডিও টাইটেল ও এসইও স্কোর চেকার</span>
+              <span>YouTube Video Title &amp; SEO Score Checker</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
                 CTR Predictor
               </span>
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              আপনার ভিডিওর টাইটেল টেস্ট করে ইনস্ট্যান্ট CTR স্কোর, লেন্থ অডিট ও ইমপ্রুভমেন্ট টিপস দেখুন
+              Test your video title for instant CTR score, length audit, and optimization tips
             </p>
           </div>
         </div>
@@ -186,26 +186,26 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
           <div className="md:col-span-2 space-y-1.5">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-              ভিডিও টাইটেল (Video Title):
+              Video Title:
             </label>
             <input
               type="text"
               value={titleInput}
               onChange={(e) => setTitleInput(e.target.value)}
-              placeholder="আপনার ইউটিউব ভিডিওর টাইটেল লিখুন..."
+              placeholder="Enter your YouTube video title..."
               className="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all font-sans"
             />
           </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-              টার্গেট কিওয়ার্ড (ঐচ্ছিক):
+              Target Keyword (Optional):
             </label>
             <input
               type="text"
               value={targetKeyword}
               onChange={(e) => setTargetKeyword(e.target.value)}
-              placeholder="যেমন:Video Editing"
+              placeholder="e.g., Video Editing"
               className="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all font-sans"
             />
           </div>
@@ -219,7 +219,7 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                সারগ্রাহী SEO ও CTR স্কোর
+                Overall SEO &amp; CTR Score
               </span>
               <Sparkles className="w-4 h-4 text-cyan-500" />
             </div>
@@ -238,12 +238,12 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
 
           <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400">
             <div className="flex justify-between font-mono">
-              <span>ক্যারেক্টার সংখ্যা:</span>
-              <strong className="text-slate-900 dark:text-white">{analysis.length} টি</strong>
+              <span>Characters:</span>
+              <strong className="text-slate-900 dark:text-white">{analysis.length}</strong>
             </div>
             <div className="flex justify-between font-mono">
-              <span>শব্দ সংখ্যা:</span>
-              <strong className="text-slate-900 dark:text-white">{analysis.wordCount} টি</strong>
+              <span>Words:</span>
+              <strong className="text-slate-900 dark:text-white">{analysis.wordCount}</strong>
             </div>
           </div>
         </div>
@@ -251,7 +251,7 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
         {/* Diagnostic Checkpoints */}
         <div className="lg:col-span-2 p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xl space-y-3.5">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-            অ্যালগরিদম চেকলিস্ট ও বিশ্লেষণ (Audit Checkpoints)
+            Algorithm Audit Checkpoints
           </h4>
 
           {/* Checkpoint 1: Length */}
@@ -263,7 +263,7 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
             )}
             <div className="text-xs">
               <strong className="text-slate-900 dark:text-slate-200 font-semibold block">
-                টাইটেল লেন্থ ({analysis.length} ক্যারেক্টার)
+                Title Length ({analysis.length} characters)
               </strong>
               <p className="text-slate-600 dark:text-slate-400 mt-0.5">{analysis.lengthMsg}</p>
             </div>
@@ -274,7 +274,7 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
             <CheckCircle2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
             <div className="text-xs">
               <strong className="text-slate-900 dark:text-slate-200 font-semibold block">
-                কিওয়ার্ড প্লেসমেন্ট
+                Keyword Placement
               </strong>
               <p className="text-slate-600 dark:text-slate-400 mt-0.5">{analysis.keywordMsg}</p>
             </div>
@@ -289,24 +289,24 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
             )}
             <div className="text-xs">
               <strong className="text-slate-900 dark:text-slate-200 font-semibold block">
-                ইমোশনাল হুক ও পাওয়ার ওয়ার্ডস
+                Emotional Hooks &amp; Power Words
               </strong>
               <p className="text-slate-600 dark:text-slate-400 mt-0.5">
-                {analysis.hasPowerWord ? '✓ পাওয়ার ওয়ার্ড বিদ্যমান। ' : 'পাওয়ার ওয়ার্ড অনুপস্থিত। '}
-                {analysis.hasNumber ? '✓ সংখ্যা বা সাল বিদ্যমান।' : 'সংখ্যা/সাল যোগ করলে ক্লিক রেট বাড়ে।'}
+                {analysis.hasPowerWord ? '✓ Power word detected. ' : 'No power word detected. '}
+                {analysis.hasNumber ? '✓ Number or year detected.' : 'Adding a number or year boosts click rate.'}
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 3. Actionable Bengali Tips & Suggested Optimized Titles */}
+      {/* 3. Actionable Tips & Suggested Optimized Titles */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Tips Box */}
         <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xl space-y-3">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-cyan-500" />
-            <span>উন্নতির কার্যকর পরামর্শ (Optimization Tips)</span>
+            <span>Optimization Tips</span>
           </h4>
 
           <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300">
@@ -325,7 +325,7 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
         <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xl space-y-3">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-500" />
-            <span>সুপারিশকৃত হাই-CTR টাইটেল আইডিয়া (১-ক্লিকে কপি)</span>
+            <span>Suggested High-CTR Title Ideas (1-Click Copy)</span>
           </h4>
 
           <div className="space-y-2 pt-1">
@@ -342,7 +342,7 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
                   <button
                     onClick={() => handleCopySuggestion(sug, idx)}
                     className="p-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700 shadow-2xs"
-                    title="টাইটেল কপি করুন"
+                    title="Copy title"
                   >
                     {copiedTitleIndex === idx ? (
                       <Check className="w-3.5 h-3.5 text-emerald-500 stroke-3" />
@@ -354,7 +354,7 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
                   <button
                     onClick={() => setTitleInput(sug)}
                     className="p-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500 text-cyan-700 hover:text-slate-950 dark:text-cyan-400 dark:hover:text-slate-950 transition-colors cursor-pointer text-xs font-bold"
-                    title="টাইটেল হিসেবে সেট করুন"
+                    title="Use as title"
                   >
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
@@ -370,11 +370,11 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
         <div className="flex items-center justify-between">
           <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
             <Monitor className="w-4 h-4 text-cyan-500" />
-            <span>ইউটিউব সার্চ প্রিভিউ (Search Card Preview)</span>
+            <span>YouTube Search Card Preview</span>
           </h4>
           <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium flex items-center gap-1">
             <Smartphone className="w-3.5 h-3.5" />
-            মোবাইল ও ডেক্সটপ সিমুলেশন
+            Mobile &amp; Desktop Simulation
           </span>
         </div>
 
@@ -385,7 +385,7 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
             </div>
             <div className="space-y-1.5 flex-1 min-w-0">
               <h5 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2">
-                {titleInput || 'আপনার ভিডিওর টাইটেল লিখলে এখানে প্রিভিউ দেখা যাবে'}
+                {titleInput || 'Enter a video title above to see the YouTube search preview'}
               </h5>
               <div className="text-[11px] text-slate-600 dark:text-slate-400 font-medium flex items-center gap-2">
                 <span>Your Channel Name</span>

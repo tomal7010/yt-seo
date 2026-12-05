@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Flame,
   Bookmark,
   LogOut,
   ShieldCheck,
@@ -26,6 +25,7 @@ import { calculateDaysRemaining, maskToken } from '@/services/tokenAuth';
 import { SubscriptionOrderModal, type PlanDetails } from '../subscription/SubscriptionOrderModal';
 import { SUBSCRIPTION_PLANS } from '../subscription/SubscriptionPlans';
 import { SavedModal } from '../modals/SavedModal';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { getSavedVideos, fetchSavedVideos, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
@@ -237,17 +237,20 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* 1. Left Side: Brand Logo, Title & Pro Radar Badge        */}
           {/* ========================================================= */}
 
-          <Link href="/" className="min-w-0 block cursor-pointer">
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
-            {/* Flame Logo with Gradient & Glow */}
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-linear-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0 ring-1 ring-cyan-300/30">
-              <Flame className="w-4.5 h-4.5 sm:w-6 sm:h-6 text-white fill-white/20" />
-            </div>
+          <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0 min-w-0 cursor-pointer">
+            <img
+              src="/logo.svg"
+              alt="BBT SEO TOOL"
+              className="h-8 sm:h-9 w-auto object-contain shrink-0"
+            />
 
             {/* Brand Title & PRO Radar Badge */}
             <div className="min-w-0">
               <div className="flex items-center gap-1 sm:gap-2">
-                <span className="text-sm sm:text-base md:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+                <span
+                  translate="no"
+                  className="notranslate text-sm sm:text-base md:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap"
+                >
                   BBT <span className="text-cyan-600 dark:text-cyan-400">SEO TOOL</span>
                 </span>
                 <span className="inline-flex items-center text-[8px] sm:text-[10px] font-semibold uppercase tracking-wider px-1 sm:px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 whitespace-nowrap shrink-0">
@@ -258,11 +261,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Viral & Outlier Analytics
               </p>
             </div>
-          </div>          
           </Link>
 
           {/* ========================================================= */}
-          {/* 2. Right Side: Services Dropdown + Theme + User Menu     */}
+          {/* 2. Right Side: Services + Language + Theme + User Menu    */}
           {/* ========================================================= */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* Services: {count} active Pill Button & Dropdown */}
@@ -274,7 +276,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-expanded={isServicesOpen}
                   aria-haspopup="true"
                   aria-label={`Active Services (${assignedApis.length})`}
-                  title={`সক্রিয় সার্ভিসসমূহ (${assignedApis.length})`}
+                  title={`Active Services (${assignedApis.length})`}
                   className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap cursor-pointer transition-all active:scale-95 shadow-xs bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 dark:text-slate-100 dark:border-slate-700/80"
                 >
                   <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
@@ -296,7 +298,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="absolute right-0 top-full mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl p-3 z-50 animate-fadeIn ring-1 ring-slate-900/5 dark:ring-white/5"
                   >
                     <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                      <span>সক্রিয় সার্ভিসসমূহ ({assignedApis.length})</span>
+                      <span>Active Services ({assignedApis.length})</span>
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     </div>
 
@@ -315,7 +317,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         ))
                       ) : (
                         <div className="py-3 px-2 text-center text-xs text-slate-500 dark:text-slate-400">
-                          কোনো সার্ভিস অ্যাক্টিভ নেই
+                          No active services found
                         </div>
                       )}
                     </div>
@@ -324,14 +326,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
 
+            {/* Global Language Switcher */}
+            <LanguageSwitcher />
+
             {/* Theme Toggle Button (Light / Dark) */}
             <button
               type="button"
               onClick={() => dispatch(toggleTheme())}
               title={
                 theme === 'dark'
-                  ? 'লাইট মোড চালু করুন (Switch to Light Mode)'
-                  : 'ডার্ক মোড চালু করুন (Switch to Dark Mode)'
+                  ? 'Switch to Light Mode'
+                  : 'Switch to Dark Mode'
               }
               className="w-10 h-10 rounded-xl border transition-all cursor-pointer flex items-center justify-center bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border-slate-200/80 shadow-xs dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-white dark:border-slate-800 dark:shadow-none active:scale-95 shrink-0"
               aria-label="Toggle Theme"
@@ -389,7 +394,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </div>
                       <span
                         className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-[#0E131F]"
-                        title="সক্রিয় সেশন (Active)"
+                        title="Active Session"
                       />
                     </div>
 
@@ -489,8 +494,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         label: 'Dashboard',
                         badge: '',
                         badgeClass: '',
-                        subtitle: 'সকল ফিচার ওভারভিউ',
-                        titleAttr: 'ড্যাশবোর্ড হোম খুলুন',
+                        subtitle: 'Overview of all tools & features',
+                        titleAttr: 'Open Dashboard Home',
                         Icon: LayoutDashboard,
                         isActive: pathname === '/dashboard',
                       },
@@ -500,8 +505,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         badge: 'PRO',
                         badgeClass:
                           'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950',
-                        subtitle: 'কীওয়ার্ড রাডার, ট্যাগ ও টাইটেল চেকার',
-                        titleAttr: 'ইউটিউব এসইও টুলস ও কিওয়ার্ড রাডার খুলুন',
+                        subtitle: 'Keyword radar, tags & title checker',
+                        titleAttr: 'Open YouTube SEO Tools & Keyword Radar',
                         Icon: Sparkles,
                         isActive:
                           pathname === '/youtube-seo' ||
@@ -513,8 +518,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         badge: 'HD',
                         badgeClass:
                           'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950',
-                        subtitle: 'মুভি স্ট্রিমিং ও ডাউনলোড',
-                        titleAttr: 'মুভি ও ভিডিও লাইব্রেরি খুলুন',
+                        subtitle: 'Stream & download curated movies',
+                        titleAttr: 'Open Movie & Video Library',
                         Icon: Film,
                         isActive:
                           pathname === '/movie' ||
@@ -684,11 +689,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                           router.replace('/');
                         }
                       }}
-                      title="টোকেন সেশন শেষ করুন ও লগআউট হন"
+                      title="End token session and log out"
                       className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-400 dark:border-rose-500/30 transition-all cursor-pointer active:scale-98 shadow-xs"
                     >
                       <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                      <span>লগআউট (Logout)</span>
+                      <span>Logout</span>
                     </button>
                   </div>
                 </div>

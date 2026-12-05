@@ -144,14 +144,14 @@ export const SavedModal: React.FC<SavedModalProps> = ({
                   id="saved-videos-title"
                   className="text-base sm:text-lg font-black text-slate-950 dark:text-white tracking-tight"
                 >
-                  সংরক্ষিত ভিডিওসমূহ (Saved Videos)
+                  Saved Videos
                 </h3>
                 <span className="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
                   {videos.length}
                 </span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 hidden sm:block">
-                ভাইরাল ভিডিও রাডার ও ড্যাশবোর্ড থেকে বুকমার্ক করা সমস্ত ভিডিও
+                All videos bookmarked from Viral Video Radar and the dashboard
               </p>
             </div>
           </div>
@@ -162,31 +162,31 @@ export const SavedModal: React.FC<SavedModalProps> = ({
                 type="button"
                 onClick={() => setConfirmClear(true)}
                 className="px-2.5 py-1.5 rounded-xl border border-rose-200 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
-                title="সবগুলো ডিলিট করুন"
+                title="Delete all saved videos"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">সব মুছুন</span>
+                <span className="hidden sm:inline">Clear All</span>
               </button>
             )}
 
             {confirmClear && (
               <div className="flex items-center gap-1.5 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 px-2 py-1 rounded-xl">
                 <span className="text-[11px] font-bold text-rose-700 dark:text-rose-300">
-                  নিশ্চিত?
+                  Sure?
                 </span>
                 <button
                   type="button"
                   onClick={handleClearAll}
                   className="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-700 cursor-pointer"
                 >
-                  হ্যাঁ
+                  Yes
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
                   className="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-bold hover:bg-slate-300 cursor-pointer"
                 >
-                  না
+                  No
                 </button>
               </div>
             )}
@@ -213,7 +213,7 @@ export const SavedModal: React.FC<SavedModalProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="সংরক্ষিত ভিডিও খুঁজুন (টাইটেল বা চ্যানেল)..."
+                placeholder="Search saved videos (title or channel)..."
                 className="w-full pl-10 pr-9 py-2 rounded-xl text-xs bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
               />
               {searchQuery && (
@@ -240,10 +240,10 @@ export const SavedModal: React.FC<SavedModalProps> = ({
               </div>
               <div className="max-w-md mx-auto space-y-1.5 px-4">
                 <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                  সংরক্ষিত ভিডিও লোড হচ্ছে...
+                  Loading saved videos...
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                  ডেটাবেজ থেকে আপনার বুকমার্ক করা ভিডিও ডেটা সিঙ্ক করা হচ্ছে
+                  Syncing your bookmarked videos from the database
                 </p>
               </div>
             </div>
@@ -254,26 +254,26 @@ export const SavedModal: React.FC<SavedModalProps> = ({
               </div>
               <div className="max-w-md mx-auto space-y-1.5 px-4">
                 <h4 className="text-base font-bold text-slate-900 dark:text-white">
-                  এখনো কোনো ভিডিও সেভ করা হয়নি
+                  No videos saved yet
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  ভাইরাল ভিডিও রাডার বা ড্যাশবোর্ড থেকে ভিডিও কার্ডের ওপরের{' '}
+                  Click the{' '}
                   <span className="font-semibold text-amber-600 dark:text-amber-400">
-                    বুকমার্ক আইকন
+                    bookmark icon
                   </span>{' '}
-                  ক্লিক করে পছন্দের ভিডিওগুলো এখানে সংরক্ষণ করুন।
+                  on any video card in Viral Video Radar or the dashboard to save it here.
                 </p>
               </div>
             </div>
           ) : filteredVideos.length === 0 ? (
             <div className="py-12 text-center text-slate-600 dark:text-slate-400">
-              <p className="text-sm font-semibold">&ldquo;{searchQuery}&rdquo; দিয়ে কোনো ভিডিও পাওয়া যায়নি</p>
+              <p className="text-sm font-semibold">No videos found matching &ldquo;{searchQuery}&rdquo;</p>
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 className="mt-2 text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline cursor-pointer"
               >
-                ফিল্টার রিসেট করুন
+                Reset Search
               </button>
             </div>
           ) : (
@@ -359,20 +359,20 @@ export const SavedModal: React.FC<SavedModalProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700/80 min-h-[38px] sm:min-h-0"
-                      title="ইউটিউবে ভিডিও দেখুন"
+                      title="Watch video on YouTube"
                     >
                       <ExternalLink className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                      <span>ভিডিও দেখুন ↗</span>
+                      <span>Watch Video ↗</span>
                     </a>
 
                     <button
                       type="button"
                       onClick={(e) => handleRemove(video.id, e)}
                       className="px-3 py-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 dark:border-rose-900/50 dark:hover:bg-rose-950/40 dark:text-rose-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[38px] sm:min-h-0"
-                      title="সংরক্ষণ থেকে মুছুন"
+                      title="Remove from saved"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span className="sm:hidden">মুছে ফেলুন</span>
+                      <span className="sm:hidden">Remove</span>
                     </button>
                   </div>
                 </div>
@@ -387,7 +387,7 @@ export const SavedModal: React.FC<SavedModalProps> = ({
         <div className="p-3.5 sm:p-4 border-t border-slate-200 dark:border-slate-800/90 bg-slate-50/60 dark:bg-slate-900/60 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 shrink-0">
           <div className="flex items-center gap-1.5 font-medium">
             <Layers className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            <span>মোট {videos.length}টি বুকমার্ক</span>
+            <span>Total {videos.length} bookmarked</span>
           </div>
 
           <button
@@ -395,7 +395,7 @@ export const SavedModal: React.FC<SavedModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white font-bold transition-all cursor-pointer"
           >
-            বন্ধ করুন (Close)
+            Close
           </button>
         </div>
       </div>

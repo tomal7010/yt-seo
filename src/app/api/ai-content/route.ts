@@ -122,7 +122,7 @@ async function callGeminiApi(
 
         // If API key itself is explicitly invalid, stop immediately with clear error
         if (errorText.includes('API_KEY_INVALID') || errorText.includes('BBT AI Secret Code not valid')) {
-          throw new Error('আপনার প্রদানকৃত BBT AI Secret Code টি সঠিক নয়। অনুগ্রহ করে সঠিক কী দিন।');
+          throw new Error('The provided BBT AI Secret Code is invalid. Please provide a valid key.');
         }
 
         // If 404 (model not found / deprecated), 400 (model issue), 429, 500, or 503
@@ -159,7 +159,7 @@ async function callGeminiApi(
       return candidateText;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('BBT AI Secret Code টি সঠিক নয়')) {
+      if (msg.includes('BBT AI Secret Code is invalid')) {
         throw err;
       }
       lastErrorMsg = msg;
@@ -245,7 +245,7 @@ export async function POST(request: Request) {
       body = (await request.json()) as AiContentRequestBody;
     } catch {
       return NextResponse.json(
-        { error: 'INVALID_REQUEST', message: 'অবৈধ রিকোয়েস্ট বডি প্রদান করা হয়েছে।' },
+        { error: 'INVALID_REQUEST', message: 'Invalid request body provided.' },
         { status: 400 }
       );
     }
@@ -253,13 +253,13 @@ export async function POST(request: Request) {
     const topic = body.topic?.trim();
     if (!topic) {
       return NextResponse.json(
-        { error: 'TOPIC_REQUIRED', message: 'ভিডিও টপিক বা আইডিয়া প্রদান করুন।' },
+        { error: 'TOPIC_REQUIRED', message: 'Please provide a video topic or idea.' },
         { status: 400 }
       );
     }
 
     const niche = body.niche?.trim() || 'General YouTube';
-    const rawLanguage = (body.language || 'bn').trim();
+    const rawLanguage = (body.language || 'en').trim();
     const language: OutputLanguage = rawLanguage;
     const rawTone = (body.tone || 'storytelling').trim();
     const tone: CreatorTone = rawTone;
@@ -282,7 +282,7 @@ export async function POST(request: Request) {
 
     // Comprehensive Language Resolution & Strict Guidelines
     const matchedLang = findLanguage(rawLanguage);
-    let languageLabel = 'বাংলা (Bengali)';
+    let languageLabel = 'English';
     let languageInstructions = '';
 
     if (
@@ -493,7 +493,7 @@ The JSON must adhere to this exact schema:
       return NextResponse.json(
         {
           error: 'AI_PARSE_ERROR',
-          message: 'AI থেকে প্রস্তুতকৃত কন্টেন্ট পার্স করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
+          message: 'Failed to parse generated AI content. Please try again.',
         },
         { status: 502 }
       );
@@ -592,12 +592,12 @@ The JSON must adhere to this exact schema:
     });
   } catch (error: unknown) {
     console.error('AI Content Studio Route Error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'অপ্রত্যাশিত ত্রুটি ঘটেছে।';
+    const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred.';
 
     return NextResponse.json(
       {
         error: 'GENERATION_FAILED',
-        message: `কন্টেন্ট তৈরিতে ব্যর্থ: ${errorMessage}`,
+        message: `Failed to generate content: ${errorMessage}`,
       },
       { status: 500 }
     );

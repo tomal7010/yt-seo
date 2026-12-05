@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: 'অননুমোদিত অ্যাক্সেস। অনুগ্রহ করে সক্রিয় সাবস্ক্রিপশন সেশন প্রদান করুন। (Unauthorized: Active session required)',
+          error: 'Unauthorized: Active subscription session required.',
         },
         { status: 401, headers: corsHeaders }
       );

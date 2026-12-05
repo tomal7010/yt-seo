@@ -47,7 +47,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
   const handleValidateAndFetch = async () => {
     const cleanKey = apiKey.trim();
     if (!cleanKey) {
-      setValidationError('অনুগ্রহ করে একটি BBT Secret YT Code প্রদান করুন।');
+      setValidationError('Please enter a BBT Secret YT Code.');
       return;
     }
 
@@ -59,11 +59,11 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
 
     if (!check.valid) {
       setIsValidating(false);
-      setValidationError(check.error || 'YouTube API Key যাচাই ব্যর্থ হয়েছে। সঠিক কী প্রদান করুন।');
+      setValidationError(check.error || 'YouTube API Key validation failed. Please provide a valid key.');
       return;
     }
 
-    setValidationSuccess('YouTube API Key সঠিক! লাইভ ডেটা আনা হচ্ছে...');
+    setValidationSuccess('YouTube API Key verified! Fetching live data...');
     setIsValidating(false);
     onApiKeyChange(cleanKey);
     onFetch();
@@ -110,7 +110,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
                 )}
               </div>
               <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400">
-                অফিসিয়াল BBT Secret YT Code কানেকশন ও লাইভ সার্চ
+                Official BBT Secret YT Code connection &amp; live search
               </p>
             </div>
           </div>
@@ -152,11 +152,11 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
               >
                 {showKey ? (
                   <>
-                    <EyeOff className="w-3 h-3" /> লুকান
+                    <EyeOff className="w-3 h-3" /> Hide
                   </>
                 ) : (
                   <>
-                    <Eye className="w-3 h-3" /> দেখুন
+                    <Eye className="w-3 h-3" /> Show
                   </>
                 )}
               </button>
@@ -170,7 +170,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
               className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs font-mono focus:outline-none focus:border-cyan-500 transition-colors"
             />
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              এটি নিরাপদভাবে আপনার ব্রাউজারের লোকাল স্টোরেজে সংরক্ষিত থাকে।
+              Stored securely in your browser&apos;s local storage.
             </p>
           </div>
         </div>
@@ -184,7 +184,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
               className="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 min-h-[40px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
             >
               <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-              <span>কী মুছুন (Clear & Disconnect)</span>
+              <span>Clear &amp; Disconnect</span>
             </button>
           ) : (
             <div className="hidden sm:block" />
@@ -196,7 +196,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
               onClick={onClose}
               className="flex-1 sm:flex-initial px-4 py-2.5 sm:py-2 min-h-[40px] rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium cursor-pointer flex items-center justify-center"
             >
-              বাতিল
+              Cancel
             </button>
             <button
               type="button"
@@ -207,12 +207,12 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
               {isLoadingLive || isValidating ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
-                  <span>যাচাই করা হচ্ছে...</span>
+                  <span>Verifying...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-3.5 h-3.5 text-white" />
-                  <span>যাচাই ও লাইভ ফেচ করুন</span>
+                  <span>Verify &amp; Fetch Live Data</span>
                 </>
               )}
             </button>

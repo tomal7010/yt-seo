@@ -35,10 +35,10 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
 
   const [topicInput, setTopicInput] = useState('');
   const [include2026, setInclude2026] = useState(true);
-  const [includeBangla, setIncludeBangla] = useState(true);
+  const [includeBangla, setIncludeBangla] = useState(false);
   const [includeIntent, setIncludeIntent] = useState(true);
   const [generatedTags, setGeneratedTags] = useState<string[]>(() =>
-    generateTagsForTopic('', true, true, true)
+    generateTagsForTopic('', true, false, true)
   );
   const [copiedType, setCopiedType] = useState<'comma' | 'hashtag' | null>(null);
   const [copiedSingleTag, setCopiedSingleTag] = useState<string | null>(null);
@@ -135,13 +135,13 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
         <div className="space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
             <AlertCircle className="w-3.5 h-3.5" />
-            <span>🔒 অ্যাক্সেস সীমাবদ্ধ (Access Restricted)</span>
+            <span>🔒 Access Restricted</span>
           </div>
           <h3 className="text-lg font-black text-slate-900 dark:text-white">
-            এই প্রিমিয়াম ফিচারটি আপনার অ্যাকাউন্টে সক্রিয় নেই
+            This premium feature is not active on your account
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-            এই টুলটি ব্যবহার করার জন্য অনুমোদিত অ্যাক্সেস প্রয়োজন। ফিচারটি চালু করতে অনুগ্রহ করে এডমিনের সাথে যোগাযোগ করুন।
+            Authorized access is required to use this tool. Please contact an administrator to enable this feature.
           </p>
         </div>
 
@@ -156,7 +156,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>WhatsApp এ যোগাযোগ</span>
+                <span>Contact on WhatsApp</span>
               </a>
             )}
             {telegramUrl && (
@@ -167,7 +167,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                <span>Telegram এ যোগাযোগ</span>
+                <span>Contact on Telegram</span>
               </a>
             )}
           </div>
@@ -187,13 +187,13 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                <span>ইউটিউব ভাইরাল ট্যাগ জেনারেটর</span>
+                <span>YouTube Viral Tag Generator</span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border border-cyan-500/30">
                   Tag Suite
                 </span>
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                যেকোনো ভিডিও টপিকের জন্য ইউটিউব অ্যালগরিদম ফ্রেন্ডলি হাই-র‍্যাঙ্কিং ট্যাগ তৈরি করুন
+                Generate algorithm-friendly, high-ranking YouTube tags for any video topic
               </p>
             </div>
           </div>
@@ -208,7 +208,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
                 type="text"
                 value={topicInput}
                 onChange={(e) => setTopicInput(e.target.value)}
-                placeholder="আপনার ভিডিওর বিষয়বস্তু লিখুন (যেমন:Video Editing, Bangla Natok, রান্নার রেসিপি)..."
+                placeholder="Enter your video topic (e.g., Video Editing, AI Tools, Cooking Recipe)..."
                 className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all font-sans"
               />
             </div>
@@ -219,7 +219,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
               className="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-2xl bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:brightness-110 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/20 cursor-pointer disabled:opacity-50 shrink-0"
             >
               <Sparkles className="w-4 h-4 text-slate-950" />
-              <span>ট্যাগ তৈরি করুন</span>
+              <span>Generate Tags</span>
             </button>
           </div>
 
@@ -232,7 +232,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
                 onChange={(e) => setInclude2026(e.target.checked)}
                 className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500 cursor-pointer"
               />
-              <span className="font-semibold">২০২৬ / 2026 ট্যাগ যোগ করুন</span>
+              <span className="font-semibold">Include 2026 Year Tags</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -242,7 +242,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
                 onChange={(e) => setIncludeBangla(e.target.checked)}
                 className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500 cursor-pointer"
               />
-              <span className="font-semibold">বাংলা ট্যাগ ও কিওয়ার্ড</span>
+              <span className="font-semibold">Include Bengali Regional Tags</span>
             </label>
 
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -252,7 +252,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
                 onChange={(e) => setIncludeIntent(e.target.checked)}
                 className="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500 cursor-pointer"
               />
-              <span className="font-semibold">সার্চ ইন্টেন্ট (Tutorial, Guide, Tips)</span>
+              <span className="font-semibold">Search Intent (Tutorial, Guide, Tips)</span>
             </label>
           </div>
         </form>
@@ -264,9 +264,9 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <span>মোট প্রস্তুত ট্যাগ:</span>
+              <span>Generated Tags:</span>
               <strong className="text-cyan-600 dark:text-cyan-400 font-mono text-sm">
-                {generatedTags.length} টি
+                {generatedTags.length}
               </strong>
             </span>
 
@@ -279,10 +279,10 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
                   ? 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30'
                   : 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30'
               }`}
-              title="ইউটিউব স্টুডিওতে সর্বোচ্চ ৫০০ ক্যারেক্টার ট্যাগ দেওয়া যায়"
+              title="YouTube Studio allows up to 500 characters in the Tags field"
             >
-              <span>{characterCount} / 500 ক্যারেক্টার</span>
-              {isOverLimit && <span className="text-[10px] font-sans">(লিমিট অতিক্রম)</span>}
+              <span>{characterCount} / 500 chars</span>
+              {isOverLimit && <span className="text-[10px] font-sans">(Over Limit)</span>}
             </div>
           </div>
 
@@ -295,12 +295,12 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
               {copiedType === 'comma' ? (
                 <>
                   <Check className="w-3.5 h-3.5 stroke-3 text-slate-950" />
-                  <span>কমা দিয়ে সব ট্যাগ কপি হয়েছে!</span>
+                  <span>All Tags Copied!</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5 text-slate-950" />
-                  <span>কমা দিয়ে সব ট্যাগ কপি (Studio Ready)</span>
+                  <span>Copy Comma Tags (Studio Ready)</span>
                 </>
               )}
             </button>
@@ -312,12 +312,12 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
               {copiedType === 'hashtag' ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-500 stroke-3" />
-                  <span>হ্যাশট্যাগ কপি হয়েছে!</span>
+                  <span>Hashtags Copied!</span>
                 </>
               ) : (
                 <>
                   <Hash className="w-3.5 h-3.5 text-slate-950" />
-                  <span>হ্যাশট্যাগ আকারে</span>
+                  <span>Copy as Hashtags</span>
                 </>
               )}
             </button>
@@ -326,10 +326,10 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
               <button
                 onClick={() => onNavigateToDashboard(topicInput)}
               className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 rounded-xl bg-linear-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-cyan-500/20 cursor-pointer text-center"
-               title="এই টপিকের ভাইরাল ভিডিও দেখুন"
+               title="View viral videos for this topic"
               >
                 <Video className="w-3.5 h-3.5 text-slate-950" />
-                <span>ভিডিও ড্যাশবোর্ড</span>
+                <span>Video Dashboard</span>
                 <ExternalLink className="w-3 h-3 text-slate-950" />
               </button>
             )}
@@ -343,7 +343,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
               key={idx}
               onClick={() => handleCopySingle(tag)}
               className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200/90 shadow-2xs dark:bg-slate-950/80 dark:hover:bg-slate-800/90 dark:border-slate-800 dark:text-slate-200 hover:border-cyan-500/60 dark:hover:border-cyan-500/60 text-xs font-mono font-medium flex items-center gap-1.5 transition-all cursor-pointer group active:scale-98"
-              title="কপি করতে ক্লিক করুন"
+              title="Click to copy"
             >
               <span>{tag}</span>
               {copiedSingleTag === tag ? (
@@ -359,7 +359,7 @@ export const ViralTagGenerator: React.FC<ViralTagGeneratorProps> = ({
         <div className="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-xs text-cyan-900 dark:text-cyan-300 flex items-start gap-2.5 mt-2">
           <Sparkles className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            <strong>প্রো-টিপ:</strong> উপরে <strong>&ldquo;কমা দিয়ে সব ট্যাগ কপি&rdquo;</strong> বাটনে ক্লিক করে সরাসরি YouTube Studio-এর <em>Tags</em> বক্সে পেস্ট করুন। একই সাথে ৩–৫টি মূল হ্যাশট্যাগ ভিডিওর Description বক্সে রেখে দিলে ভিডিও অ্যালগরিদমে দ্রুত সাজেস্ট হয়।
+            <strong>Pro Tip:</strong> Click <strong>&ldquo;Copy Comma Tags&rdquo;</strong> above and paste directly into the <em>Tags</em> box in YouTube Studio. Also include 3–5 core hashtags in your video description to help YouTube suggest your video faster.
           </p>
         </div>
       </div>

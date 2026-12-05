@@ -52,7 +52,7 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
         border: 'border-emerald-200 dark:border-emerald-500/40',
         text: 'text-emerald-800 dark:text-emerald-300',
         badge: 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950',
-        label: 'চমৎকার সুযোগ (High Opportunity)',
+        label: 'High Opportunity',
       };
     }
     if (score >= 60) {
@@ -61,7 +61,7 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
         border: 'border-cyan-200 dark:border-cyan-500/40',
         text: 'text-cyan-800 dark:text-cyan-300',
         badge: 'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950',
-        label: 'ভালো সুযোগ (Good Opportunity)',
+        label: 'Good Opportunity',
       };
     }
     return {
@@ -69,7 +69,7 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
       border: 'border-amber-200 dark:border-amber-500/40',
       text: 'text-amber-800 dark:text-amber-300',
       badge: 'bg-amber-600 text-white dark:bg-amber-500 dark:text-slate-950',
-      label: 'মাঝারি প্রতিযোগিতা (Competitive)',
+      label: 'Competitive',
     };
   };
 
@@ -89,17 +89,17 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
-                {metrics.region === 'BD' ? '🇧🇩 বাংলাদেশ' : '🌍 গ্লোবাল'}
+                {metrics.region === 'BD' ? '🇧🇩 Bangladesh' : '🌍 Global'}
               </span>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
                 &ldquo;{metrics.keyword}&rdquo;
               </h3>
               <span className="text-xs font-bold text-slate-600 dark:text-slate-400">
-                লাইভ SEO অ্যানালাইসিস
+                Live SEO Analysis
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              ইউটিউব অ্যালগরিদম ও সার্চ সিগন্যাল অনুযায়ী রিয়েল-টাইম কিওয়ার্ড অডিট রিপোর্ট
+              Real-time keyword audit based on YouTube algorithm and search signals
             </p>
           </div>
         </div>
@@ -109,7 +109,7 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xs">
             <div className="text-right">
               <div className="text-[10px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                সুযোগ স্কোর (Opportunity)
+                Opportunity Score
               </div>
               <div className="text-xs font-bold text-slate-900 dark:text-slate-200">
                 {oppTheme.label}
@@ -125,7 +125,7 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
           {onClear && (
             <button
               onClick={onClear}
-              title="অ্যানালাইসিস বন্ধ করুন"
+              title="Close analysis"
               className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition-colors cursor-pointer border border-slate-200 dark:border-slate-700/60"
             >
               <X className="w-4 h-4" />
@@ -139,21 +139,21 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
         {/* Metric 1: Monthly Search Volume */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800/80 space-y-1">
           <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
-            <span className="text-[11px] font-semibold uppercase">মাসিক সার্চ ভলিউম</span>
+            <span className="text-[11px] font-semibold uppercase">Monthly Search Volume</span>
             <Search className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
           </div>
           <div className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-mono">
             {metrics.searchVolume}
           </div>
           <div className="text-[10px] text-slate-600 dark:text-slate-400">
-            ইউটিউব সার্চ ভেলোসিটি
+            YouTube Search Velocity
           </div>
         </div>
 
         {/* Metric 2: Growth Trend */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800/80 space-y-1">
           <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
-            <span className="text-[11px] font-semibold uppercase">গ্রোথ ট্রেন্ড</span>
+            <span className="text-[11px] font-semibold uppercase">Growth Trend</span>
             <TrendingUp className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
           </div>
           <div className="flex items-center gap-1.5">
@@ -166,43 +166,43 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
             </span>
           </div>
           <div className="text-[10px] text-slate-600 dark:text-slate-400">
-            সাম্প্রতিক ভিউয়ার আগ্রহ
+            Recent Viewer Interest
           </div>
         </div>
 
         {/* Metric 3: Competition Level */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800/80 space-y-1">
           <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
-            <span className="text-[11px] font-semibold uppercase">কম্পিটিশন লেভেল</span>
+            <span className="text-[11px] font-semibold uppercase">Competition Level</span>
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-500" />
           </div>
           <div className="flex items-center gap-1.5">
             {metrics.competition === 'Low' ? (
               <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Low (সহজ র‍্যাঙ্ক)
+                Low (Easy Rank)
               </span>
             ) : metrics.competition === 'Medium' ? (
               <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/25">
-                Medium (মাঝারি)
+                Medium
               </span>
             ) : (
               <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-800 border border-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-500/25">
-                High (কঠিন)
+                High
               </span>
             )}
           </div>
           <div className="text-[10px] text-slate-600 dark:text-slate-400">
             {metrics.competition === 'Low'
-              ? 'নতুন চ্যানেলের জন্য দ্রুত র‍্যাঙ্কের সুযোগ'
-              : 'উচ্চমানের কনটেন্ট প্রয়োজন'}
+              ? 'Fast ranking opportunity for new channels'
+              : 'High-quality content recommended'}
           </div>
         </div>
 
         {/* Metric 4: Viral Potential & Difficulty */}
         <div className="p-3 sm:p-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200/90 dark:border-slate-800/80 space-y-1">
           <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
-            <span className="text-[11px] font-semibold uppercase">ভাইরাল স্কোর / ডিফিকাল্টি</span>
+            <span className="text-[11px] font-semibold uppercase">Viral Score / Difficulty</span>
             <BarChart2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-500" />
           </div>
           <div className="flex items-baseline justify-between">
@@ -227,7 +227,7 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
             <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
-            <span>সুপারিশকৃত ইউটিউব ভাইরাল ট্যাগসমূহ ({metrics.recommendedTags.length}টি)</span>
+            <span>Recommended Viral YouTube Tags ({metrics.recommendedTags.length})</span>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
@@ -238,12 +238,12 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
               {copiedTags ? (
                 <>
                   <Check className="w-3.5 h-3.5 stroke-3 text-white dark:text-slate-950" />
-                  <span>সবগুলো ট্যাগ কপি হয়েছে!</span>
+                  <span>All Tags Copied!</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5 text-white dark:text-slate-950" />
-                  <span>১-ক্লিকে সব ভাইরাল ট্যাগ কপি করুন</span>
+                  <span>Copy All Viral Tags</span>
                 </>
               )}
             </button>
@@ -253,7 +253,7 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
               className="w-full sm:w-auto min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
             >
               <Video className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
-              <span>ভিডিওগুলো দেখুন</span>
+              <span>View Videos</span>
             </button>
           </div>
         </div>
@@ -265,7 +265,7 @@ export const KeywordSeoOverviewCard: React.FC<KeywordSeoOverviewCardProps> = ({
               key={idx}
               onClick={() => handleCopySingleTag(tag)}
               className="px-2.5 py-1 rounded-lg text-xs font-mono bg-white dark:bg-slate-900/90 text-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/60 dark:hover:border-cyan-500/60 transition-all cursor-pointer flex items-center gap-1 group/tag shadow-2xs"
-              title="কপি করতে ক্লিক করুন"
+              title="Click to copy tag"
             >
               <span>{tag}</span>
               {copiedTagItem === tag ? (

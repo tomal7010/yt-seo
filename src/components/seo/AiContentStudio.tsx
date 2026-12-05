@@ -54,7 +54,7 @@ export const AiContentStudio: React.FC<AiContentStudioProps> = ({
   const [topic, setTopic] = useState<string>(initialTopic);
   const [niche, setNiche] = useState<string>(initialNiche);
   const [videoFormat, setVideoFormat] = useState<VideoFormat>('LONG');
-  const [language, setLanguage] = useState<OutputLanguage>('bn');
+  const [language, setLanguage] = useState<OutputLanguage>('en');
   const [tone, setTone] = useState<CreatorTone>('storytelling');
 
   // Generation & Results State
@@ -157,25 +157,25 @@ ${generatedContent.tags}
   const handleGenerateContent = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!topic.trim()) {
-      setError('অনুগ্রহ করে আপনার ভিডিও টপিক বা আইডিয়াটি লিখুন।');
+      setError('Please enter your video topic or idea.');
       return;
     }
 
     if (!hasGeminiAccess) {
-      setError('এই টুলটি ব্যবহার করার জন্য অনুমোদিত অ্যাক্সেস প্রয়োজন। ফিচারটি চালু করতে অনুগ্রহ করে এডমিনের সাথে যোগাযোগ করুন।');
+      setError('Authorized access is required to use this tool. Please contact an administrator to enable this feature.');
       return;
     }
 
     setIsLoading(true);
     setError(null);
-    setLoadingStep('ভাইরাল টাইটেল ও সাইকোলজিক্যাল হুক জেনারেট হচ্ছে...');
+    setLoadingStep('Generating viral titles & psychological hooks...');
 
     const stepTimer1 = setTimeout(() => {
-      setLoadingStep('হাই-রিটেনশন ভিডিও স্ক্রিপ্ট ও কথা বলার স্টোরি তৈরি হচ্ছে...');
+      setLoadingStep('Writing high-retention video script & storytelling flow...');
     }, 2800);
 
     const stepTimer2 = setTimeout(() => {
-      setLoadingStep('হাই-কনট্রাস্ট থাম্বনেইল আইডিয়া ও এসইও ডেসক্রিপশন সাজানো হচ্ছে...');
+      setLoadingStep('Crafting high-contrast thumbnail concepts & SEO description...');
     }, 6000);
 
     try {
@@ -198,13 +198,13 @@ ${generatedContent.tags}
       const data = (await response.json()) as AiContentApiResponse;
 
       if (!response.ok || !data.success || !data.data) {
-        setError(data.message || data.error || 'কন্টেন্ট জেনারেশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
+        setError(data.message || data.error || 'Content generation failed. Please try again.');
         return;
       }
 
       setGeneratedContent(data.data);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'সার্ভারের সাথে সংযোগ বিচ্ছিন্ন হয়েছে।';
+      const msg = err instanceof Error ? err.message : 'Connection to server lost.';
       setError(msg);
     } finally {
       clearTimeout(stepTimer1);
@@ -223,13 +223,13 @@ ${generatedContent.tags}
         <div className="space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
             <AlertCircle className="w-3.5 h-3.5" />
-            <span>🔒 অ্যাক্সেস সীমাবদ্ধ (Access Restricted)</span>
+            <span>🔒 Access Restricted</span>
           </div>
           <h3 className="text-lg font-black text-slate-900 dark:text-white">
-            এই প্রিমিয়াম ফিচারটি আপনার অ্যাকাউন্টে সক্রিয় নেই
+            This premium feature is not active on your account
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-            এই টুলটি ব্যবহার করার জন্য অনুমোদিত অ্যাক্সেস প্রয়োজন। ফিচারটি চালু করতে অনুগ্রহ করে এডমিনের সাথে যোগাযোগ করুন।
+            Authorized access is required to use this tool. Please contact an administrator to enable this feature.
           </p>
         </div>
 
@@ -244,7 +244,7 @@ ${generatedContent.tags}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>WhatsApp এ যোগাযোগ</span>
+                <span>Contact on WhatsApp</span>
               </a>
             )}
             {telegramUrl && (
@@ -255,7 +255,7 @@ ${generatedContent.tags}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-linear-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-600/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                <span>Telegram এ যোগাযোগ</span>
+                <span>Contact on Telegram</span>
               </a>
             )}
           </div>
@@ -275,14 +275,14 @@ ${generatedContent.tags}
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
-                কন্টেন্ট ক্রিয়েটর
+                AI Content Studio
               </h2>
               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-linear-to-r from-purple-500/20 to-pink-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
                 <Zap className="w-2.5 h-2.5 fill-current" /> Pro AI
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              হাই-সিটিআর টাইটেল, রিটেনশন স্ক্রিপ্ট, থাম্বনেইল কনসেপ্ট ও কমপ্লিট ইউটিউব এসইও প্যাকেজ
+              High-CTR titles, retention scripts, thumbnail concepts &amp; complete YouTube SEO packages
             </p>
           </div>
         </div>
@@ -296,7 +296,7 @@ ${generatedContent.tags}
             <label className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-purple-500" />
-                ভিডিও টপিক বা কনসেপ্ট আইডিয়া (Topic / Video Idea)
+                Topic / Video Idea
               </span>
              
             </label>
@@ -305,7 +305,7 @@ ${generatedContent.tags}
                 type="text"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                placeholder="যেমন: ঘরে বসে AI দিয়ে ভিডিও এডিটিং শিখুন অথবা Freelancing Roadmap 2026..."
+                placeholder="e.g., Learn AI Video Editing from Home or Freelancing Roadmap 2026..."
                 className="w-full pl-4 pr-10 py-3 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-900/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500/40"
               />
               {topic && (
@@ -326,7 +326,7 @@ ${generatedContent.tags}
             <div className="space-y-2">
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                 <Video className="w-3.5 h-3.5 text-blue-500" />
-                ভিডিও ফরম্যাট (Format)
+                Video Format
               </label>
               <div className="grid grid-cols-2 gap-2">
                 <button
@@ -339,7 +339,7 @@ ${generatedContent.tags}
                   }`}
                 >
                   <Video className="w-4 h-4" />
-                  <span>লং ভিডিও (8–15 min)</span>
+                  <span>Long Video (8–15 min)</span>
                 </button>
 
                 <button
@@ -352,7 +352,7 @@ ${generatedContent.tags}
                   }`}
                 >
                   <Smartphone className="w-4 h-4" />
-                  <span>ইউটিউব শর্টস (60s)</span>
+                  <span>YouTube Shorts (60s)</span>
                 </button>
               </div>
             </div>
@@ -362,10 +362,10 @@ ${generatedContent.tags}
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-purple-500" />
-                  আউটপুট ভাষা (Output Language)
+                  Output Language
                 </span>
                 <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold">
-                  ১০০+ বৈশ্বিক ভাষা
+                  100+ Global Languages
                 </span>
               </label>
               <LanguageSelector
@@ -379,10 +379,10 @@ ${generatedContent.tags}
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Flame className="w-3.5 h-3.5 text-amber-500" />
-                  ক্রিয়েটর টোন (Tone & Style)
+                  Creator Tone &amp; Style
                 </span>
                 <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold">
-                  ৩০+ ক্রিয়েটর স্টাইল
+                  30+ Creator Styles
                 </span>
               </label>
               <ToneSelector
@@ -410,12 +410,12 @@ ${generatedContent.tags}
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{loadingStep || 'কন্টেন্ট তৈরি হচ্ছে...'}</span>
+                  <span>{loadingStep || 'Generating content...'}</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4 fill-white/20" />
-                  <span> এক্সপার্ট কন্টেন্ট তৈরি করুন (Generate Content)</span>
+                  <span>Generate Expert Content</span>
                 </>
               )}
             </button>
@@ -447,7 +447,7 @@ ${generatedContent.tags}
                 </span>
                 <span className="text-xs text-slate-500">•</span>
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  {generatedContent.viralTitles.length}টি ভাইরাল টাইটেল
+                  {generatedContent.viralTitles.length} Viral Titles
                 </span>
               </div>
               <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white mt-1 line-clamp-1">
@@ -464,12 +464,12 @@ ${generatedContent.tags}
                 {copiedKey === 'full-package' ? (
                   <>
                     <Check className="w-4 h-4 text-emerald-300" />
-                    <span>পুরো প্যাকেজ কপি হয়েছে!</span>
+                    <span>Full Package Copied!</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-4 h-4" />
-                    <span>📋 পুরো প্যাকেজ কপি করুন</span>
+                    <span>📋 Copy Full Package</span>
                   </>
                 )}
               </button>
@@ -479,7 +479,7 @@ ${generatedContent.tags}
                 onClick={handleGenerateContent}
                 disabled={isLoading}
                 className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer active:scale-95"
-                title="পুনরায় তৈরি করুন"
+                title="Regenerate content"
               >
                 <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
               </button>
@@ -495,10 +495,10 @@ ${generatedContent.tags}
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                    ৫টি হাই-CTR ভাইরাল টাইটেল ও সাইকোলজিক্যাল হুক
+                    5 High-CTR Viral Titles &amp; Psychological Hooks
                   </h4>
                   <p className="text-[11px] text-slate-500">
-                    ইউটিউব অ্যালগরিদম ও ভিউয়ারদের ক্লিকের হার (CTR) বাড়ানোর জন্য টেস্টেড প্যাটার্ন
+                    Tested patterns engineered to maximize click-through rate (CTR) and YouTube algorithm reach
                   </p>
                 </div>
               </div>
@@ -520,7 +520,7 @@ ${generatedContent.tags}
                       </p>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1.5">
                         <span className="font-semibold text-purple-600 dark:text-purple-400">
-                          সাইকোলজিক্যাল ট্রিগার:
+                          Psychological Trigger:
                         </span>
                         <span>{t.hookExplanation}</span>
                       </p>
@@ -537,19 +537,19 @@ ${generatedContent.tags}
                       type="button"
                       onClick={() => handleCopy(t.title, `title-${idx}`)}
                       className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-all cursor-pointer text-xs flex items-center gap-1 font-bold"
-                      title="টাইটেল কপি করুন"
+                      title="Copy title"
                     >
                       {copiedKey === `title-${idx}` ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-500" />
                           <span className="text-emerald-600 dark:text-emerald-400 text-[10px]">
-                            কপি হয়েছে
+                            Copied
                           </span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          <span className="text-[10px]">কপি</span>
+                          <span className="text-[10px]">Copy</span>
                         </>
                       )}
                     </button>
@@ -568,10 +568,10 @@ ${generatedContent.tags}
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                    হাই-রিটেনশন ভিডিও স্ক্রিপ্ট (Full Retention Script)
+                    Full Retention Video Script
                   </h4>
                   <p className="text-[11px] text-slate-500">
-                    প্যাটার্ন-ইন্টারাপ্ট হুক, ভ্যালু প্রমিস, ধাপে ধাপে গল্প এবং কনভার্টিং সিটিএ
+                    Pattern-interrupt hook, value promise, structured storytelling, and high-converting CTA
                   </p>
                 </div>
               </div>
@@ -587,12 +587,12 @@ ${generatedContent.tags}
                 {copiedKey === 'full-script' ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>স্ক্রিপ্ট কপি হয়েছে</span>
+                    <span>Script Copied</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    <span>পুরো স্ক্রিপ্ট কপি</span>
+                    <span>Copy Full Script</span>
                   </>
                 )}
               </button>
@@ -608,7 +608,7 @@ ${generatedContent.tags}
                       0:00 - 0:15 Hook
                     </span>
                     <span className="text-xs font-bold text-amber-900 dark:text-amber-300">
-                      প্যাটার্ন ইন্টারাপ্ট হুক (Pattern Interrupt)
+                      Pattern Interrupt Hook
                     </span>
                   </div>
                   <button
@@ -617,7 +617,7 @@ ${generatedContent.tags}
                     className="text-xs text-amber-800 dark:text-amber-400 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
                   >
                     {copiedKey === 'script-hook' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    <span>কপি হুক</span>
+                    <span>Copy Hook</span>
                   </button>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
@@ -626,7 +626,7 @@ ${generatedContent.tags}
                 {generatedContent.script.hookVisualCue && (
                   <div className="mt-2 pt-2 border-t border-amber-200 dark:border-amber-500/20 text-[11px] text-amber-800 dark:text-amber-400 flex items-center gap-1.5">
                     <CameraIcon className="w-3.5 h-3.5" />
-                    <span className="font-bold">ভিজ্যুয়াল কিউ (B-roll):</span>
+                    <span className="font-bold">Visual Cue (B-roll):</span>
                     <span>{generatedContent.script.hookVisualCue}</span>
                   </div>
                 )}
@@ -640,7 +640,7 @@ ${generatedContent.tags}
                       0:15 - 0:45 Intro
                     </span>
                     <span className="text-xs font-bold text-blue-900 dark:text-blue-300">
-                      ভ্যালু প্রমিস ও রিটেনশন লুপ (Value Promise)
+                      Value Promise &amp; Retention Loop
                     </span>
                   </div>
                   <button
@@ -649,7 +649,7 @@ ${generatedContent.tags}
                     className="text-xs text-blue-800 dark:text-blue-400 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
                   >
                     {copiedKey === 'script-intro' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    <span>কপি ইন্ট্রো</span>
+                    <span>Copy Intro</span>
                   </button>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
@@ -658,7 +658,7 @@ ${generatedContent.tags}
                 {generatedContent.script.introVisualCue && (
                   <div className="mt-2 pt-2 border-t border-blue-200 dark:border-blue-500/20 text-[11px] text-blue-800 dark:text-blue-400 flex items-center gap-1.5">
                     <CameraIcon className="w-3.5 h-3.5" />
-                    <span className="font-bold">ভিজ্যুয়াল কিউ:</span>
+                    <span className="font-bold">Visual Cue:</span>
                     <span>{generatedContent.script.introVisualCue}</span>
                   </div>
                 )}
@@ -667,7 +667,7 @@ ${generatedContent.tags}
               {/* 3. Body Points */}
               <div className="space-y-3">
                 <h5 className="text-xs font-black uppercase text-slate-600 dark:text-slate-400 tracking-wider">
-                  মূল পর্ব ও গল্প (Storytelling / Core Points)
+                  Storytelling / Core Points
                 </h5>
                 {generatedContent.script.bodyPoints.map((bp, idx) => (
                   <div
@@ -689,7 +689,7 @@ ${generatedContent.tags}
                         className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 cursor-pointer"
                       >
                         {copiedKey === `bp-${idx}` ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                        <span className="text-[10px]">কপি</span>
+                        <span className="text-[10px]">Copy</span>
                       </button>
                     </div>
                     <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
@@ -698,7 +698,7 @@ ${generatedContent.tags}
                     {bp.visualCue && (
                       <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-800 text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                         <CameraIcon className="w-3.5 h-3.5" />
-                        <span className="font-bold">ভিজ্যুয়াল ডিরেকশন:</span>
+                        <span className="font-bold">Visual Direction:</span>
                         <span>{bp.visualCue}</span>
                       </div>
                     )}
@@ -711,10 +711,10 @@ ${generatedContent.tags}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950 font-black text-[10px] uppercase">
-                      Outro & CTA
+                      Outro &amp; CTA
                     </span>
                     <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">
-                      কনভার্টিং কল-টু-অ্যাকশন (High-Converting CTA)
+                      High-Converting Call to Action
                     </span>
                   </div>
                   <button
@@ -723,7 +723,7 @@ ${generatedContent.tags}
                     className="text-xs text-emerald-800 dark:text-emerald-400 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
                   >
                     {copiedKey === 'script-outro' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    <span>কপি সিটিএ</span>
+                    <span>Copy CTA</span>
                   </button>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
@@ -732,7 +732,7 @@ ${generatedContent.tags}
                 {generatedContent.script.outroVisualCue && (
                   <div className="mt-2 pt-2 border-t border-emerald-200 dark:border-emerald-500/20 text-[11px] text-emerald-800 dark:text-emerald-400 flex items-center gap-1.5">
                     <CameraIcon className="w-3.5 h-3.5" />
-                    <span className="font-bold">ভিজ্যুয়াল কিউ:</span>
+                    <span className="font-bold">Visual Cue:</span>
                     <span>{generatedContent.script.outroVisualCue}</span>
                   </div>
                 )}
@@ -748,10 +748,10 @@ ${generatedContent.tags}
               </div>
               <div>
                 <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                  ৩টি হাই-কনট্রাস্ট থাম্বনেইল কনসেপ্ট (Thumbnail Concepts)
+                  3 High-Contrast Thumbnail Concepts
                 </h4>
                 <p className="text-[11px] text-slate-500">
-                  দর্শকের দৃষ্টি আকর্ষণ করার জন্য তৈরি ভিজ্যুয়াল লেআউট, টেক্সট ওভারলে এবং কালার প্যালেট
+                  Eye-catching visual layouts, text overlays, and color palettes designed for clicks
                 </p>
               </div>
             </div>
@@ -776,7 +776,7 @@ ${generatedContent.tags}
                           )
                         }
                         className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                        title="কনসেপ্ট কপি করুন"
+                        title="Copy concept"
                       >
                         {copiedKey === `th-${idx}` ? (
                           <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -789,7 +789,7 @@ ${generatedContent.tags}
                     {/* Simulated Thumbnail Badge Preview */}
                     <div className="rounded-lg bg-slate-900 text-white p-3 text-center border border-slate-800 shadow-inner">
                       <span className="text-[10px] uppercase tracking-wider text-slate-400 block mb-1">
-                        টেক্সট ওভারলে (Text Overlay)
+                        Text Overlay
                       </span>
                       <p className="text-base sm:text-lg font-black tracking-tight text-amber-400 drop-shadow-md">
                         {th.textOverlay}
@@ -798,7 +798,7 @@ ${generatedContent.tags}
 
                     <div className="space-y-1.5">
                       <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                        <span className="font-bold text-slate-900 dark:text-white">ভিজ্যুয়াল সিন: </span>
+                        <span className="font-bold text-slate-900 dark:text-white">Visual Scene: </span>
                         {th.visualDescription}
                       </p>
                     </div>
@@ -806,7 +806,7 @@ ${generatedContent.tags}
 
                   <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
                     <span className="text-[10px] font-bold text-slate-500 block mb-1 uppercase">
-                      কালার প্যালেট
+                      Color Palette
                     </span>
                     <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-800 dark:text-slate-200">
                       <span className="w-2.5 h-2.5 rounded-full bg-linear-to-r from-amber-400 to-rose-500" />
@@ -827,10 +827,10 @@ ${generatedContent.tags}
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                    ইউটিউব এসইও ডেসক্রিপশন (Ready-to-Paste SEO Description)
+                    Ready-to-Paste YouTube SEO Description
                   </h4>
                   <p className="text-[11px] text-slate-500">
-                    কিওয়ার্ড ডেনসিটি, টাইমস্ট্যাম্প ও হ্যাশট্যাগ সহ সম্পূর্ণ তৈরি ডেসক্রিপশন
+                    Optimized description with keyword density, timestamps, and hashtags
                   </p>
                 </div>
               </div>
@@ -843,12 +843,12 @@ ${generatedContent.tags}
                 {copiedKey === 'desc' ? (
                   <>
                     <Check className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>কপি হয়েছে</span>
+                    <span>Copied</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    <span>ডেসক্রিপশন কপি</span>
+                    <span>Copy Description</span>
                   </>
                 )}
               </button>
@@ -870,10 +870,10 @@ ${generatedContent.tags}
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                    ১৫টি হাই-র‍্যাংকিং এসইও ট্যাগ (15 SEO Tags)
+                    15 High-Ranking SEO Tags
                   </h4>
                   <p className="text-[11px] text-slate-500">
-                    ইউটিউব স্টুডিওর ট্যাগ বক্সে এক ক্লিকে পেস্ট করার উপযোগী
+                    Ready for one-click paste into your YouTube Studio tags box
                   </p>
                 </div>
               </div>
@@ -887,12 +887,12 @@ ${generatedContent.tags}
                   {copiedKey === 'tags-comma' ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-white" />
-                      <span>কপি হয়েছে</span>
+                      <span>Copied</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" />
-                      <span>ট্যাগ কপি (Comma)</span>
+                      <span>Copy Tags (Comma)</span>
                     </>
                   )}
                 </button>
@@ -910,10 +910,10 @@ ${generatedContent.tags}
                   {copiedKey === 'tags-hash' ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>কপি হয়েছে</span>
+                      <span>Copied</span>
                     </>
                   ) : (
-                    <span>#হ্যাশট্যাগ কপি</span>
+                    <span>#Copy Hashtags</span>
                   )}
                 </button>
               </div>
@@ -933,9 +933,9 @@ ${generatedContent.tags}
             </div>
 
             <div className="text-[11px] text-slate-500 flex items-center justify-between pt-1">
-              <span>ক্যারেক্টার সংখ্যা: {generatedContent.tags.length} / 500</span>
+              <span>Characters: {generatedContent.tags.length} / 500</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                ✓ ইউটিউব স্টুডিওর সর্বোচ্চ ৫০০ ক্যারেক্টারের মধ্যে অপ্টিমাইজড
+                ✓ Optimized within YouTube Studio&apos;s 500-character limit
               </span>
             </div>
           </div>

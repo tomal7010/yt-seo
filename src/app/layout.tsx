@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { ReduxProvider } from '@/store/ReduxProvider';
+import { GoogleTranslateInit } from '@/components/layout/LanguageSwitcher';
 
 export const metadata: Metadata = {
-  title: 'BBT SEO TOOL- Outlier & Viral Video Analytics Dashboard',
+  title: 'BBT SEO TOOL - Outlier & Viral Video Analytics Dashboard',
   description: 'Viral & Outlier Video Intelligence Platform for Content Creators',
   icons: {
-    icon: [
-      { url: '/favicon.ico' },
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-    ],
+    icon: [{ url: '/logo.svg', type: 'image/png' }],
+    shortcut: '/logo.svg',
+    apple: '/logo.svg',
   },
 };
 
@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="bn" className="dark scroll-pt-16" suppressHydrationWarning>
+    <html lang="en" className="dark scroll-pt-16" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -32,6 +32,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <ReduxProvider>
+          <GoogleTranslateInit />
           {children}
         </ReduxProvider>
       </body>

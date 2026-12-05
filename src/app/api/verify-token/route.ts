@@ -234,7 +234,7 @@ export async function POST(req: NextRequest) {
           valid: false,
           expired: false,
           message: 'Token is invalid or has expired!',
-          error: 'অনুগ্রহ করে অ্যাক্সেস টোকেন লিখুন। (Access token is required)',
+          error: 'Access token is required.',
         },
         { status: 400 }
       );
@@ -262,7 +262,7 @@ export async function POST(req: NextRequest) {
         {
           valid: false,
           expired: false,
-          message: 'এই টোকেনটি বর্তমানে নিষ্ক্রিয় (Inactive/Revoked)।',
+          message: 'This token is currently inactive or revoked.',
           error: 'Token is deactivated.',
         },
         { status: 403 }

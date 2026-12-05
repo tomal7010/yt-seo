@@ -103,17 +103,17 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
         return (
           <span
             className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 flex items-center gap-1"
-            title="কম কম্পিটিশন: সহজে র‍্যাঙ্ক করা সম্ভব"
+            title="Low competition: easy to rank"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            সহজ র‍্যাঙ্ক
+            Easy Rank
           </span>
         );
       case 'Medium':
         return (
           <span className="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/25 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-            মিডিয়াম
+            Medium
           </span>
         );
       case 'High':
@@ -121,7 +121,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
         return (
           <span className="px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-slate-100 text-slate-800 border border-slate-200 dark:bg-slate-500/15 dark:text-slate-300 dark:border-slate-500/25 flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-            হাই
+            High
           </span>
         );
     }
@@ -148,7 +148,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
             type="text"
             value={customInput}
             onChange={(e) => setCustomInput(e.target.value)}
-            placeholder="যেকোনো কিওয়ার্ড লিখে লাইভ SEO ও ট্যাগ অ্যানালাইজ করুন (যেমন:Video Editing, Bangla Vlog, Free Fire)..."
+            placeholder="Enter any keyword to analyze live SEO & tags (e.g., Video Editing, AI Tools, Free Fire)..."
             className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500/40 transition-all font-sans"
           />
         </div>
@@ -161,12 +161,12 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
           {isAnalyzing ? (
             <>
               <RefreshCw className="w-3.5 h-3.5 animate-spin text-slate-950" />
-              <span>অ্যানালাইজ হচ্ছে...</span>
+              <span>Analyzing...</span>
             </>
           ) : (
             <>
               <Sparkles className="w-3.5 h-3.5 text-slate-950" />
-              <span>কিওয়ার্ড অ্যানালাইজ করুন</span>
+              <span>Analyze Keyword</span>
               <ArrowRight className="w-3.5 h-3.5 text-slate-950" />
             </>
           )}
@@ -194,8 +194,8 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
               <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white tracking-tight flex items-center gap-1.5">
                 <span>
                   {searchedKeywordMetrics
-                    ? 'সম্পর্কিত লাইভ ইউটিউব কিওয়ার্ডসমূহ'
-                    : 'এখন ইউটিউবে ট্রেন্ডিং কিওয়ার্ড'}
+                    ? 'Related Live YouTube Keywords'
+                    : 'Trending on YouTube Now'}
                 </span>
                 <span className="text-[11px] font-normal text-slate-600 dark:text-slate-400 hidden md:inline">
                   (Live Trending Radar)
@@ -203,11 +203,11 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
               </h3>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-                লাইভ সিগন্যাল
+                Live Signal
               </span>
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              যেকোনো কিওয়ার্ডে ক্লিক করে সাথে সাথে ভাইরাল ভিডিও ফিল্টার করুন অথবা ট্যাগ কপি করুন
+              Click any keyword to filter viral videos instantly or copy its tags
             </p>
           </div>
         </div>
@@ -224,7 +224,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
-              সব (All)
+              All
             </button>
             <button
               onClick={() => onRegionChange('BD')}
@@ -253,7 +253,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
             <button
               onClick={onRefresh}
               disabled={isLoading || isAnalyzing}
-              title="নতুন ট্রেন্ডিং কিওয়ার্ড রিফ্রেশ করুন"
+              title="Refresh trending keywords"
               className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
@@ -268,7 +268,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
             className="w-full sm:w-auto min-h-[38px] px-3.5 py-1.5 rounded-xl bg-linear-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:brightness-110 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm shadow-cyan-500/20 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-slate-950" />
-            <span>সব কিওয়ার্ড দেখুন</span>
+            <span>View All Keywords</span>
             <span className="px-1.5 py-0.2 rounded-full bg-slate-950/20 text-[10px] font-mono">
               {activeList.length}
             </span>
@@ -290,7 +290,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
             ))
           ) : activeList.length === 0 ? (
             <div className="py-2 text-xs text-slate-600 dark:text-slate-400 italic">
-              কোনো কিওয়ার্ড মেলেনি। অন্য কিওয়ার্ড লিখে সার্চ করুন।
+              No matching keywords found. Try searching another keyword.
             </div>
           ) : (
             activeList.slice(0, 24).map((item, idx) => (
@@ -298,7 +298,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
                 key={`${item.id}-${idx}`}
                 onClick={() => onSelectKeyword(item.keyword)}
                 className="group/pill shrink-0 flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-slate-950/80 dark:hover:bg-slate-800/90 border border-slate-200 dark:border-slate-800 hover:border-cyan-500/50 dark:hover:border-cyan-500/50 transition-all cursor-pointer shadow-xs active:scale-98"
-                title={`ক্লিক করে "${item.keyword}" দিয়ে ভিডিও ফিল্টার করুন`}
+                title={`Click to filter videos by "${item.keyword}"`}
               >
                 {/* Velocity Icon & Keyword */}
                 <div className="flex items-center gap-1.5">
@@ -327,7 +327,7 @@ export const TrendingKeywordsBar: React.FC<TrendingKeywordsBarProps> = ({
                 <button
                   type="button"
                   onClick={(e) => handleCopy(e, item)}
-                  title="ট্যাগ ক্লিপবোর্ডে কপি করুন"
+                  title="Copy tags to clipboard"
                   className="p-1 rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer ml-0.5"
                 >
                   {copiedId === item.id ? (

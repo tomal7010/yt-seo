@@ -98,11 +98,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           <div className="flex items-center gap-2">
             <Radio className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
             <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              📡 ভাইরাল ভিডিও রাডার কন্ট্রোল
+              📡 Viral Video Radar Controls
             </span>
           </div>
           <span className="text-[11px] text-slate-600 dark:text-slate-400 hidden sm:inline">
-            টপিক ও দেশ ফিল্টারে সরাসরি অফিশিয়াল ইউটিউব থেকে লাইভ ভিডিও ফেচ করুন
+            Fetch live videos directly from YouTube by topic and region filter
           </span>
         </div>
 
@@ -123,7 +123,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   }
                 }
               }}
-              placeholder="টপিক / কিওয়ার্ড সার্চ (ঐচ্ছিক) — যেমন: Bangla Tech, AI বা ফাঁকা রাখুন"
+              placeholder="Topic / Keyword search (optional) — e.g., AI Tools, Tech Review, or leave blank"
               className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs focus:outline-none focus:border-cyan-500 transition-colors"
             />
           </div>
@@ -136,13 +136,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 value={regionCode}
                 onChange={(e) => onRegionCodeChange?.(e.target.value)}
                 className="w-full sm:w-auto pl-8 pr-8 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold focus:outline-none focus:border-cyan-500 cursor-pointer min-h-[44px] sm:min-h-0"
-                title="রিজিয়ন কোড (Country Code)"
+                title="Country / Region Code"
               >
-                <option value="BD">🇧🇩 BD - বাংলাদেশ</option>
+                <option value="BD">🇧🇩 BD - Bangladesh</option>
                 <option value="US">🇺🇸 US - United States</option>
                 <option value="IN">🇮🇳 IN - India</option>
                 <option value="GB">🇬🇧 GB - UK</option>
-                <option value="ALL">🌍 GLOBAL - বিশ্বব্যাপী</option>
+                <option value="ALL">🌍 GLOBAL - Worldwide</option>
               </select>
             </div>
 
@@ -161,12 +161,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               {isLoadingLive ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />
-                  <span>স্ক্যান হচ্ছে...</span>
+                  <span>Scanning...</span>
                 </>
               ) : (
                 <>
                   <Radio className="w-3.5 h-3.5 text-white" />
-                  <span>রাডার স্ক্যান করুন</span>
+                  <span>Scan Radar</span>
                 </>
               )}
             </button>
@@ -190,7 +190,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 }
               }
             }}
-            placeholder="ভিডিও টাইটেল, ট্যাগ, চ্যানেল অথবা যেকোনো YouTube Video URL পেস্ট করুন..."
+            placeholder="Search by video title, tags, channel, or paste any YouTube Video URL..."
             className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all font-sans"
           />
           {searchQuery && (
@@ -217,7 +217,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           {isLoadingLive ? (
             <>
               <RefreshCw className="w-3.5 h-3.5 animate-spin text-white dark:text-slate-950" />
-              <span>সার্চ হচ্ছে...</span>
+              <span>Searching...</span>
             </>
           ) : (
             <>
@@ -233,11 +233,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             type="button"
             onClick={() => onAnalyzeKeyword(searchQuery.trim())}
             className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0"
-            title="এই কিওয়ার্ডের SEO স্কোর ও ট্যাগ অ্যানালাইজ করুন"
+            title="Analyze SEO score and tags for this keyword"
           >
             <Sparkles className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            <span className="hidden sm:inline">কিওয়ার্ড</span>
-            <span>SEO অডিট</span>
+            <span className="hidden sm:inline">Keyword</span>
+            <span>SEO Audit</span>
           </button>
         )}
 
@@ -273,49 +273,49 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         {/* Timeframe Filter */}
         <div className="space-y-1">
           <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-            <Clock className="w-3 h-3 text-slate-600 dark:text-slate-400" /> সময়সীমা
+            <Clock className="w-3 h-3 text-slate-600 dark:text-slate-400" /> Timeframe
           </label>
           <select
             value={timeframe}
             onChange={(e) => onTimeframeChange(e.target.value as TimeframeFilter)}
             className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
-            <option value="ALL">সব সময় (All Time)</option>
-            <option value="24H">গত ২৪ ঘণ্টা</option>
-            <option value="7D">গত ৭ দিন</option>
-            <option value="30D">গত ৩০ দিন</option>
+            <option value="ALL">All Time</option>
+            <option value="24H">Last 24 Hours</option>
+            <option value="7D">Last 7 Days</option>
+            <option value="30D">Last 30 Days</option>
           </select>
         </div>
 
         {/* Min Outlier Multiplier Filter */}
         <div className="space-y-1">
           <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-            <TrendingUp className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> আউটলায়ার স্কোর
+            <TrendingUp className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Outlier Score
           </label>
           <select
             value={minOutlier}
             onChange={(e) => onMinOutlierChange(Number(e.target.value))}
             className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
-            <option value={1}>যেকোনো স্কোর (1x+)</option>
-            <option value={3}>৩ গুণ ভাইরাল (3x+)</option>
-            <option value={5}>৫ গুণ ভাইরাল (5x+)</option>
-            <option value={10}>১০ গুণ মেগা ভাইরাল (10x+)</option>
-            <option value={20}>২০ গুণ সুপার আউটলায়ার (20x+)</option>
+            <option value={1}>Any Score (1x+)</option>
+            <option value={3}>3x Viral (3x+)</option>
+            <option value={5}>5x Viral (5x+)</option>
+            <option value={10}>10x Mega Viral (10x+)</option>
+            <option value={20}>20x Super Outlier (20x+)</option>
           </select>
         </div>
 
         {/* Min VPH (Velocity) Filter */}
         <div className="space-y-1">
           <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-            <Flame className="w-3 h-3 text-amber-500 dark:text-amber-400" /> সর্বনিম্ন VPH গতি
+            <Flame className="w-3 h-3 text-amber-500 dark:text-amber-400" /> Min VPH Speed
           </label>
           <select
             value={minVph}
             onChange={(e) => onMinVphChange(Number(e.target.value))}
             className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
-            <option value={0}>যেকোনো স্পিড (0+)</option>
+            <option value={0}>Any Speed (0+)</option>
             <option value={200}>200+ VPH</option>
             <option value={500}>500+ VPH</option>
             <option value={1000}>1,000+ VPH (Fast)</option>
@@ -327,16 +327,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         {/* Channel Subscriber Size Filter */}
         <div className="space-y-1">
           <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-            <Users className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> চ্যানেল সাইজ
+            <Users className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> Channel Size
           </label>
           <select
             value={maxSubs}
             onChange={(e) => onMaxSubsChange(e.target.value as MaxSubsFilter)}
             className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
-            <option value="ALL">সব চ্যানেল (All Subs)</option>
-            <option value="UNDER_10K">ছোট চ্যানেল (&lt; 10K Subs)</option>
-            <option value="UNDER_50K">মিডিয়াম চ্যানেল (&lt; 50K Subs)</option>
+            <option value="ALL">All Channels (All Subs)</option>
+            <option value="UNDER_10K">Small (&lt; 10K Subs)</option>
+            <option value="UNDER_50K">Medium (&lt; 50K Subs)</option>
             <option value="UNDER_100K">&lt; 100K Subs</option>
           </select>
         </div>
@@ -344,34 +344,34 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         {/* Video Type (Shorts vs Long Form) */}
         <div className="space-y-1">
           <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-            <Smartphone className="w-3 h-3 text-pink-500 dark:text-pink-400" /> ভিডিও ফরম্যাট
+            <Smartphone className="w-3 h-3 text-pink-500 dark:text-pink-400" /> Video Format
           </label>
           <select
             value={videoType}
             onChange={(e) => onVideoTypeChange(e.target.value as VideoTypeFilter)}
             className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
-            <option value="ALL">সব ভিডিও (All Formats)</option>
-            <option value="LONG">লং ভিডিও (Standard)</option>
-            <option value="SHORTS">শর্টস ভিডিও (Shorts)</option>
+            <option value="ALL">All Formats</option>
+            <option value="LONG">Long Video (Standard)</option>
+            <option value="SHORTS">YouTube Shorts</option>
           </select>
         </div>
 
         {/* Sort By Filter */}
         <div className="space-y-1">
           <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-            <SlidersHorizontal className="w-3 h-3 text-indigo-600 dark:text-indigo-400" /> সাজান (Sort By)
+            <SlidersHorizontal className="w-3 h-3 text-indigo-600 dark:text-indigo-400" /> Sort By
           </label>
           <select
             value={sortBy}
             onChange={(e) => onSortByChange(e.target.value as SortByFilter)}
             className="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-cyan-500 cursor-pointer shadow-xs"
           >
-            <option value="VIEWS">সর্বোচ্চ ভিউ (Views)</option>
-            <option value="VPH">সর্বোচ্চ VPH স্পিড</option>
-            <option value="OUTLIER">সবচেয়ে বড় আউটলায়ার (Outlier Score)</option>
-            <option value="ENGAGEMENT">টপ এনগেজমেন্ট (Likes/Comments)</option>
-            <option value="RECENT">নতুন আপলোড (Recently Published)</option>
+            <option value="VIEWS">Most Views</option>
+            <option value="VPH">Highest VPH Speed</option>
+            <option value="OUTLIER">Top Outlier Score</option>
+            <option value="ENGAGEMENT">Top Engagement (Likes/Comments)</option>
+            <option value="RECENT">Recently Published</option>
           </select>
         </div>
       </div>
@@ -379,14 +379,14 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       {/* 4. Active Filters Status & Reset Bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800/80 text-xs">
         <span className="text-slate-600 dark:text-slate-400">
-          দেখানো হচ্ছে: <strong className="text-slate-900 dark:text-white font-mono">{filteredCount.toLocaleString()}</strong> টি ভাইরাল ভিডিও
+          Showing: <strong className="text-slate-900 dark:text-white font-mono">{filteredCount.toLocaleString()}</strong> viral videos
         </span>
         {hasActiveFilters && (
           <button
             onClick={onResetFilters}
             className="text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 font-medium flex items-center gap-1 cursor-pointer transition-colors"
           >
-            <X className="w-3.5 h-3.5" /> ফিল্টার রিসেট করুন
+            <X className="w-3.5 h-3.5" /> Reset Filters
           </button>
         )}
       </div>

@@ -112,7 +112,7 @@ export default function DashboardPage(): React.JSX.Element {
           ) : !isAuthorizedSession ? (
             <div className="max-w-md mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] p-8 text-center">
               <p className="text-xs font-mono text-slate-600 dark:text-slate-400 tracking-wider">
-                লগইন পেজে রিডাইরেক্ট করা হচ্ছে...
+                Redirecting to login page...
               </p>
             </div>
           ) : (
@@ -121,7 +121,7 @@ export default function DashboardPage(): React.JSX.Element {
               <button
                 type="button"
                 onClick={() => router.push('/youtube-seo')}
-                title="ইউটিউব এসইও টুলস ও কিওয়ার্ড রাডার খুলুন"
+                title="Open YouTube SEO Tools & Keyword Radar"
                 className="group flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl border bg-white dark:bg-[#0F172A] border-slate-200 dark:border-slate-800 hover:border-cyan-500/60 dark:hover:border-cyan-500/60 hover:-translate-y-0.5 transition-all cursor-pointer relative shadow-xs hover:shadow-md dark:shadow-none active:scale-[0.99]"
               >
                 <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-black bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950">
@@ -134,7 +134,7 @@ export default function DashboardPage(): React.JSX.Element {
                   YouTube SEO
                 </span>
                 <span className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 line-clamp-1">
-                  কীওয়ার্ড রাডার, ট্যাগ ও টাইটেল চেকার
+                  Keyword radar, tags & title checker
                 </span>
               </button>
 
@@ -142,7 +142,7 @@ export default function DashboardPage(): React.JSX.Element {
               <button
                 type="button"
                 onClick={() => router.push('/movie')}
-                title="মুভি ও ভিডিও লাইব্রেরি খুলুন"
+                title="Open Movie & Video Library"
                 className="group flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl border bg-white dark:bg-[#0F172A] border-slate-200 dark:border-slate-800 hover:border-cyan-500/60 dark:hover:border-cyan-500/60 hover:-translate-y-0.5 transition-all cursor-pointer relative shadow-xs hover:shadow-md dark:shadow-none active:scale-[0.99]"
               >
                 <span className="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950">
@@ -155,7 +155,7 @@ export default function DashboardPage(): React.JSX.Element {
                   Movie Hub
                 </span>
                 <span className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 line-clamp-1">
-                  মুভি স্ট্রিমিং ও ডাউনলোড
+                  Stream & download curated movies
                 </span>
               </button>
 

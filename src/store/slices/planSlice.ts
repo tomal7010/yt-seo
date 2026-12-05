@@ -2,10 +2,10 @@ import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/tool
 import type { PlanDetails, SubscriptionCtaConfig } from '@/types';
 
 export const DEFAULT_CTA_CONFIG: SubscriptionCtaConfig = {
-  buttonText: 'গেট সাবস্ক্রিপশন টোকেন',
+  buttonText: 'Get Subscription Token',
   badgeText: 'Instant Key Delivery',
-  subText: 'ইন্সট্যান্ট কী ডেলিভারি',
-  modalDescription: 'পছন্দের পেমেন্ট মাধ্যম বেছে নিয়ে সরাসরি টোকেন বুঝে নিন',
+  subText: 'Instant Key Delivery',
+  modalDescription: 'Choose your preferred payment method to receive your access token',
   cardButtonText: 'Get Subscription / Renew Now',
   whatsappNumber: '+8801303502443',
   whatsappUrl: 'https://wa.me/8801303502443',
@@ -13,7 +13,7 @@ export const DEFAULT_CTA_CONFIG: SubscriptionCtaConfig = {
   telegramUrl: 'https://t.me/bbt_support',
   bkashNumber: '01303502443',
   paymentInstructions:
-    'উপরের নাম্বারে সেন্ড মানি করে TrxID হোয়াটসঅ্যাপ বা টেলিগ্রামে পাঠান। ৫ মিনিটের মধ্যে আপনার টোকেন পৌঁছে যাবে।',
+    'Send Money to the number above and share your TrxID on WhatsApp or Telegram. Your token will be delivered within 5 minutes.',
   ctaLink: 'https://wa.me/8801303502443',
 };
 

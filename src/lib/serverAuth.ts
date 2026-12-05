@@ -175,6 +175,6 @@ export async function authenticateServerRequest(req: NextRequest): Promise<Authe
 
   return {
     authenticated: false,
-    error: 'অননুমোদিত অ্যাক্সেস। অনুগ্রহ করে সক্রিয় সাবস্ক্রিপশন টোকেন দিয়ে লগইন করুন। (Unauthorized: Valid subscription token required)',
+    error: 'Unauthorized: Valid subscription token required.',
   };
 }

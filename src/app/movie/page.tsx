@@ -24,6 +24,7 @@ import { hydrateAuthThunk } from '@/store/slices/authSlice';
 import { toggleTheme } from '@/store/slices/themeSlice';
 import { isValidSessionProof } from '@/services/tokenAuth';
 import { Navbar } from '@/components/layout/Navbar';
+import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import type { MovieItem, MoviesApiResponse } from '@/types';
 
 type FilterSectionKey = 'category' | 'genre' | 'language' | 'year';
@@ -147,7 +148,7 @@ export default function MoviePage(): React.JSX.Element {
         const data = (await response.json()) as MoviesApiResponse;
 
         if (!response.ok) {
-          throw new Error(data.error || 'মুভি তালিকা লোড করতে সমস্যা হয়েছে।');
+          throw new Error(data.error || 'Failed to load movies list.');
         }
 
         const fetchedMovies = Array.isArray(data.movies) ? data.movies : [];
@@ -158,7 +159,7 @@ export default function MoviePage(): React.JSX.Element {
           return;
         }
         const message =
-          err instanceof Error ? err.message : 'মুভি তালিকা লোড করতে সমস্যা হয়েছে।';
+          err instanceof Error ? err.message : 'Failed to load movies list.';
         setError(message);
       } finally {
         if (!signal?.aborted) {
@@ -357,7 +358,7 @@ export default function MoviePage(): React.JSX.Element {
       {
         key: 'category' as const,
         title: 'Category',
-        subtitle: 'ক্যাটাগরি',
+        subtitle: 'Format',
         options: ['All', ...knownCategories],
         selectedValue: selectedCategory,
         onSelect: setSelectedCategory,
@@ -365,7 +366,7 @@ export default function MoviePage(): React.JSX.Element {
       {
         key: 'genre' as const,
         title: 'Genre',
-        subtitle: 'জনরা',
+        subtitle: 'Style',
         options: ['All', ...knownGenres],
         selectedValue: selectedGenre,
         onSelect: setSelectedGenre,
@@ -373,7 +374,7 @@ export default function MoviePage(): React.JSX.Element {
       {
         key: 'language' as const,
         title: 'Language',
-        subtitle: 'ভাষা',
+        subtitle: 'Audio',
         options: ['All', ...knownLanguages],
         selectedValue: selectedLanguage,
         onSelect: setSelectedLanguage,
@@ -381,7 +382,7 @@ export default function MoviePage(): React.JSX.Element {
       {
         key: 'year' as const,
         title: 'Year',
-        subtitle: 'সাল',
+        subtitle: 'Release',
         options: ['All', ...knownYears],
         selectedValue: selectedYear,
         onSelect: setSelectedYear,
@@ -439,10 +440,16 @@ export default function MoviePage(): React.JSX.Element {
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+                  <span
+                    translate="no"
+                    className="notranslate text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap"
+                  >
                     BBT <span className="text-cyan-600 dark:text-cyan-400">MOVIE HUB</span>
                   </span>
-                  <span className="hidden sm:inline-flex items-center text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 whitespace-nowrap">
+                  <span
+                    translate="no"
+                    className="notranslate hidden sm:inline-flex items-center text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 whitespace-nowrap"
+                  >
                     PipraTube
                   </span>
                 </div>
@@ -457,17 +464,19 @@ export default function MoviePage(): React.JSX.Element {
                 href="/"
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-800 transition-colors"
               >
-                <span>ড্যাশবোর্ড</span>
+                <span>Dashboard</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
+
+              <LanguageSwitcher />
 
               <button
                 type="button"
                 onClick={() => dispatch(toggleTheme())}
                 title={
                   theme === 'dark'
-                    ? 'লাইট মোড চালু করুন (Switch to Light Mode)'
-                    : 'ডার্ক মোড চালু করুন (Switch to Dark Mode)'
+                    ? 'Switch to Light Mode'
+                    : 'Switch to Dark Mode'
                 }
                 aria-label="Toggle Theme"
                 className="w-10 h-10 rounded-xl border transition-all cursor-pointer flex items-center justify-center bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border-slate-200/80 shadow-xs dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-white dark:border-slate-800 dark:shadow-none active:scale-95 shrink-0"
@@ -496,15 +505,15 @@ export default function MoviePage(): React.JSX.Element {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="মুভির নাম লিখে খুঁজুন..."
-                  aria-label="মুভির নাম লিখে খুঁজুন"
+                  placeholder="Search movies by title..."
+                  aria-label="Search movies by title"
                   className="w-full min-h-[44px] pl-9 sm:pl-11 pr-10 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950/90 text-base sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 transition-all shadow-xs"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    aria-label="সার্চ পরিষ্কার করুন"
+                    aria-label="Clear search"
                     className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   >
                     <X className="w-4 h-4" />
@@ -525,7 +534,7 @@ export default function MoviePage(): React.JSX.Element {
                 }`}
               >
                 <span aria-hidden="true">🎚️</span>
-                <span>ফিল্টার</span>
+                <span>Filter</span>
                 {activeFilterCount > 0 ? (
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold leading-none ${
@@ -536,9 +545,7 @@ export default function MoviePage(): React.JSX.Element {
                   >
                     {activeFilterCount}
                   </span>
-                ) : (
-                  <span className="hidden sm:inline text-xs opacity-85">(Filter)</span>
-                )}
+                ) : null}
                 <ChevronDown
                   className={`hidden sm:block w-4 h-4 transition-transform duration-200 ${
                     isFilterOpen ? 'rotate-180' : ''
@@ -560,7 +567,7 @@ export default function MoviePage(): React.JSX.Element {
             {isFilterOpen && (
               <div
                 role="dialog"
-                aria-label="ফিল্টার করুন"
+                aria-label="Filter movies"
                 className="fixed inset-x-0 bottom-0 z-50 max-h-[82dvh] rounded-t-2xl flex flex-col sm:absolute sm:inset-auto sm:right-0 sm:top-[calc(100%+0.5rem)] sm:z-40 sm:w-[420px] sm:max-h-[75vh] sm:rounded-2xl border border-slate-200 dark:border-slate-700/90 bg-white dark:bg-slate-900 shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/5 overflow-hidden"
               >
                 {/* Sticky Top Header */}
@@ -569,16 +576,16 @@ export default function MoviePage(): React.JSX.Element {
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
-                        ফিল্টার করুন
+                        Filter Movies
                       </h2>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        ক্যাটাগরি, জনরা, ভাষা বা সাল বেছে নিন
+                        Select category, genre, language, or release year
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsFilterOpen(false)}
-                      aria-label="ফিল্টার বন্ধ করুন"
+                      aria-label="Close filter panel"
                       className="w-10 h-10 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center text-lg font-bold transition-colors cursor-pointer shrink-0"
                     >
                       <span aria-hidden="true">×</span>
@@ -631,7 +638,7 @@ export default function MoviePage(): React.JSX.Element {
                           <div className="px-4 pb-3.5 pt-1.5 bg-slate-50/70 dark:bg-slate-950/40">
                             {section.options.length <= 1 ? (
                               <p className="text-xs text-slate-500 dark:text-slate-400 py-1">
-                                কোনো অপশন পাওয়া যায়নি
+                                No options available
                               </p>
                             ) : (
                               <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto pr-0.5">
@@ -671,7 +678,7 @@ export default function MoviePage(): React.JSX.Element {
                     className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 dark:text-rose-300 transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shrink-0"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>সব রিসেট করুন</span>
+                    <span>Reset All</span>
                   </button>
 
                   <button
@@ -679,7 +686,7 @@ export default function MoviePage(): React.JSX.Element {
                     onClick={() => setIsFilterOpen(false)}
                     className="flex-1 min-h-[42px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-600 hover:bg-cyan-700 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 transition-colors cursor-pointer shadow-xs"
                   >
-                    ফলাফল দেখুন ({filteredMovies.length})
+                    Show Results ({filteredMovies.length})
                   </button>
                 </div>
               </div>
@@ -709,7 +716,7 @@ export default function MoviePage(): React.JSX.Element {
                   onClick={handleResetFilters}
                   className="shrink-0 min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/10 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <span>সব মুছুন</span>
+                  <span>Clear All</span>
                 </button>
               </div>
             )}
@@ -728,7 +735,7 @@ export default function MoviePage(): React.JSX.Element {
               onClick={() => void fetchMovies(searchQuery)}
               className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer transition-colors self-start sm:self-auto"
             >
-              আবার চেষ্টা করুন
+              Try Again
             </button>
           </div>
         )}
@@ -759,12 +766,12 @@ export default function MoviePage(): React.JSX.Element {
             </div>
             <div className="space-y-1.5 max-w-md mx-auto">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                কোনো মুভি পাওয়া যায়নি
+                No movies found
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 {hasAnyActiveFilterOrSearch
-                  ? 'আপনার সার্চ বা ফিল্টারের সাথে কোনো মুভি মেলেনি।'
-                  : 'এই মুহূর্তে লাইব্রেরিতে কোনো সক্রিয় মুভি নেই।'}
+                  ? 'No movies match your current search or filters.'
+                  : 'There are currently no active movies in the library.'}
               </p>
             </div>
             {hasAnyActiveFilterOrSearch && (
@@ -773,7 +780,7 @@ export default function MoviePage(): React.JSX.Element {
                 onClick={handleResetAllAndSearch}
                 className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-600 hover:bg-cyan-700 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 transition-colors cursor-pointer"
               >
-                সব ফিল্টার রিসেট করুন
+                Reset All Filters
               </button>
             )}
           </div>
@@ -897,7 +904,7 @@ export default function MoviePage(): React.JSX.Element {
                       )}
 
                       <p className="line-clamp-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        {movie.description || 'PipraTube HD প্লেয়ারে সরাসরি মুভিটি উপভোগ করুন।'}
+                        {movie.description || 'Stream this movie directly in the PipraTube HD player.'}
                       </p>
                     </div>
 
@@ -911,8 +918,7 @@ export default function MoviePage(): React.JSX.Element {
                         }}
                         className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-600 hover:bg-cyan-700 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 inline-flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-98 shadow-xs whitespace-nowrap"
                       >
-                        <span>▶ দেখুন</span>
-                        <span className="hidden sm:inline">(Watch Now)</span>
+                        <span>▶ Watch Now</span>
                       </button>
 
                       {hasDownload && (
@@ -922,9 +928,9 @@ export default function MoviePage(): React.JSX.Element {
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
                           className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center justify-center gap-1 transition-all active:scale-98 shadow-xs whitespace-nowrap"
-                          title="ডাউনলোড করুন"
+                          title="Download movie"
                         >
-                          <span>⬇️ ডাউনলোড</span>
+                          <span>⬇️ Download</span>
                         </a>
                       )}
                     </div>
@@ -987,7 +993,7 @@ export default function MoviePage(): React.JSX.Element {
                   <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2 p-6 text-center">
                     <Film className="w-10 h-10 text-slate-500" />
                     <p className="text-sm font-medium">
-                      এই মুভির জন্য প্লেয়ার এম্বেড লিংক পাওয়া যায়নি।
+                      No embed link is available for this movie.
                     </p>
                   </div>
                 )}
@@ -1059,7 +1065,7 @@ export default function MoviePage(): React.JSX.Element {
                       rel="noopener noreferrer"
                       className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-lg shadow-emerald-600/20 active:scale-98 shrink-0"
                     >
-                      <span>⬇️ ভিডিও ডাউনলোড করুন</span>
+                      <span>⬇️ Download Video</span>
                     </a>
                   )}
                 </div>

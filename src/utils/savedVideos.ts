@@ -117,6 +117,13 @@ export async function fetchSavedVideos(
 ): Promise<SavedVideoItem[]> {
   if (typeof window === 'undefined') return [];
 
+  const session = getStoredSession();
+  if (!session) {
+    _cachedSavedVideos = [];
+    _hasInitialFetched = false;
+    return [];
+  }
+
   // Return existing in-flight request if deduplication is needed
   if (_activeFetchPromise && !forceRefresh) {
     return _activeFetchPromise;
@@ -162,9 +169,15 @@ export async function fetchSavedVideos(
  */
 export function getSavedVideos(userUid?: string): SavedVideoItem[] {
   if (typeof window === 'undefined') return [];
+  const session = getStoredSession();
+  if (!session) {
+    _cachedSavedVideos = [];
+    _hasInitialFetched = false;
+    return [];
+  }
   if (!_hasInitialFetched && !_activeFetchPromise) {
     // Initiate background sync
-    fetchSavedVideos(false, userUid).catch(() => {});
+    fetchSavedVideos(false, userUid || session.uid).catch(() => {});
   }
   return _cachedSavedVideos;
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import Link from 'next/link';
 import {
   Film,
   Search,
@@ -10,21 +9,14 @@ import {
   AlertCircle,
   Calendar,
   Tag,
-  Flame,
-  Sun,
-  Moon,
-  ArrowRight,
   Globe,
   Clapperboard,
   ChevronDown,
   RotateCcw,
 } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { useAppDispatch } from '@/store/hooks';
 import { hydrateAuthThunk } from '@/store/slices/authSlice';
-import { toggleTheme } from '@/store/slices/themeSlice';
-import { isValidSessionProof } from '@/services/tokenAuth';
 import { Navbar } from '@/components/layout/Navbar';
-import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import type { MovieItem, MoviesApiResponse } from '@/types';
 
 type FilterSectionKey = 'category' | 'genre' | 'language' | 'year';
@@ -67,10 +59,7 @@ function mergeUniqueLabels(existing: string[], incoming: string[], replace = fal
 
 export default function MoviePage(): React.JSX.Element {
   const dispatch = useAppDispatch();
-  const { user, isAuthenticated } = useAppSelector((state) => state.auth);
-  const theme = useAppSelector((state) => state.theme.theme);
 
-  const [isMounted, setIsMounted] = useState<boolean>(false);
   const [movies, setMovies] = useState<MovieItem[]>([]);
   const [knownCategories, setKnownCategories] = useState<string[]>([]);
   const [knownGenres, setKnownGenres] = useState<string[]>([]);
@@ -94,7 +83,6 @@ export default function MoviePage(): React.JSX.Element {
   const filterContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setIsMounted(true);
     void dispatch(hydrateAuthThunk());
   }, [dispatch]);
 
@@ -400,9 +388,6 @@ export default function MoviePage(): React.JSX.Element {
     ]
   );
 
-  const showAuthenticatedNavbar =
-    isMounted && isAuthenticated && isValidSessionProof(user);
-
   const handlePosterError = (movieId: string) => {
     setBrokenPosters((prev) => {
       if (prev[movieId]) return prev;
@@ -429,68 +414,7 @@ export default function MoviePage(): React.JSX.Element {
   return (
     <div className="min-h-screen overflow-x-hidden bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 transition-colors duration-250">
       {/* Top Navigation */}
-      {showAuthenticatedNavbar ? (
-        <Navbar />
-      ) : (
-        <header className="fixed top-0 left-0 right-0 z-50 w-full border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md transition-colors duration-250">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <Link href="/" className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-linear-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0 ring-1 ring-cyan-300/30">
-                <Flame className="w-5 h-5 text-white fill-white/20" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span
-                    translate="no"
-                    className="notranslate text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap"
-                  >
-                    BBT <span className="text-cyan-600 dark:text-cyan-400">MOVIE HUB</span>
-                  </span>
-                  <span
-                    translate="no"
-                    className="notranslate hidden sm:inline-flex items-center text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 whitespace-nowrap"
-                  >
-                    PipraTube
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 hidden sm:block truncate">
-                  Stream & Download Curated Movies
-                </p>
-              </div>
-            </Link>
-
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-800 transition-colors"
-              >
-                <span>Dashboard</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-
-              <LanguageSwitcher />
-
-              <button
-                type="button"
-                onClick={() => dispatch(toggleTheme())}
-                title={
-                  theme === 'dark'
-                    ? 'Switch to Light Mode'
-                    : 'Switch to Dark Mode'
-                }
-                aria-label="Toggle Theme"
-                className="w-10 h-10 rounded-xl border transition-all cursor-pointer flex items-center justify-center bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border-slate-200/80 shadow-xs dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-white dark:border-slate-800 dark:shadow-none active:scale-95 shrink-0"
-              >
-                {isMounted && theme === 'dark' ? (
-                  <Sun className="w-4.5 h-4.5 text-amber-400" />
-                ) : (
-                  <Moon className="w-4.5 h-4.5 text-indigo-600" />
-                )}
-              </button>
-            </div>
-          </div>
-        </header>
-      )}
+      <Navbar />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-18 sm:pt-20 pb-10 space-y-4 sm:space-y-6">

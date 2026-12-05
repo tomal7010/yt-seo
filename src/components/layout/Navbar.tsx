@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Bookmark,
+  LogIn,
   LogOut,
   ShieldCheck,
   User,
@@ -20,8 +21,8 @@ import {
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toggleTheme } from '@/store/slices/themeSlice';
 import { fetchSubscriptionPlans } from '@/store/slices/planSlice';
-import { logout, fetchUserPermissionsThunk } from '@/store/slices/authSlice';
-import { calculateDaysRemaining, maskToken } from '@/services/tokenAuth';
+import { hydrateAuthThunk, logout, fetchUserPermissionsThunk } from '@/store/slices/authSlice';
+import { calculateDaysRemaining, isValidSessionProof, maskToken } from '@/services/tokenAuth';
 import { SubscriptionOrderModal, type PlanDetails } from '../subscription/SubscriptionOrderModal';
 import { SUBSCRIPTION_PLANS } from '../subscription/SubscriptionPlans';
 import { SavedModal } from '../modals/SavedModal';
@@ -46,7 +47,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const router = useRouter();
   const pathname = usePathname();
   const dispatch = useAppDispatch();
-  const user = useAppSelector((state) => state.auth.user);
+  const { user, isAuthenticated, isHydrated } = useAppSelector((state) => state.auth);
   const theme = useAppSelector((state) => state.theme.theme);
   const dynamicPlans = useAppSelector((state) => state.plan.plans);
   const ctaConfig = useAppSelector((state) => state.plan.ctaConfig);
@@ -72,16 +73,21 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const [isServicesOpen, setIsServicesOpen] = useState<boolean>(false);
 
+  const isLoggedIn = Boolean(
+    isMounted && isHydrated && isAuthenticated && isValidSessionProof(user)
+  );
+
   // Prefetch sibling dashboard routes for instant navigation
   useEffect(() => {
-    router.prefetch('/dashboard');
+    router.prefetch('/');
     router.prefetch('/youtube-seo');
     router.prefetch('/movie');
+    router.prefetch('/login');
   }, [router]);
 
-  // Refresh user permissions from database on mount (deduped via cache) & window focus
+  // Refresh user permissions from database on mount (deduped via cache) & window focus ONLY when logged in
   useEffect(() => {
-    if (!user?.sessionProof && !user?.token) return;
+    if (!isLoggedIn) return;
 
     // Initial mount uses shared deduplicated cache (no extra network call right after login)
     void dispatch(fetchUserPermissionsThunk());
@@ -102,7 +108,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       window.removeEventListener('focus', refreshOnFocus);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [user?.sessionProof, user?.token, dispatch]);
+  }, [isLoggedIn, dispatch]);
 
   // Outside click & Escape key listener for services dropdown
   useEffect(() => {
@@ -136,42 +142,45 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   useEffect(() => {
     setIsMounted(true);
-  }, []);
+    if (!isHydrated) {
+      void dispatch(hydrateAuthThunk());
+    }
+  }, [dispatch, isHydrated]);
 
-  // Sync Saved Videos count & subscription plans in parallel on mount
+  // Sync Saved Videos count & subscription plans in parallel ONLY when authenticated
   useEffect(() => {
+    if (!isLoggedIn || !user?.uid) {
+      setLiveSavedCount(0);
+      setIsDropdownOpen(false);
+      setIsServicesOpen(false);
+      return;
+    }
+
     const syncCount = () => {
-      setLiveSavedCount(getSavedVideos(user?.uid).length);
+      setLiveSavedCount(getSavedVideos(user.uid).length);
     };
 
-    const tasks: Promise<unknown>[] = [];
-    if (user?.uid) {
-      tasks.push(
-        fetchSavedVideos(false, user.uid)
-          .then((items) => {
-            setLiveSavedCount(items.length);
-          })
-          .catch(() => {
-            syncCount();
-          })
-      );
-    } else {
-      syncCount();
-    }
+    const tasks: Promise<unknown>[] = [
+      fetchSavedVideos(false, user.uid)
+        .then((items) => {
+          setLiveSavedCount(items.length);
+        })
+        .catch(() => {
+          syncCount();
+        }),
+    ];
 
     if (dynamicPlans.length === 0) {
       tasks.push(dispatch(fetchSubscriptionPlans()));
     }
 
-    if (tasks.length > 0) {
-      void Promise.allSettled(tasks);
-    }
+    void Promise.allSettled(tasks);
 
     window.addEventListener(SAVED_VIDEOS_EVENT, syncCount);
     return () => {
       window.removeEventListener(SAVED_VIDEOS_EVENT, syncCount);
     };
-  }, [user?.uid, dispatch, dynamicPlans.length]);
+  }, [isLoggedIn, user?.uid, dispatch, dynamicPlans.length]);
 
   // Outside click & Escape key listener for profile dropdown
   useEffect(() => {
@@ -237,7 +246,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* 1. Left Side: Brand Logo, Title & Pro Radar Badge        */}
           {/* ========================================================= */}
 
-          <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0 min-w-0 cursor-pointer">
+          <Link href="/" className="flex items-center gap-2.5 shrink-0 min-w-0 cursor-pointer">
             <img
               src="/logo.svg"
               alt="BBT SEO TOOL"
@@ -268,7 +277,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* ========================================================= */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* Services: {count} active Pill Button & Dropdown */}
-            {isMounted && user && (
+            {isLoggedIn && user && (
               <div className="relative" ref={servicesMenuRef}>
                 <button
                   type="button"
@@ -341,15 +350,16 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="w-10 h-10 rounded-xl border transition-all cursor-pointer flex items-center justify-center bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border-slate-200/80 shadow-xs dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:text-slate-300 dark:hover:text-white dark:border-slate-800 dark:shadow-none active:scale-95 shrink-0"
               aria-label="Toggle Theme"
             >
-              {theme === 'dark' ? (
+              {isMounted && theme === 'dark' ? (
                 <Sun className="w-4.5 h-4.5 text-amber-400" />
               ) : (
                 <Moon className="w-4.5 h-4.5 text-indigo-600" />
               )}
             </button>
 
-            {/* Icon-Only User Trigger Button & Dropdown Container */}
-            <div className="relative" ref={profileMenuRef}>
+            {/* Right Auth Control: User Profile Dropdown (Logged In) OR Clean Login Button (Guest) */}
+            {isLoggedIn ? (
+              <div className="relative" ref={profileMenuRef}>
               <button
                 type="button"
                 onClick={() => setIsDropdownOpen((prev) => !prev)}
@@ -490,14 +500,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <div className="px-3 sm:px-3.5 space-y-1.5 mb-2">
                     {[
                       {
-                        href: '/dashboard',
+                        href: '/',
                         label: 'Dashboard',
                         badge: '',
                         badgeClass: '',
                         subtitle: 'Overview of all tools & features',
                         titleAttr: 'Open Dashboard Home',
                         Icon: LayoutDashboard,
-                        isActive: pathname === '/dashboard',
+                        isActive: pathname === '/' || pathname === '/dashboard',
                       },
                       {
                         href: '/youtube-seo',
@@ -686,7 +696,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                           onLogout();
                         } else {
                           dispatch(logout());
-                          router.replace('/');
+                          if (pathname?.startsWith('/youtube-seo')) {
+                            router.replace('/');
+                          }
                         }
                       }}
                       title="End token session and log out"
@@ -698,26 +710,38 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </div>
                 </div>
               )}
-            </div>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="h-10 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold bg-cyan-600 hover:bg-cyan-700 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 flex items-center justify-center gap-1.5 transition-all shadow-xs active:scale-95 shrink-0 whitespace-nowrap"
+              >
+                <LogIn className="w-4 h-4 shrink-0" />
+                <span>Login</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Subscription Renewal Modal for Dashboard users */}
-      <SubscriptionOrderModal
-        isOpen={isRenewModalOpen}
-        onClose={() => setIsRenewModalOpen(false)}
-        selectedPlan={selectedPlanForRenew}
-        onSelectPlan={(p) => setSelectedPlanForRenew(p)}
-        allPlans={activePlans}
-        ctaConfig={ctaConfig}
-      />
+      {/* Subscription Renewal Modal & Saved Videos Modal (Authenticated Users) */}
+      {isLoggedIn && (
+        <>
+          <SubscriptionOrderModal
+            isOpen={isRenewModalOpen}
+            onClose={() => setIsRenewModalOpen(false)}
+            selectedPlan={selectedPlanForRenew}
+            onSelectPlan={(p) => setSelectedPlanForRenew(p)}
+            allPlans={activePlans}
+            ctaConfig={ctaConfig}
+          />
 
-      {/* Saved Videos Modal */}
-      <SavedModal
-        isOpen={isSavedModalOpen}
-        onClose={() => setIsSavedModalOpen(false)}
-      />
+          <SavedModal
+            isOpen={isSavedModalOpen}
+            onClose={() => setIsSavedModalOpen(false)}
+          />
+        </>
+      )}
     </>
   );
 };

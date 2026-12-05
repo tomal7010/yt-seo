@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   KeyRound,
   ArrowRight,
   CheckCircle2,
   ShieldAlert,
-  ShieldCheck,
   Loader2,
   X,
   AlertTriangle,
@@ -174,11 +174,13 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
       <div className="relative w-full max-w-6xl mx-auto z-10 space-y-10 sm:space-y-12">
         {/* Brand Header */}
         <div className="text-center space-y-3">
-          <img
-            src="/logo.svg"
-            alt="BBT SEO TOOL"
-            className="h-12 sm:h-14 w-auto object-contain mx-auto"
-          />
+          <Link href="/" className="inline-block">
+            <img
+              src="/logo.svg"
+              alt="BBT SEO TOOL"
+              className="h-12 sm:h-14 w-auto object-contain mx-auto"
+            />
+          </Link>
 
           <div className="space-y-1.5">
         
@@ -274,7 +276,7 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
                 <div className="flex items-center gap-3 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm animate-in fade-in duration-200">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <p className="font-medium">
-                    Token verified successfully! Redirecting to dashboard...
+                    Token verified successfully! Redirecting...
                   </p>
                 </div>
               )}

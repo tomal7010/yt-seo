@@ -75,10 +75,12 @@ import {
   selectIsAnalyzingKeyword,
 } from '@/store/slices/videoSlice';
 import { isValidSessionProof } from '@/services/tokenAuth';
+import { fetchActiveAds } from '@/services/adsApi';
 import { fetchAppSettings } from '@/utils/appSettings';
-import type { TrendingKeywordItem, TrendingKeywordRegionFilter } from '@/types';
+import type { AdItem, TrendingKeywordItem, TrendingKeywordRegionFilter } from '@/types';
 
 import { Navbar } from '@/components/layout/Navbar';
+import { AdSlot } from '@/components/ads/AdSlot';
 import {
   KpiStatsBar,
   FilterBar,
@@ -151,6 +153,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
     whatsappUrl: '',
     telegramUrl: '',
   });
+  const [ads, setAds] = useState<AdItem[]>([]);
 
   // Tab 2 (Custom Keyword Research) Input
   const [customKeywordInput, setCustomKeywordInput] = useState<string>('');
@@ -175,6 +178,19 @@ export default function YouTubeSeoPage(): React.JSX.Element {
     dispatch(hydrateAuthThunk());
     dispatch(hydrateApiKeyFromStorage());
   }, [dispatch]);
+
+  // 1a. Fetch active ads for public SEO tool tabs (Viral Tag Generator & Title & SEO Checker)
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchActiveAds(controller.signal).then((items) => {
+      if (!controller.signal.aborted) {
+        setAds(items);
+      }
+    });
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   // 1b. Smart default tab for guests: default to free Viral Tag Generator on initial load
   useEffect(() => {
@@ -561,15 +577,19 @@ export default function YouTubeSeoPage(): React.JSX.Element {
           </div>
         ) : activeTab === 'tags' ? (
           <div className="space-y-6 animate-fadeIn">
+            <AdSlot placement="tag_generator_top" ads={ads} />
             <ViralTagGenerator
               onNavigateToDashboard={
                 isAuthorizedSession ? (keyword) => handleFilterVideosInTab(keyword) : undefined
               }
             />
+            <AdSlot placement="tag_generator_bottom" ads={ads} />
           </div>
         ) : activeTab === 'title' ? (
           <div className="space-y-6 animate-fadeIn">
+            <AdSlot placement="seo_checker_top" ads={ads} />
             <TitleSeoScoreChecker />
+            <AdSlot placement="seo_checker_bottom" ads={ads} />
           </div>
         ) : !isAuthorizedSession ? (
           <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] p-8 sm:p-12 text-center shadow-xl space-y-5 animate-fadeIn max-w-2xl mx-auto">

@@ -17,7 +17,9 @@ import {
 import { useAppDispatch } from '@/store/hooks';
 import { hydrateAuthThunk } from '@/store/slices/authSlice';
 import { Navbar } from '@/components/layout/Navbar';
-import type { MovieItem, MoviesApiResponse } from '@/types';
+import { AdSlot } from '@/components/ads/AdSlot';
+import { fetchActiveAds } from '@/services/adsApi';
+import type { AdItem, MovieItem, MoviesApiResponse } from '@/types';
 
 type FilterSectionKey = 'category' | 'genre' | 'language' | 'year';
 
@@ -79,12 +81,25 @@ export default function MoviePage(): React.JSX.Element {
   const [error, setError] = useState<string | null>(null);
   const [selectedMovie, setSelectedMovie] = useState<MovieItem | null>(null);
   const [brokenPosters, setBrokenPosters] = useState<Record<string, boolean>>({});
+  const [ads, setAds] = useState<AdItem[]>([]);
 
   const filterContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     void dispatch(hydrateAuthThunk());
   }, [dispatch]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchActiveAds(controller.signal).then((items) => {
+      if (!controller.signal.aborted) {
+        setAds(items);
+      }
+    });
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   const syncMetadataOptions = useCallback((fetchedMovies: MovieItem[], replace = false) => {
     const incomingCategories = fetchedMovies.flatMap((movie) =>
@@ -339,6 +354,13 @@ export default function MoviePage(): React.JSX.Element {
 
   const activeFilterCount = activeFilterChips.length;
   const hasAnyActiveFilterOrSearch = Boolean(searchQuery.trim()) || activeFilterCount > 0;
+  const hasInFeedAds = useMemo(
+    () =>
+      ads.some(
+        (ad) => Array.isArray(ad.placements) && ad.placements.includes('movie_in_feed')
+      ),
+    [ads]
+  );
 
   // Ordered strictly: Category -> Genre -> Language -> Year
   const filterSections = useMemo(
@@ -647,6 +669,8 @@ export default function MoviePage(): React.JSX.Element {
           </div>
         </section>
 
+        <AdSlot placement="movie_top" ads={ads} />
+
         {/* Error Banner */}
         {error && (
           <div className="rounded-2xl border border-rose-300 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -711,7 +735,7 @@ export default function MoviePage(): React.JSX.Element {
         ) : (
           /* Horizontal Movie Cards Grid */
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
-            {filteredMovies.map((movie) => {
+            {filteredMovies.map((movie, index) => {
               const hasPoster = Boolean(movie.posterUrl) && !brokenPosters[movie.id];
               const hasDownload = Boolean(movie.downloadUrl && movie.downloadUrl.trim());
               const movieCategories = getMovieListField(movie.categories, movie.category);
@@ -726,11 +750,11 @@ export default function MoviePage(): React.JSX.Element {
               const extraGenresCount = movieGenres.length - visibleGenres.length;
 
               return (
-                <article
-                  key={movie.id}
-                  onClick={() => setSelectedMovie(movie)}
-                  className="group flex flex-row overflow-hidden rounded-2xl bg-white dark:bg-slate-900/80 hover:bg-slate-50/80 dark:hover:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 hover:border-cyan-500/50 dark:hover:border-cyan-500/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-lg dark:shadow-none min-h-[154px] sm:min-h-[172px]"
-                >
+                <React.Fragment key={movie.id}>
+                  <article
+                    onClick={() => setSelectedMovie(movie)}
+                    className="group flex flex-row overflow-hidden rounded-2xl bg-white dark:bg-slate-900/80 hover:bg-slate-50/80 dark:hover:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 hover:border-cyan-500/50 dark:hover:border-cyan-500/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-lg dark:shadow-none min-h-[154px] sm:min-h-[172px]"
+                  >
                   {/* Left Side — Poster Image */}
                   <div className="w-26 min-[400px]:w-28 sm:w-36 md:w-40 shrink-0 relative bg-slate-900 overflow-hidden">
                     {hasPoster ? (
@@ -859,11 +883,21 @@ export default function MoviePage(): React.JSX.Element {
                       )}
                     </div>
                   </div>
-                </article>
+                  </article>
+                  {hasInFeedAds && (index + 1) % 4 === 0 && (
+                    <AdSlot
+                      placement="movie_in_feed"
+                      ads={ads}
+                      className="col-span-full"
+                    />
+                  )}
+                </React.Fragment>
               );
             })}
           </div>
         )}
+
+        <AdSlot placement="movie_bottom" ads={ads} />
       </main>
 
       {/* Mobile-Friendly PipraTube Embed Player Modal */}
@@ -999,6 +1033,8 @@ export default function MoviePage(): React.JSX.Element {
                     {selectedMovie.description}
                   </div>
                 )}
+
+                <AdSlot placement="movie_player_bottom" ads={ads} />
               </div>
             </div>
           </div>

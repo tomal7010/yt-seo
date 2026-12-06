@@ -16,6 +16,9 @@ import { getSavedVideos, fetchSavedVideos, SAVED_VIDEOS_EVENT } from '@/utils/sa
 
 import { Navbar } from '@/components/layout/Navbar';
 import { SavedModal } from '@/components/modals/SavedModal';
+import { AdSlot } from '@/components/ads/AdSlot';
+import { fetchActiveAds } from '@/services/adsApi';
+import type { AdItem } from '@/types';
 
 export default function HomeDashboardPage(): React.JSX.Element {
   const router = useRouter();
@@ -28,6 +31,7 @@ export default function HomeDashboardPage(): React.JSX.Element {
   const [isMounted, setIsMounted] = useState<boolean>(false);
   const [liveSavedCount, setLiveSavedCount] = useState<number>(0);
   const [isSavedModalOpen, setIsSavedModalOpen] = useState<boolean>(false);
+  const [ads, setAds] = useState<AdItem[]>([]);
   const initialFetchedRef = useRef<boolean>(false);
 
   const isAuthReady = isMounted && isHydrated && !authLoading;
@@ -43,6 +47,19 @@ export default function HomeDashboardPage(): React.JSX.Element {
     router.prefetch('/login');
     void dispatch(hydrateAuthThunk());
   }, [dispatch, router]);
+
+  // 1b. Fetch active ads for Dashboard placements
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchActiveAds(controller.signal).then((items) => {
+      if (!controller.signal.aborted) {
+        setAds(items);
+      }
+    });
+    return () => {
+      controller.abort();
+    };
+  }, []);
 
   // 2. Fetch permissions & saved videos count ONLY when authenticated
   useEffect(() => {
@@ -110,7 +127,9 @@ export default function HomeDashboardPage(): React.JSX.Element {
       <Navbar savedCount={liveSavedCount} onLogout={handleLogout} />
 
       <main className="pt-24 pb-12">
-        <div className="max-w-5xl mx-auto px-4">
+        <div className="max-w-5xl mx-auto px-4 space-y-6">
+          <AdSlot placement="dashboard_top" ads={ads} />
+
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
             {/* 1. YouTube SEO */}
             <button
@@ -179,6 +198,8 @@ export default function HomeDashboardPage(): React.JSX.Element {
               </span>
             </button>
           </div>
+
+          <AdSlot placement="dashboard_bottom" ads={ads} />
         </div>
       </main>
 

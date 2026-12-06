@@ -104,6 +104,7 @@ function ensureCoreIndexesOnce(db: Db): Promise<void> {
       db.collection('saved_videos').createIndex({ userId: 1, videoId: 1 }, { unique: true }),
       db.collection('saved_videos').createIndex({ userId: 1, createdAt: -1 }),
       db.collection('movies').createIndex({ isActive: 1, createdAt: -1 }),
+      db.collection('ads').createIndex({ isActive: 1, createdAt: -1 }),
     ]).then(() => undefined);
   }
   return globalForMongo._mongoIndexesPromise;
@@ -239,4 +240,23 @@ export interface MovieDocument {
 export async function getMoviesCollection(): Promise<Collection<MovieDocument>> {
   const db = await getDatabase();
   return db.collection<MovieDocument>('movies');
+}
+
+export interface AdDocument {
+  _id?: ObjectId | string;
+  id?: string;
+  title?: string;
+  adType?: 'banner' | 'script' | string;
+  placements?: string[] | string;
+  adCode?: string;
+  imageUrl?: string;
+  targetUrl?: string;
+  isActive?: boolean;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+}
+
+export async function getAdsCollection(): Promise<Collection<AdDocument>> {
+  const db = await getDatabase();
+  return db.collection<AdDocument>('ads');
 }

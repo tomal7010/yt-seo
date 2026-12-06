@@ -29,6 +29,7 @@ import {
   LogIn,
   MessageCircle,
   Send,
+  Menu,
 } from 'lucide-react';
 
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -96,6 +97,63 @@ import {
   AiContentStudio,
 } from '@/components/seo';
 
+type YouTubeSeoTab = 'trending' | 'research' | 'videos' | 'ai-content' | 'tags' | 'title';
+
+interface SeoFeatureItem {
+  id: YouTubeSeoTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  iconClass: string;
+  requiresAuth: boolean;
+  isGradientActive?: boolean;
+}
+
+const SEO_FEATURES: SeoFeatureItem[] = [
+  {
+    id: 'trending',
+    label: 'Trending Keywords',
+    icon: Flame,
+    iconClass: 'text-rose-500 fill-rose-500/20',
+    requiresAuth: true,
+  },
+  {
+    id: 'research',
+    label: 'Keyword Research',
+    icon: Search,
+    iconClass: 'text-rose-500',
+    requiresAuth: true,
+  },
+  {
+    id: 'videos',
+    label: 'Viral Video Radar',
+    icon: Radio,
+    iconClass: 'text-rose-500',
+    requiresAuth: true,
+  },
+  {
+    id: 'ai-content',
+    label: 'Content Studio',
+    icon: Sparkles,
+    iconClass: 'text-amber-500',
+    requiresAuth: true,
+    isGradientActive: true,
+  },
+  {
+    id: 'tags',
+    label: 'Viral Tag Generator',
+    icon: Tag,
+    iconClass: 'text-amber-500',
+    requiresAuth: false,
+  },
+  {
+    id: 'title',
+    label: 'Title & SEO Checker',
+    icon: Zap,
+    iconClass: 'text-amber-500',
+    requiresAuth: false,
+  },
+];
+
 export default function YouTubeSeoPage(): React.JSX.Element {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -122,9 +180,9 @@ export default function YouTubeSeoPage(): React.JSX.Element {
 
   // Local State
   const [isMounted, setIsMounted] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<
-    'trending' | 'research' | 'videos' | 'ai-content' | 'tags' | 'title'
-  >('trending');
+  const [activeTab, setActiveTab] = useState<YouTubeSeoTab>('trending');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   // কন্টেন্ট ক্রিয়েটর (Content Creator) Pre-fill Topic & Niche
   const [aiStudioTopic, setAiStudioTopic] = useState<string>('');
@@ -167,10 +225,44 @@ export default function YouTubeSeoPage(): React.JSX.Element {
   );
   const isGuestLockVisible = isAuthReady && !isAuthorizedSession;
 
-  const handleSelectTab = (tab: typeof activeTab) => {
+  const handleSelectTab = (tab: YouTubeSeoTab) => {
     userChangedTabRef.current = true;
     setActiveTab(tab);
+    setIsMobileMenuOpen(false);
   };
+
+  const activeFeature = useMemo(
+    () => SEO_FEATURES.find((item) => item.id === activeTab) || SEO_FEATURES[0],
+    [activeTab]
+  );
+  const ActiveFeatureIcon = activeFeature.icon;
+
+  // Outside click & Escape key listener for mobile hamburger drawer
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target as Node)) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMobileMenuOpen]);
 
   // 1. Initial Client Hydration & API Key hydration (synchronous, non-blocking)
   useEffect(() => {
@@ -435,8 +527,109 @@ export default function YouTubeSeoPage(): React.JSX.Element {
       {/* 1. Global Navigation Bar rendered immediately */}
       <Navbar onLogout={handleLogout} />
 
-      {/* 2. Sub-Header: Title, Access Status & Smooth Horizontal Tab Switcher */}
-      <div className="border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md sticky top-16 z-30 transition-colors mt-16">
+      {/* 2a. Mobile (< lg) Backdrop Overlay for Hamburger Drawer */}
+      {isMobileMenuOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-30 bg-black/50 backdrop-blur-xs transition-opacity"
+          onClick={() => setIsMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* 2b. Mobile (< lg) Sticky Header + Hamburger Menu Drawer */}
+      <div className="lg:hidden sticky top-14 sm:top-16 z-40 mt-14 sm:mt-16 px-3 sm:px-6 pt-3 pb-1">
+        <div ref={mobileMenuRef} className="relative max-w-7xl mx-auto">
+          <div className="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl border bg-white dark:bg-[#0F172A] border-slate-200 dark:border-slate-800 shadow-xs">
+            {/* Left Side: YouTube SEO Studio + PRO Suite + Active Tool */}
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-black text-slate-900 dark:text-white truncate">
+                  YouTube SEO Studio
+                </span>
+                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-linear-to-r from-cyan-500/20 to-blue-500/20 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 shrink-0">
+                  <Sparkles className="w-2.5 h-2.5 text-amber-500" /> PRO Suite
+                </span>
+              </div>
+              <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 truncate">
+                <ActiveFeatureIcon className={`w-3.5 h-3.5 shrink-0 ${activeFeature.iconClass}`} />
+                <span className="truncate">{activeFeature.label}</span>
+              </div>
+            </div>
+
+            {/* Right Side: Touch-Friendly Hamburger Button */}
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="youtube-seo-mobile-menu"
+              aria-label="Toggle YouTube SEO PRO menu"
+              className={`min-h-[42px] min-w-[42px] rounded-xl flex items-center justify-center border transition-all cursor-pointer active:scale-95 shrink-0 ${
+                isMobileMenuOpen
+                  ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-700 dark:text-cyan-300'
+                  : 'bg-slate-100 hover:bg-slate-200/80 border-slate-200 text-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 dark:border-slate-700/80 dark:text-slate-200'
+              }`}
+            >
+              {isMobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
+            </button>
+          </div>
+
+          {/* Mobile Hamburger Menu Drawer */}
+          {isMobileMenuOpen && (
+            <nav
+              id="youtube-seo-mobile-menu"
+              aria-label="YouTube SEO PRO features"
+              className="absolute left-0 right-0 top-full mt-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0F172A] shadow-2xl p-2 space-y-1.5 z-40 max-h-[calc(100vh-10rem)] overflow-y-auto animate-fadeIn ring-1 ring-slate-900/5 dark:ring-white/5"
+            >
+              {SEO_FEATURES.map((feature) => {
+                const FeatureIcon = feature.icon;
+                const isActive = activeTab === feature.id;
+                const isLocked = isGuestLockVisible && feature.requiresAuth;
+
+                return (
+                  <button
+                    key={feature.id}
+                    type="button"
+                    onClick={() => handleSelectTab(feature.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border flex items-center justify-between gap-3 text-sm transition-all cursor-pointer text-left ${
+                      isActive
+                        ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30 font-semibold'
+                        : 'bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200 border-transparent font-medium'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <FeatureIcon className={`w-4 h-4 shrink-0 ${feature.iconClass}`} />
+                      <span className="truncate">{feature.label}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {isLocked && (
+                        <Lock
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive
+                              ? 'text-cyan-700 dark:text-cyan-300'
+                              : 'text-slate-400 dark:text-slate-500'
+                          }`}
+                        />
+                      )}
+                      {isActive && !isLocked && (
+                        <Check className="w-4 h-4 shrink-0 text-cyan-600 dark:text-cyan-400" />
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+        </div>
+      </div>
+
+      {/* 2c. Desktop (lg+) Sub-Header: Title, Access Status & Tab Switcher */}
+      <div className="hidden lg:block border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md sticky top-16 z-30 transition-colors mt-16">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 space-y-2.5">
           {/* Top Row: Workspace Brand / Breadcrumb */}
           <div className="flex items-center justify-between gap-2">
@@ -450,113 +643,42 @@ export default function YouTubeSeoPage(): React.JSX.Element {
             </div>
           </div>
 
-          {/* Quick Tab Switcher Pills: Smooth Horizontal Scroll on Mobile */}
+          {/* Desktop Tab Switcher Pills */}
           <div className="flex overflow-x-auto no-scrollbar snap-x gap-1.5 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-xs font-bold w-full">
-            <button
-              type="button"
-              onClick={() => handleSelectTab('trending')}
-              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTab === 'trending'
-                  ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-              }`}
-            >
-              <Flame className="w-3.5 h-3.5 text-rose-500 fill-rose-500/20" />
-              <span>Trending Keywords</span>
-              {isGuestLockVisible && (
-                <Lock
-                  className={`w-3 h-3 shrink-0 ${
-                    activeTab === 'trending' ? 'text-slate-700' : 'text-slate-400 dark:text-slate-500'
+            {SEO_FEATURES.map((feature) => {
+              const FeatureIcon = feature.icon;
+              const isActive = activeTab === feature.id;
+              const isLocked = isGuestLockVisible && feature.requiresAuth;
+
+              return (
+                <button
+                  key={feature.id}
+                  type="button"
+                  onClick={() => handleSelectTab(feature.id)}
+                  className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                    isActive
+                      ? feature.isGradientActive
+                        ? 'bg-linear-to-r from-purple-600 to-pink-600 text-white shadow-sm font-bold'
+                        : 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                   }`}
-                />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSelectTab('research')}
-              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTab === 'research'
-                  ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-              }`}
-            >
-              <Search className="w-3.5 h-3.5 text-rose-500" />
-              <span>Keyword Research</span>
-              {isGuestLockVisible && (
-                <Lock
-                  className={`w-3 h-3 shrink-0 ${
-                    activeTab === 'research' ? 'text-slate-700' : 'text-slate-400 dark:text-slate-500'
-                  }`}
-                />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSelectTab('videos')}
-              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTab === 'videos'
-                  ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-              }`}
-            >
-              <Radio className="w-3.5 h-3.5 text-rose-500" />
-              <span>Viral Video Radar</span>
-              {isGuestLockVisible && (
-                <Lock
-                  className={`w-3 h-3 shrink-0 ${
-                    activeTab === 'videos' ? 'text-slate-700' : 'text-slate-400 dark:text-slate-500'
-                  }`}
-                />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSelectTab('ai-content')}
-              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTab === 'ai-content'
-                  ? 'bg-linear-to-r from-purple-600 to-pink-600 text-white shadow-sm font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>AI Content Studio</span>
-              {isGuestLockVisible && (
-                <Lock
-                  className={`w-3 h-3 shrink-0 ${
-                    activeTab === 'ai-content' ? 'text-white/90' : 'text-slate-400 dark:text-slate-500'
-                  }`}
-                />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSelectTab('tags')}
-              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTab === 'tags'
-                  ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-              }`}
-            >
-              <Tag className="w-3.5 h-3.5 text-amber-500" />
-              <span>Viral Tag Generator</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSelectTab('title')}
-              className={`shrink-0 whitespace-nowrap snap-start px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
-                activeTab === 'title'
-                  ? 'bg-white text-slate-950 shadow-sm dark:bg-cyan-500 dark:text-slate-950 font-bold'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
-              }`}
-            >
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>Title &amp; SEO Checker</span>
-            </button>
+                >
+                  <FeatureIcon className={`w-3.5 h-3.5 ${feature.iconClass}`} />
+                  <span>{feature.label}</span>
+                  {isLocked && (
+                    <Lock
+                      className={`w-3 h-3 shrink-0 ${
+                        isActive
+                          ? feature.isGradientActive
+                            ? 'text-white/90'
+                            : 'text-slate-700'
+                          : 'text-slate-400 dark:text-slate-500'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -687,7 +809,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
         ) : (
           <>
             {/* ========================================================================= */}
-            {/* TAB 1: 🔥 Live Trending Keywords Radar                                    */}
+            {/* TAB 1:  Live Trending Keywords Radar                                    */}
             {/* ========================================================================= */}
             {activeTab === 'trending' && (
               <div className="space-y-6 animate-fadeIn">
@@ -709,8 +831,8 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                 </div>
 
                 {/* Region Filter Buttons & Refresh */}
-                <div className="flex items-center flex-wrap gap-2">
-                  <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center gap-1">
+                <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto">
+                  <div className="flex-1 lg:flex-initial min-w-0 flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                     {(['ALL', 'BD', 'GLOBAL'] as TrendingKeywordRegionFilter[]).map((region) => (
                       <button
                         key={region}
@@ -719,14 +841,24 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                           dispatch(setSelectedKeywordRegion(region));
                           dispatch(fetchTrendingKeywordsThunk({ region }));
                         }}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                        className={`flex-1 lg:flex-initial whitespace-nowrap px-2 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                           activeRegion === region
                             ? 'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-slate-950 font-bold shadow-xs'
                             : 'text-slate-700 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                         }`}
                       >
-                        {region === 'ALL' && 'All (Global & BD)'}
-                        {region === 'BD' && 'Bangladesh (BD)'}
+                        {region === 'ALL' && (
+                          <>
+                            <span className="sm:hidden">All (Global &amp; BD)</span>
+                            <span className="hidden sm:inline">All (Global &amp; BD)</span>
+                          </>
+                        )}
+                        {region === 'BD' && (
+                          <>
+                            <span className="sm:hidden">Bangladesh (BD)</span>
+                            <span className="hidden sm:inline">Bangladesh (BD)</span>
+                          </>
+                        )}
                         {region === 'GLOBAL' && 'Global'}
                       </button>
                     ))}
@@ -736,7 +868,8 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                     type="button"
                     onClick={handleRefreshTrending}
                     disabled={isTrendingLoading}
-                    className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                    aria-label="Reload keywords"
+                    className="shrink-0 h-9 w-9 sm:h-10 sm:w-10 flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                     title="Reload keywords"
                   >
                     <RefreshCw
@@ -1274,16 +1407,14 @@ export default function YouTubeSeoPage(): React.JSX.Element {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 2: 🔍 Custom Keyword Search & Analyzer                                */}
+        {/* TAB 2:  Custom Keyword Search & Analyzer                                */}
         {/* ========================================================================= */}
         {activeTab === 'research' && (
           <div className="space-y-6 animate-fadeIn">
             {/* Search Input Box Card */}
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F]/80 p-5 sm:p-6 shadow-xs">
               <div className="flex items-center gap-2.5 mb-3">
-                <div className="w-9 h-9 rounded-xl bg-linear-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20">
-                  <Search className="w-5 h-5" />
-                </div>
+                
                 <div>
                   <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
                     Keyword Search &amp; Live SEO Analyzer
@@ -1657,7 +1788,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB 5: 📡 Viral Videos Radar (Full Embedded Experience)                   */}
+        {/* TAB 5:  Viral Videos Radar (Full Embedded Experience)                   */}
         {/* ========================================================================= */}
         {activeTab === 'videos' && (
           <div className="space-y-6 animate-fadeIn">
@@ -1665,14 +1796,12 @@ export default function YouTubeSeoPage(): React.JSX.Element {
             <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F]/80 p-5 sm:p-6 shadow-xs">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-linear-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md shadow-cyan-500/20">
-                    <Radio className="w-5 h-5 text-white" />
-                  </div>
+                  
                   <div>
                     <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                      📡 Viral Video Radar &amp; Outlier Analytics
+                      Viral Video Radar &amp; Outlier Analytics
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
-                        Live Radar
+                        Radar
                       </span>
                     </h2>
                     <p className="text-xs text-slate-600 dark:text-slate-400">

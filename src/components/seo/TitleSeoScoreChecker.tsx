@@ -167,14 +167,12 @@ export const TitleSeoScoreChecker: React.FC<TitleSeoScoreCheckerProps> = () => {
       {/* 1. Input Box */}
       <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xl space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-linear-to-br from-amber-500/20 via-orange-500/20 to-rose-500/20 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0 shadow-sm">
-            <Flame className="w-5 h-5 fill-amber-500" />
-          </div>
+          
           <div>
             <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
               <span>YouTube Video Title &amp; SEO Score Checker</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
-                CTR Predictor
+                CTR
               </span>
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400">

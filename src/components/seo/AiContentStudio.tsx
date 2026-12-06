@@ -269,16 +269,14 @@ ${generatedContent.tags}
       {/* 1. Header Banner */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F]/90 p-5 sm:p-6 shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-linear-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-md shadow-purple-500/25">
-            <Sparkles className="w-5 h-5 fill-white/20" />
-          </div>
+          
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
-                AI Content Studio
+                Content Studio
               </h2>
               <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-linear-to-r from-purple-500/20 to-pink-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30">
-                <Zap className="w-2.5 h-2.5 fill-current" /> Pro AI
+                <Zap className="w-2.5 h-2.5 fill-current" /> Pro
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">

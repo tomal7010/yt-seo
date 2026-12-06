@@ -304,16 +304,16 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = 
         aria-haspopup="listbox"
         aria-label={`Change language (${activeLanguage.name})`}
         title={`Language: ${activeLanguage.name}`}
-        className={`h-10 px-2.5 sm:px-3 rounded-xl border transition-all cursor-pointer flex items-center gap-1.5 text-xs font-bold active:scale-95 shrink-0 ${
+        className={`min-h-[38px] min-w-[38px] h-[38px] sm:h-10 px-2 sm:px-3 rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-1 sm:gap-1.5 text-xs font-bold active:scale-95 shrink-0 ${
           isOpen
             ? 'bg-cyan-500/15 border-cyan-500/50 text-cyan-700 dark:text-cyan-300 ring-2 ring-cyan-500/20 shadow-sm'
             : 'bg-white/90 hover:bg-slate-100 text-slate-700 hover:text-slate-900 border-slate-200/80 shadow-xs dark:bg-slate-900/90 dark:hover:bg-slate-800 dark:text-slate-200 dark:hover:text-white dark:border-slate-800 dark:shadow-none'
         }`}
       >
-        <Globe className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+        <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
         <span className="font-mono tracking-wide">{displayShortCode}</span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${
+          className={`w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${
             isOpen ? 'rotate-180' : ''
           }`}
         />
@@ -323,7 +323,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ className = 
         <div
           role="listbox"
           aria-label="Select display language"
-          className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] text-slate-900 dark:text-slate-100 shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/10 overflow-hidden z-50"
+          className="fixed right-3 top-15 sm:absolute sm:right-0 sm:top-full sm:mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0E131F] text-slate-900 dark:text-slate-100 shadow-2xl ring-1 ring-slate-900/5 dark:ring-white/10 overflow-hidden z-50"
         >
           {/* Search Bar */}
           <div className="p-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/80">

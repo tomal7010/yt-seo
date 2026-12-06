@@ -13,6 +13,7 @@ import {
   Clapperboard,
   ChevronDown,
   RotateCcw,
+  LayoutDashboard,
 } from 'lucide-react';
 import { useAppDispatch } from '@/store/hooks';
 import { hydrateAuthThunk } from '@/store/slices/authSlice';
@@ -20,6 +21,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { fetchActiveAds } from '@/services/adsApi';
 import type { AdItem, MovieItem, MoviesApiResponse } from '@/types';
+import Link from 'next/link';
 
 type FilterSectionKey = 'category' | 'genre' | 'language' | 'year';
 
@@ -916,10 +918,10 @@ export default function MoviePage(): React.JSX.Element {
             {/* Modal Top Bar */}
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-3.5 sm:px-6 py-3 border-b border-slate-800/90 bg-slate-900/95 backdrop-blur-md">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">
-                  <Film className="w-3.5 h-3.5" />
-                  <span>PipraTube Player</span>
-                </span>
+                <Link href="/dashboard"> <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <span>Dashboard</span>
+                </span></Link>
                 <span className="text-xs text-slate-400 truncate hidden sm:inline">
                   {selectedMovie.title}
                 </span>

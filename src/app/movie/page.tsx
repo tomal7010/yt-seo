@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Film,
   Search,
@@ -14,6 +15,8 @@ import {
   ChevronDown,
   RotateCcw,
   LayoutDashboard,
+  Share2,
+  Check,
 } from 'lucide-react';
 import { useAppDispatch } from '@/store/hooks';
 import { hydrateAuthThunk } from '@/store/slices/authSlice';
@@ -61,8 +64,40 @@ function mergeUniqueLabels(existing: string[], incoming: string[], replace = fal
   return merged;
 }
 
-export default function MoviePage(): React.JSX.Element {
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to execCommand fallback
+    }
+  }
+
+  if (typeof document === 'undefined') return false;
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    const copied = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return copied;
+  } catch {
+    return false;
+  }
+}
+
+function MoviePageContent(): React.JSX.Element {
   const dispatch = useAppDispatch();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const sharedMovieId = searchParams.get('movie')?.trim() || '';
 
   const [movies, setMovies] = useState<MovieItem[]>([]);
   const [knownCategories, setKnownCategories] = useState<string[]>([]);
@@ -82,10 +117,22 @@ export default function MoviePage(): React.JSX.Element {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedMovie, setSelectedMovie] = useState<MovieItem | null>(null);
+  const [copiedMovieId, setCopiedMovieId] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [brokenPosters, setBrokenPosters] = useState<Record<string, boolean>>({});
   const [ads, setAds] = useState<AdItem[]>([]);
 
   const filterContainerRef = useRef<HTMLDivElement>(null);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const toastTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastHandledDeepLinkRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+      if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     void dispatch(hydrateAuthThunk());
@@ -229,13 +276,97 @@ export default function MoviePage(): React.JSX.Element {
     };
   }, [isFilterOpen, selectedMovie]);
 
+  const openMovieModal = useCallback(
+    (movie: MovieItem) => {
+      setSelectedMovie(movie);
+      if (movie.id) {
+        lastHandledDeepLinkRef.current = movie.id;
+        router.replace(`/movie?movie=${encodeURIComponent(movie.id)}`, { scroll: false });
+      }
+    },
+    [router]
+  );
+
+  const closeMovieModal = useCallback(() => {
+    setSelectedMovie(null);
+    if (searchParams.get('movie')) {
+      router.replace('/movie', { scroll: false });
+    }
+  }, [router, searchParams]);
+
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+    if (toastTimeoutRef.current) {
+      clearTimeout(toastTimeoutRef.current);
+    }
+    toastTimeoutRef.current = setTimeout(() => {
+      setToastMessage(null);
+    }, 2500);
+  }, []);
+
+  const handleShareMovie = useCallback(
+    async (movie: MovieItem) => {
+      if (typeof window === 'undefined' || !movie.id) return;
+
+      const shareUrl = `${window.location.origin}/movie?movie=${encodeURIComponent(movie.id)}`;
+
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({
+            title: movie.title,
+            text: `Watch ${movie.title} on BBT SEO TOOL`,
+            url: shareUrl,
+          });
+          return;
+        } catch (err: unknown) {
+          if (err instanceof Error && err.name === 'AbortError') {
+            return;
+          }
+          // Fall through to clipboard fallback when Web Share cannot complete
+        }
+      }
+
+      const copied = await copyTextToClipboard(shareUrl);
+      if (copied) {
+        setCopiedMovieId(movie.id);
+        if (copyTimeoutRef.current) {
+          clearTimeout(copyTimeoutRef.current);
+        }
+        copyTimeoutRef.current = setTimeout(() => {
+          setCopiedMovieId((prev) => (prev === movie.id ? null : prev));
+        }, 2000);
+        showToast('Movie link copied to clipboard!');
+      } else {
+        showToast('Unable to copy movie link.');
+      }
+    },
+    [showToast]
+  );
+
+  // Auto-open shared movie when ?movie=<id> query parameter is present
+  useEffect(() => {
+    if (!sharedMovieId) {
+      lastHandledDeepLinkRef.current = null;
+      return;
+    }
+
+    if (isLoading || movies.length === 0) return;
+    if (lastHandledDeepLinkRef.current === sharedMovieId) return;
+
+    const matchedMovie = movies.find((movie) => movie.id === sharedMovieId);
+    if (matchedMovie) {
+      lastHandledDeepLinkRef.current = sharedMovieId;
+      setSelectedMovie(matchedMovie);
+    }
+  }, [sharedMovieId, isLoading, movies]);
+
   // Escape key & scroll lock for PipraTube Embed Player Modal
   useEffect(() => {
     if (!selectedMovie) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setSelectedMovie(null);
+        closeMovieModal();
       }
     };
 
@@ -247,7 +378,7 @@ export default function MoviePage(): React.JSX.Element {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedMovie]);
+  }, [selectedMovie, closeMovieModal]);
 
   const filteredMovies = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -740,6 +871,7 @@ export default function MoviePage(): React.JSX.Element {
             {filteredMovies.map((movie, index) => {
               const hasPoster = Boolean(movie.posterUrl) && !brokenPosters[movie.id];
               const hasDownload = Boolean(movie.downloadUrl && movie.downloadUrl.trim());
+              const isCopied = copiedMovieId === movie.id;
               const movieCategories = getMovieListField(movie.categories, movie.category);
               const movieLanguages = getMovieListField(movie.languages, movie.language);
               const movieGenres = getMovieListField(movie.genres, movie.genre);
@@ -754,7 +886,7 @@ export default function MoviePage(): React.JSX.Element {
               return (
                 <React.Fragment key={movie.id}>
                   <article
-                    onClick={() => setSelectedMovie(movie)}
+                    onClick={() => openMovieModal(movie)}
                     className="group flex flex-row overflow-hidden rounded-2xl bg-white dark:bg-slate-900/80 hover:bg-slate-50/80 dark:hover:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 hover:border-cyan-500/50 dark:hover:border-cyan-500/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-lg dark:shadow-none min-h-[154px] sm:min-h-[172px]"
                   >
                   {/* Left Side — Poster Image */}
@@ -864,7 +996,7 @@ export default function MoviePage(): React.JSX.Element {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedMovie(movie);
+                          openMovieModal(movie);
                         }}
                         className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-600 hover:bg-cyan-700 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 inline-flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-98 shadow-xs whitespace-nowrap"
                       >
@@ -883,6 +1015,30 @@ export default function MoviePage(): React.JSX.Element {
                           <span>⬇️ Download</span>
                         </a>
                       )}
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void handleShareMovie(movie);
+                        }}
+                        title={isCopied ? 'Copied!' : 'Share movie'}
+                        aria-label={isCopied ? 'Copied!' : 'Share movie'}
+                        className={`shrink-0 min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-xl border inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-all cursor-pointer active:scale-98 shadow-xs ${
+                          isCopied
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/40'
+                            : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700/80'
+                        }`}
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="w-4 h-4 shrink-0" />
+                            <span className="hidden sm:inline">Copied!</span>
+                          </>
+                        ) : (
+                          <Share2 className="w-4 h-4 shrink-0" />
+                        )}
+                      </button>
                     </div>
                   </div>
                   </article>
@@ -908,7 +1064,7 @@ export default function MoviePage(): React.JSX.Element {
           role="dialog"
           aria-modal="true"
           aria-labelledby="movie-player-modal-title"
-          onClick={() => setSelectedMovie(null)}
+          onClick={closeMovieModal}
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5"
         >
           <div
@@ -929,7 +1085,7 @@ export default function MoviePage(): React.JSX.Element {
 
               <button
                 type="button"
-                onClick={() => setSelectedMovie(null)}
+                onClick={closeMovieModal}
                 aria-label="Close player modal"
                 className="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white flex items-center justify-center text-xl font-bold transition-colors cursor-pointer shrink-0"
               >
@@ -1018,16 +1174,42 @@ export default function MoviePage(): React.JSX.Element {
                     )}
                   </div>
 
-                  {selectedMovie.downloadUrl && selectedMovie.downloadUrl.trim() && (
-                    <a
-                      href={selectedMovie.downloadUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-lg shadow-emerald-600/20 active:scale-98 shrink-0"
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => void handleShareMovie(selectedMovie)}
+                      title={copiedMovieId === selectedMovie.id ? 'Copied!' : 'Share movie'}
+                      aria-label={copiedMovieId === selectedMovie.id ? 'Copied!' : 'Share movie'}
+                      className={`flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-sm font-bold border transition-all active:scale-98 cursor-pointer shrink-0 whitespace-nowrap ${
+                        copiedMovieId === selectedMovie.id
+                          ? 'bg-emerald-600 text-white border-emerald-500 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40'
+                          : 'bg-slate-100 hover:bg-white text-slate-900 border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 dark:border-slate-700'
+                      }`}
                     >
-                      <span>⬇️ Download Video</span>
-                    </a>
-                  )}
+                      {copiedMovieId === selectedMovie.id ? (
+                        <>
+                          <Check className="w-4 h-4 shrink-0" />
+                          <span>Copied!</span>
+                        </>
+                      ) : (
+                        <>
+                          <Share2 className="w-4 h-4 shrink-0" />
+                          <span>Share</span>
+                        </>
+                      )}
+                    </button>
+
+                    {selectedMovie.downloadUrl && selectedMovie.downloadUrl.trim() && (
+                      <a
+                        href={selectedMovie.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-lg shadow-emerald-600/20 active:scale-98 shrink-0 whitespace-nowrap"
+                      >
+                        <span>⬇️ Download Video</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
 
                 {selectedMovie.description && (
@@ -1042,6 +1224,54 @@ export default function MoviePage(): React.JSX.Element {
           </div>
         </div>
       )}
+      {/* Subtle Share Copy Toast */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-950 border border-slate-700 dark:border-slate-300 shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap pointer-events-none"
+        >
+          <Check className="w-4 h-4 text-emerald-400 dark:text-emerald-600 shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
     </div>
+  );
+}
+
+function MoviePageFallback(): React.JSX.Element {
+  return (
+    <div className="min-h-screen overflow-x-hidden bg-slate-100/80 dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 transition-colors duration-250">
+      <Navbar />
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 pt-18 sm:pt-20 pb-10 space-y-4 sm:space-y-6">
+        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/80 p-3 sm:p-4 shadow-sm dark:shadow-none">
+          <div className="h-11 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
+          {Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="flex flex-row rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden animate-pulse min-h-[154px]"
+            >
+              <div className="w-26 min-[400px]:w-28 sm:w-36 md:w-40 shrink-0 bg-slate-200 dark:bg-slate-800" />
+              <div className="flex-1 p-3 sm:p-4 space-y-2.5">
+                <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-3/4" />
+                <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/2" />
+                <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-full" />
+                <div className="h-9 bg-slate-200 dark:bg-slate-800 rounded-xl w-32 mt-2" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default function MoviePage(): React.JSX.Element {
+  return (
+    <Suspense fallback={<MoviePageFallback />}>
+      <MoviePageContent />
+    </Suspense>
   );
 }

@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   Share2,
   Check,
+  Download,
 } from 'lucide-react';
 import { useAppDispatch } from '@/store/hooks';
 import { hydrateAuthThunk } from '@/store/slices/authSlice';
@@ -27,6 +28,24 @@ import type { AdItem, MovieItem, MoviesApiResponse } from '@/types';
 import Link from 'next/link';
 
 type FilterSectionKey = 'category' | 'genre' | 'language' | 'year';
+
+interface MovieBadgeItem {
+  key: string;
+  label: string;
+  variant: 'category' | 'language' | 'genre';
+}
+
+const MOBILE_MAX_BADGES = 3;
+const DESKTOP_MAX_BADGES = 5;
+
+const BADGE_VARIANT_CLASSES: Record<MovieBadgeItem['variant'], string> = {
+  category:
+    'rounded-md bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30',
+  language:
+    'rounded-md bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+  genre:
+    'rounded-full bg-cyan-50 text-cyan-800 border-cyan-200/80 dark:bg-cyan-500/10 dark:text-cyan-300 dark:border-cyan-500/25',
+};
 
 function splitTags(value: string): string[] {
   return value
@@ -91,6 +110,29 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+function MovieCardSkeletonGrid(): React.JSX.Element {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
+      {Array.from({ length: 6 }).map((_, idx) => (
+        <div
+          key={idx}
+          className="flex flex-row w-full max-w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden animate-pulse min-h-[144px] sm:min-h-[190px]"
+        >
+          <div className="w-24 sm:w-36 md:w-40 min-h-[144px] sm:min-h-[190px] shrink-0 bg-slate-200 dark:bg-slate-800" />
+          <div className="flex-1 min-w-0 p-2.5 sm:p-4 flex flex-col justify-between gap-2">
+            <div className="space-y-2">
+              <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-3/4" />
+              <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/2" />
+              <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-full" />
+            </div>
+            <div className="h-9 sm:h-10 bg-slate-200 dark:bg-slate-800 rounded-xl w-full sm:w-36 mt-1" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function MoviePageContent(): React.JSX.Element {
@@ -823,22 +865,7 @@ function MoviePageContent(): React.JSX.Element {
 
         {/* Loading Skeleton Grid */}
         {isLoading ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
-            {Array.from({ length: 6 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="flex flex-row rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden animate-pulse min-h-[154px]"
-              >
-                <div className="w-26 min-[400px]:w-28 sm:w-36 md:w-40 shrink-0 bg-slate-200 dark:bg-slate-800" />
-                <div className="flex-1 p-3 sm:p-4 space-y-2.5">
-                  <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-3/4" />
-                  <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/2" />
-                  <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-full" />
-                  <div className="h-9 bg-slate-200 dark:bg-slate-800 rounded-xl w-32 mt-2" />
-                </div>
-              </div>
-            ))}
-          </div>
+          <MovieCardSkeletonGrid />
         ) : filteredMovies.length === 0 ? (
           /* Empty State */
           <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-8 sm:p-14 text-center space-y-4">
@@ -876,34 +903,49 @@ function MoviePageContent(): React.JSX.Element {
               const movieLanguages = getMovieListField(movie.languages, movie.language);
               const movieGenres = getMovieListField(movie.genres, movie.genre);
 
-              const visibleCategories = movieCategories.slice(0, 2);
-              const extraCategoriesCount = movieCategories.length - visibleCategories.length;
-              const visibleLanguages = movieLanguages.slice(0, 2);
-              const extraLanguagesCount = movieLanguages.length - visibleLanguages.length;
-              const visibleGenres = movieGenres.slice(0, 2);
-              const extraGenresCount = movieGenres.length - visibleGenres.length;
+              const badgeItems: MovieBadgeItem[] = [
+                ...movieCategories.map((cat) => ({
+                  key: `cat-${cat}`,
+                  label: cat,
+                  variant: 'category' as const,
+                })),
+                ...movieLanguages.map((lang) => ({
+                  key: `lang-${lang}`,
+                  label: lang,
+                  variant: 'language' as const,
+                })),
+                ...movieGenres.map((genre) => ({
+                  key: `genre-${genre}`,
+                  label: genre,
+                  variant: 'genre' as const,
+                })),
+              ];
+
+              const visibleBadges = badgeItems.slice(0, DESKTOP_MAX_BADGES);
+              const mobileExtraCount = badgeItems.length - MOBILE_MAX_BADGES;
+              const desktopExtraCount = badgeItems.length - DESKTOP_MAX_BADGES;
 
               return (
                 <React.Fragment key={movie.id}>
                   <article
                     onClick={() => openMovieModal(movie)}
-                    className="group flex flex-row overflow-hidden rounded-2xl bg-white dark:bg-slate-900/80 hover:bg-slate-50/80 dark:hover:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 hover:border-cyan-500/50 dark:hover:border-cyan-500/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-lg dark:shadow-none min-h-[154px] sm:min-h-[172px]"
+                    className="group flex flex-row w-full max-w-full overflow-hidden rounded-2xl bg-white dark:bg-slate-900/80 hover:bg-slate-50/80 dark:hover:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 hover:border-cyan-500/50 dark:hover:border-cyan-500/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-lg dark:shadow-none min-h-[144px] sm:min-h-[190px]"
                   >
                   {/* Left Side — Poster Image */}
-                  <div className="w-26 min-[400px]:w-28 sm:w-36 md:w-40 shrink-0 relative bg-slate-900 overflow-hidden">
+                  <div className="w-24 sm:w-36 md:w-40 min-h-[144px] sm:min-h-[190px] shrink-0 relative bg-slate-900 overflow-hidden">
                     {hasPoster ? (
                       <img
                         src={movie.posterUrl}
                         alt={movie.title}
                         onError={() => handlePosterError(movie.id)}
-                        className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
                       <div className="w-full h-full bg-linear-to-br from-slate-800 via-indigo-950 to-cyan-950 flex flex-col items-center justify-center p-2 text-center">
-                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center mb-1.5">
-                          <Film className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-cyan-300" />
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center mb-1.5">
+                          <Film className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-300" />
                         </div>
-                        <span className="text-[10px] font-semibold text-white/80 line-clamp-2">
+                        <span className="text-[10px] font-semibold text-white/80 line-clamp-2 wrap-break-word">
                           {movie.title}
                         </span>
                       </div>
@@ -913,94 +955,83 @@ function MoviePageContent(): React.JSX.Element {
 
                     {/* Hover Play Indicator */}
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/35 backdrop-blur-[1px]">
-                      <div className="w-10 h-10 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center shadow-lg shadow-cyan-500/40 group-hover:scale-110 transition-transform">
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center shadow-lg shadow-cyan-500/40 group-hover:scale-110 transition-transform">
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       </div>
                     </div>
 
-                    {/* Subtle Year Badge Overlay */}
+                    {/* Compact Year Badge Overlay */}
                     {movie.releaseYear && (
-                      <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-black/75 text-white border border-white/20 backdrop-blur-xs">
-                        <Calendar className="w-2.5 h-2.5 text-cyan-300" />
+                      <span className="absolute top-1.5 left-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-bold bg-black/75 text-white border border-white/20 backdrop-blur-xs">
+                        <Calendar className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-cyan-300 shrink-0" />
                         <span>{movie.releaseYear}</span>
                       </span>
                     )}
                   </div>
 
                   {/* Right Side — Movie Details & Actions */}
-                  <div className="flex-1 min-w-0 p-3 sm:p-4 flex flex-col justify-between">
+                  <div className="flex-1 min-w-0 p-2.5 sm:p-4 flex flex-col justify-between gap-2">
                     <div className="space-y-1.5 sm:space-y-2 min-w-0">
-                      <h2 className="text-sm sm:text-base md:text-lg font-bold leading-snug text-slate-900 dark:text-white line-clamp-2 group-hover:text-cyan-700 dark:group-hover:text-cyan-300 transition-colors">
+                      <h2 className="text-sm sm:text-base md:text-lg font-bold leading-snug text-slate-900 dark:text-white line-clamp-2 wrap-break-word group-hover:text-cyan-700 dark:group-hover:text-cyan-300 transition-colors">
                         {movie.title}
                       </h2>
 
-                      {/* Compact Color-Coded Pill Badges: Categories, Languages & Genres */}
-                      {(movieCategories.length > 0 ||
-                        movieLanguages.length > 0 ||
-                        movieGenres.length > 0) && (
-                        <div className="flex flex-wrap gap-1 sm:gap-1.5">
-                          {visibleCategories.map((cat) => (
+                      {/* Compact Color-Coded Pill Badges (up to 3 on mobile, 5 on sm+) */}
+                      {visibleBadges.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+                          {visibleBadges.map((badge, badgeIdx) => (
                             <span
-                              key={`cat-${cat}`}
-                              className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30 max-w-full truncate"
+                              key={badge.key}
+                              className={`${
+                                badgeIdx >= MOBILE_MAX_BADGES
+                                  ? 'hidden sm:inline-flex'
+                                  : 'inline-flex'
+                              } items-center gap-1 px-1.5 py-0.5 border text-[10px] sm:text-xs font-semibold max-w-[96px] sm:max-w-[130px] truncate ${
+                                BADGE_VARIANT_CLASSES[badge.variant]
+                              }`}
                             >
-                              <Clapperboard className="w-2.5 h-2.5 shrink-0" />
-                              <span className="truncate">{cat}</span>
+                              {badge.variant === 'category' && (
+                                <Clapperboard className="w-2.5 h-2.5 shrink-0" />
+                              )}
+                              {badge.variant === 'language' && (
+                                <Globe className="w-2.5 h-2.5 shrink-0" />
+                              )}
+                              <span className="truncate">{badge.label}</span>
                             </span>
                           ))}
-                          {extraCategoriesCount > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-200">
-                              +{extraCategoriesCount}
+
+                          {mobileExtraCount > 0 && (
+                            <span className="sm:hidden inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                              +{mobileExtraCount}
                             </span>
                           )}
 
-                          {visibleLanguages.map((lang) => (
-                            <span
-                              key={`lang-${lang}`}
-                              className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md text-[10px] sm:text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30 max-w-full truncate"
-                            >
-                              <Globe className="w-2.5 h-2.5 shrink-0" />
-                              <span className="truncate">{lang}</span>
-                            </span>
-                          ))}
-                          {extraLanguagesCount > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-bold bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
-                              +{extraLanguagesCount}
-                            </span>
-                          )}
-
-                          {visibleGenres.map((genre) => (
-                            <span
-                              key={`genre-${genre}`}
-                              className="inline-flex items-center px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200/80 dark:bg-cyan-500/10 dark:text-cyan-300 dark:border-cyan-500/25 truncate max-w-[110px] sm:max-w-[130px]"
-                            >
-                              {genre}
-                            </span>
-                          ))}
-                          {extraGenresCount > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
-                              +{extraGenresCount}
+                          {desktopExtraCount > 0 && (
+                            <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                              +{desktopExtraCount}
                             </span>
                           )}
                         </div>
                       )}
 
-                      <p className="line-clamp-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                      <p className="text-xs sm:text-sm line-clamp-1 sm:line-clamp-2 text-slate-600 dark:text-slate-400 leading-relaxed">
                         {movie.description || 'Stream this movie directly in the PipraTube HD player.'}
                       </p>
                     </div>
 
-                    {/* Touch-Friendly Bottom Action Row */}
-                    <div className="mt-2.5 flex items-center gap-2">
+                    {/* Single-Line Mobile-Friendly Action Bar */}
+                    <div className="flex items-center gap-1.5 sm:gap-2 mt-1">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           openMovieModal(movie);
                         }}
-                        className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-600 hover:bg-cyan-700 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 inline-flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-98 shadow-xs whitespace-nowrap"
+                        className="flex-1 sm:flex-none h-9 sm:h-10 px-2.5 sm:px-4 text-xs sm:text-sm font-semibold rounded-xl whitespace-nowrap flex items-center justify-center gap-1.5 bg-cyan-600 hover:bg-cyan-700 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 transition-all cursor-pointer active:scale-98 shadow-xs"
                       >
-                        <span>▶ Watch Now</span>
+                        <Play className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current shrink-0" />
+                        <span className="min-[360px]:hidden">Watch</span>
+                        <span className="hidden min-[360px]:inline">Watch Now</span>
                       </button>
 
                       {hasDownload && (
@@ -1009,10 +1040,12 @@ function MoviePageContent(): React.JSX.Element {
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="flex-1 sm:flex-none min-h-[38px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center justify-center gap-1 transition-all active:scale-98 shadow-xs whitespace-nowrap"
+                          aria-label="Download movie"
                           title="Download movie"
+                          className="h-9 w-9 sm:h-10 sm:w-auto sm:px-3.5 shrink-0 rounded-xl flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-all active:scale-98 shadow-xs whitespace-nowrap"
                         >
-                          <span>⬇️ Download</span>
+                          <Download className="w-4 h-4 shrink-0" />
+                          <span className="hidden sm:inline">Download</span>
                         </a>
                       )}
 
@@ -1024,17 +1057,14 @@ function MoviePageContent(): React.JSX.Element {
                         }}
                         title={isCopied ? 'Copied!' : 'Share movie'}
                         aria-label={isCopied ? 'Copied!' : 'Share movie'}
-                        className={`shrink-0 min-h-[38px] min-w-[38px] px-2.5 py-1.5 rounded-xl border inline-flex items-center justify-center gap-1.5 text-xs font-semibold transition-all cursor-pointer active:scale-98 shadow-xs ${
+                        className={`h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-xl border flex items-center justify-center transition-all cursor-pointer active:scale-98 shadow-xs ${
                           isCopied
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/40'
                             : 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700/80'
                         }`}
                       >
                         {isCopied ? (
-                          <>
-                            <Check className="w-4 h-4 shrink-0" />
-                            <span className="hidden sm:inline">Copied!</span>
-                          </>
+                          <Check className="w-4 h-4 shrink-0" />
                         ) : (
                           <Share2 className="w-4 h-4 shrink-0" />
                         )}
@@ -1247,22 +1277,7 @@ function MoviePageFallback(): React.JSX.Element {
         <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900/80 p-3 sm:p-4 shadow-sm dark:shadow-none">
           <div className="h-11 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <div
-              key={idx}
-              className="flex flex-row rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden animate-pulse min-h-[154px]"
-            >
-              <div className="w-26 min-[400px]:w-28 sm:w-36 md:w-40 shrink-0 bg-slate-200 dark:bg-slate-800" />
-              <div className="flex-1 p-3 sm:p-4 space-y-2.5">
-                <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-3/4" />
-                <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/2" />
-                <div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-full" />
-                <div className="h-9 bg-slate-200 dark:bg-slate-800 rounded-xl w-32 mt-2" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <MovieCardSkeletonGrid />
       </main>
     </div>
   );

@@ -849,7 +849,7 @@ export default function YouTubeSeoPage(): React.JSX.Element {
                       >
                         {region === 'ALL' && (
                           <>
-                            <span className="sm:hidden">All (Global &amp; BD)</span>
+                            <span className="sm:hidden">All</span>
                             <span className="hidden sm:inline">All (Global &amp; BD)</span>
                           </>
                         )}

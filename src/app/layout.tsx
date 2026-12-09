@@ -17,11 +17,25 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: 'BBT SEO TOOL',
     type: 'website',
+    images: [
+      {
+        url: '/logo.svg?v=2',
+        width: 512,
+        height: 512,
+        alt: 'BBT SEO TOOL Logo',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary',
+    title: 'BBT SEO TOOL - Outlier & Viral Video Analytics Dashboard',
+    description: 'Viral & Outlier Video Intelligence Platform for Content Creators',
+    images: ['/logo.svg?v=2'],
   },
   icons: {
-    icon: [{ url: '/logo.svg', type: 'image/png' }],
-    shortcut: '/logo.svg',
-    apple: '/logo.svg',
+    icon: [{ url: '/logo.svg?v=2', type: 'image/svg+xml' }],
+    shortcut: '/logo.svg?v=2',
+    apple: '/logo.svg?v=2',
   },
 };
 

@@ -10,7 +10,6 @@ import {
   TrendingUp,
   Smartphone,
   Monitor,
-  Flame,
   ArrowRight,
 } from 'lucide-react';
 

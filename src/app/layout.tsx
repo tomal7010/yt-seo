@@ -2,10 +2,22 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { ReduxProvider } from '@/store/ReduxProvider';
 import { GoogleTranslateInit } from '@/components/layout/LanguageSwitcher';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'BBT SEO TOOL - Outlier & Viral Video Analytics Dashboard',
   description: 'Viral & Outlier Video Intelligence Platform for Content Creators',
+  alternates: {
+    canonical: './',
+  },
+  openGraph: {
+    title: 'BBT SEO TOOL - Outlier & Viral Video Analytics Dashboard',
+    description: 'Viral & Outlier Video Intelligence Platform for Content Creators',
+    url: SITE_URL,
+    siteName: 'BBT SEO TOOL',
+    type: 'website',
+  },
   icons: {
     icon: [{ url: '/logo.svg', type: 'image/png' }],
     shortcut: '/logo.svg',

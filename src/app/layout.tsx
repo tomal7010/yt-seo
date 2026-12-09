@@ -32,10 +32,13 @@ export const metadata: Metadata = {
     description: 'Viral & Outlier Video Intelligence Platform for Content Creators',
     images: ['/logo.svg?v=2'],
   },
-  icons: {
-    icon: [{ url: '/logo.svg?v=2', type: 'image/svg+xml' }],
-    shortcut: '/logo.svg?v=2',
-    apple: '/logo.svg?v=2',
+icons: {
+    icon: [
+      { url: '/favicon.ico?v=3', sizes: 'any' },
+      { url: '/logo.svg?v=3', type: 'image/svg+xml' },
+    ],
+    shortcut: '/favicon.ico?v=3',
+    apple: '/logo.svg?v=3',
   },
 };
 

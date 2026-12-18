@@ -4,7 +4,7 @@
  * sitemaps consistently reference the secure origin.
  */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://bbtseotool.xyz'
+  process.env.FRONTEND_SEO_ORIGIN || 'https://bbtseotool.xyz'
 )
   .replace(/^http:\/\//i, 'https://')
   .replace(/\/$/, '');

@@ -142,19 +142,11 @@ export function calculateVph(views: number, publishedAt: string): number {
 /**
  * Resolves active YouTube Data API Key from:
  * 1. Provided parameter
- * 2. Next.js environment variable `NEXT_PUBLIC_YOUTUBE_API_KEY`
- * 3. Server environment variable `YOUTUBE_API_KEY`
- * 4. Local storage fallback
+ * 2. Local storage fallback (user-supplied key)
  */
 export function getActiveApiKey(customKey?: string): string {
   if (customKey && customKey.trim()) {
     return customKey.trim();
-  }
-  const envKey =
-    process.env.NEXT_PUBLIC_YOUTUBE_API_KEY ||
-    (typeof process !== 'undefined' && process.env ? process.env.YOUTUBE_API_KEY : undefined);
-  if (typeof envKey === 'string' && envKey.trim()) {
-    return envKey.trim();
   }
   if (typeof window !== 'undefined') {
     try {

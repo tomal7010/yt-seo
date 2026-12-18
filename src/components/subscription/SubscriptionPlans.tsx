@@ -47,7 +47,7 @@ export const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
     if (isCompact) return 'grid-cols-1';
     if (count <= 1) return 'grid-cols-1 max-w-md mx-auto w-full';
     if (count === 2) return 'grid-cols-1 md:grid-cols-2';
-    return 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3';
+    return 'grid-cols-1 md:grid-cols-2 xl:grid-cols-2';
   };
 
   return (

@@ -1,23 +1,33 @@
-const DEFAULT_DEV_API_URL = 'http://localhost:5000';
-
 /**
- * Returns the configured external API base URL without trailing slashes.
- * Defaults to http://localhost:5000 during local development.
+ * Returns the configured external API base URL from NEXT_PUBLIC_API_URL without trailing slashes.
+ * Throws a clear error if NEXT_PUBLIC_API_URL is missing.
  */
 export function getApiBaseUrl(): string {
   const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
-  if (configured) {
-    return configured.replace(/\/+$/, '');
+  if (!configured) {
+    const message =
+      '[API Config] Missing required environment variable: NEXT_PUBLIC_API_URL. Please set NEXT_PUBLIC_API_URL to your backend API base URL.';
+    console.error(message);
+    throw new Error(message);
   }
 
-  return process.env.NODE_ENV === 'development' ? DEFAULT_DEV_API_URL : '';
+  return configured.replace(/\/+$/, '');
 }
 
 /**
- * Resolves a backend endpoint path against NEXT_PUBLIC_API_URL.
+ * Resolves a backend endpoint path against NEXT_PUBLIC_API_URL without double slashes.
  */
 export function apiUrl(path: string): string {
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const normalizedPath = `/${path.replace(/^\/+/, '')}`;
   const baseUrl = getApiBaseUrl();
-  return baseUrl ? `${baseUrl}${normalizedPath}` : normalizedPath;
+
+  if (
+    baseUrl.toLowerCase().endsWith('/api') &&
+    (normalizedPath === '/api' || normalizedPath.startsWith('/api/'))
+  ) {
+    const strippedBase = baseUrl.slice(0, -4).replace(/\/+$/, '');
+    return `${strippedBase}${normalizedPath}`;
+  }
+
+  return `${baseUrl}${normalizedPath}`;
 }

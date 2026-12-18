@@ -445,12 +445,6 @@ export const videoSlice = createSlice({
       } catch {
         // Ignore
       }
-      if (!key) {
-        const envKey = process.env.NEXT_PUBLIC_YOUTUBE_API_KEY;
-        if (typeof envKey === 'string' && envKey.trim()) {
-          key = envKey.trim();
-        }
-      }
       state.apiKey = key;
       state.isLiveMode = Boolean(key);
     },

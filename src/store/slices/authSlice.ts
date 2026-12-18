@@ -46,7 +46,7 @@ const initialState: AuthState = {
 };
 
 /**
- * Async Thunk: Verify token directly with Next.js /api/verify-token backend (MongoDB Atlas)
+ * Async Thunk: Verify token with external Express /api/verify-token backend
  */
 export const verifyTokenThunk = createAsyncThunk<
   AuthSessionUser,

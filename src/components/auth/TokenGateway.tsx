@@ -126,7 +126,8 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
           setError(payload?.message || 'Token verification failed.');
         }
       }
-    } catch {
+    } catch (err: unknown) {
+      console.error('[TokenGateway] Unexpected error during token verification:', err);
       setError('An unexpected error occurred during verification. Please try again.');
     } finally {
       setIsLoading(false);
@@ -304,6 +305,9 @@ export const TokenGateway: React.FC<TokenGatewayProps> = ({
                         setTokenInput(e.target.value);
                         if (error) setError(null);
                         if (isExpiredError) setIsExpiredError(false);
+                        if (reduxAuthError || reduxExpiredNotice) {
+                          dispatch(clearExpiredNotice());
+                        }
                       }}
                       placeholder="e.g., CREATOR-PRO-2026"
                       autoFocus

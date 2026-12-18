@@ -114,9 +114,85 @@ export function isValidSessionProof(session: AuthSessionUser | null): boolean {
   return false;
 }
 
+interface VerifyTokenApiResponse {
+  valid?: boolean;
+  active?: boolean;
+  expired?: boolean;
+  message?: string;
+  error?: string;
+  userName?: string;
+  user?: string;
+  plan?: SubscriptionPlan;
+  expiresAt?: string;
+  daysRemaining?: number;
+  token?: string;
+  sessionSignature?: string;
+  sessionProof?: string;
+  hasYoutubeAccess?: boolean;
+  hasGeminiAccess?: boolean;
+  assignedApis?: AssignedApiSummary[];
+  allowedApis?: string[];
+  assignedServices?: AssignedServiceInfo[];
+  sessionUser?: Partial<AuthSessionUser>;
+}
+
+async function parseVerifyTokenResponse(
+  res: Response,
+  endpoint: string,
+  caller: string
+): Promise<{ data: VerifyTokenApiResponse; rawText: string }> {
+  const rawText = await res.text().catch(() => '');
+  if (!rawText) {
+    return { data: {}, rawText: '' };
+  }
+
+  try {
+    const parsed = JSON.parse(rawText) as VerifyTokenApiResponse;
+    return {
+      data: parsed && typeof parsed === 'object' ? parsed : {},
+      rawText,
+    };
+  } catch {
+    console.error(`[${caller}] Non-JSON response from verify-token endpoint:`, {
+      url: endpoint,
+      status: res.status,
+      statusText: res.statusText,
+      body: rawText.slice(0, 500),
+    });
+    return { data: {}, rawText };
+  }
+}
+
+function buildVerifyErrorMessage(
+  res: Response,
+  data: VerifyTokenApiResponse,
+  rawText: string,
+  fallback: string
+): string {
+  if (res.status >= 500) {
+    if (data.message && data.error && data.error !== data.message) {
+      return `${data.message} (${data.error})`;
+    }
+    return (
+      data.error ||
+      data.message ||
+      `Server error (HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ''})`
+    );
+  }
+
+  if (!res.ok && !data.message && !data.error) {
+    const statusLabel = `HTTP ${res.status}${res.statusText ? ` ${res.statusText}` : ''}`;
+    return rawText
+      ? `Verification request failed (${statusLabel})`
+      : `Verification request failed (${statusLabel})`;
+  }
+
+  return data.message || data.error || fallback;
+}
+
 /**
- * Strict MongoDB Token Verification:
- * Queries /api/verify-token directly against MongoDB Atlas.
+ * Strict Backend Token Verification:
+ * Queries POST /api/verify-token on the configured external API server.
  * Zero static mocks or client-side bypasses allowed.
  */
 export async function verifyToken(rawInput: string): Promise<AuthValidationResult> {
@@ -125,11 +201,15 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
     return {
       valid: false,
       error: 'Access token is required.',
+      message: 'Access token is required.',
     };
   }
 
+  let endpoint = '/api/verify-token';
+
   try {
-    const res = await fetch(apiUrl('/api/verify-token'), {
+    endpoint = apiUrl('/api/verify-token');
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -137,47 +217,66 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
       body: JSON.stringify({ token: sanitized }),
     });
 
-    const data = (await res.json().catch(() => ({}))) as {
-      valid?: boolean;
-      expired?: boolean;
-      message?: string;
-      error?: string;
-      userName?: string;
-      user?: string;
-      plan?: SubscriptionPlan;
-      expiresAt?: string;
-      daysRemaining?: number;
-      token?: string;
-      sessionSignature?: string;
-      sessionProof?: string;
-      hasYoutubeAccess?: boolean;
-      hasGeminiAccess?: boolean;
-      assignedApis?: AssignedApiSummary[];
-      allowedApis?: string[];
-      assignedServices?: AssignedServiceInfo[];
-      sessionUser?: Partial<AuthSessionUser>;
-    };
+    const { data, rawText } = await parseVerifyTokenResponse(res, endpoint, 'verifyToken');
+    const isExplicitlyInactive =
+      data.active === false || data.sessionUser?.active === false;
 
-    if (res.ok && data.valid) {
+    if (res.ok && data.valid === true && !isExplicitlyInactive) {
       const planName = data.plan || data.sessionUser?.plan || 'Monthly Pro';
-      const expiresAtStr = data.expiresAt || data.sessionUser?.expiresAt || new Date().toISOString();
-      const daysRemaining = typeof data.daysRemaining === 'number'
-        ? data.daysRemaining
-        : calculateDaysRemaining(expiresAtStr);
+      const expiresAtStr =
+        data.expiresAt || data.sessionUser?.expiresAt || '';
+      const expiresAtMs = expiresAtStr ? new Date(expiresAtStr).getTime() : NaN;
 
-      const userName = data.userName || (typeof data.user === 'string' ? data.user : (data.sessionUser?.user || 'Subscriber'));
-      const signature = data.sessionSignature || data.sessionProof || '';
-      const actualToken = data.token || sanitized;
+      if (!expiresAtStr || Number.isNaN(expiresAtMs) || Date.now() >= expiresAtMs) {
+        console.error('[verifyToken] Server returned missing or expired expiresAt:', {
+          url: endpoint,
+          status: res.status,
+          expiresAt: expiresAtStr || null,
+          response: data,
+        });
+        const expiredMsg = data.message || 'Token is invalid or has expired!';
+        return {
+          valid: false,
+          expired: true,
+          message: expiredMsg,
+          error: expiredMsg,
+        };
+      }
 
-      const hasYoutubeAccess = Boolean(data.hasYoutubeAccess ?? data.sessionUser?.hasYoutubeAccess);
-      const hasGeminiAccess = Boolean(data.hasGeminiAccess ?? data.sessionUser?.hasGeminiAccess);
+      const daysRemaining =
+        typeof data.daysRemaining === 'number'
+          ? data.daysRemaining
+          : calculateDaysRemaining(expiresAtStr);
+
+      const userName =
+        data.userName ||
+        (typeof data.user === 'string'
+          ? data.user
+          : data.sessionUser?.user || 'Subscriber');
+      const signature =
+        data.sessionSignature ||
+        data.sessionProof ||
+        data.sessionUser?.sessionSignature ||
+        data.sessionUser?.sessionProof ||
+        '';
+      const actualToken = data.token || data.sessionUser?.token || sanitized;
+      const uid =
+        data.sessionUser?.uid || (await sha256(actualToken.toUpperCase()));
+
+      const hasYoutubeAccess = Boolean(
+        data.hasYoutubeAccess ?? data.sessionUser?.hasYoutubeAccess
+      );
+      const hasGeminiAccess = Boolean(
+        data.hasGeminiAccess ?? data.sessionUser?.hasGeminiAccess
+      );
       const assignedApis = Array.isArray(data.assignedApis)
         ? data.assignedApis
         : data.sessionUser?.assignedApis || [];
 
       const allowedApis = Array.isArray(data.allowedApis)
         ? data.allowedApis
-        : data.sessionUser?.allowedApis || (hasYoutubeAccess ? ['YOUTUBE_DATA_V3'] : []);
+        : data.sessionUser?.allowedApis ||
+          (hasYoutubeAccess ? ['YOUTUBE_DATA_V3'] : []);
 
       const assignedServices = Array.isArray(data.assignedServices)
         ? data.assignedServices
@@ -190,9 +289,9 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
         daysRemaining,
         token: actualToken,
         maskedToken: maskToken(actualToken),
-        active: true,
-        loginAt: new Date().toISOString(),
-        uid: await sha256(actualToken.toUpperCase()),
+        active: data.active ?? data.sessionUser?.active ?? true,
+        loginAt: data.sessionUser?.loginAt || new Date().toISOString(),
+        uid,
         sessionProof: signature,
         sessionSignature: signature,
         role: data.sessionUser?.role || 'subscriber',
@@ -202,6 +301,21 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
         allowedApis,
         assignedServices,
       };
+
+      if (!isValidSessionProof(sessionUser)) {
+        console.error('[verifyToken] Server returned incomplete or invalid session proof:', {
+          url: endpoint,
+          status: res.status,
+          response: data,
+        });
+        const proofMsg = 'Server returned an invalid session proof.';
+        return {
+          valid: false,
+          expired: false,
+          message: proofMsg,
+          error: proofMsg,
+        };
+      }
 
       seedUserPermissionsCache(sessionUser);
 
@@ -221,27 +335,60 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
       };
     }
 
-    // Handle 401, 403, 400 responses from MongoDB verification
+    console.error('[verifyToken] Token verification failed:', {
+      url: endpoint,
+      status: res.status,
+      statusText: res.statusText,
+      response: Object.keys(data).length > 0 ? data : rawText.slice(0, 500) || null,
+    });
+
+    if (isExplicitlyInactive) {
+      const inactiveMsg =
+        data.message || data.error || 'This token is currently inactive or revoked.';
+      return {
+        valid: false,
+        expired: false,
+        message: inactiveMsg,
+        error: inactiveMsg,
+      };
+    }
+
+    // Handle 401, 403, 400, 500 responses from backend verification
     if (data.expired) {
+      const expiredMsg = data.message || data.error || 'Token is invalid or has expired!';
       return {
         valid: false,
         expired: true,
-        message: data.message || 'Token is invalid or has expired!',
-        error: data.message || 'Token is invalid or has expired!',
+        message: expiredMsg,
+        error: expiredMsg,
       };
     }
+
+    const detailedError = buildVerifyErrorMessage(
+      res,
+      data,
+      rawText,
+      'Invalid access token!'
+    );
 
     return {
       valid: false,
       expired: false,
-      error: data.message || data.error || 'Invalid access token!',
+      message: detailedError,
+      error: detailedError,
     };
   } catch (err: unknown) {
+    console.error('[verifyToken] Network or unexpected error verifying token:', {
+      url: endpoint,
+      error: err,
+    });
     const msg = err instanceof Error ? err.message : 'Unable to connect to the server.';
+    const fullError = `Unable to connect to server to verify token: ${msg}`;
     return {
       valid: false,
       expired: false,
-      error: `Unable to connect to server to verify token: ${msg}`,
+      message: fullError,
+      error: fullError,
     };
   }
 }
@@ -254,8 +401,8 @@ export interface SessionVerificationResult {
 }
 
 /**
- * Verifies active session strictly against MongoDB Atlas serverless endpoint.
- * Detects token expiration, deactivation, or removal instantly.
+ * Verifies active session strictly against backend /api/verify-token endpoint.
+ * Used on page reload hydration and background heartbeat checks.
  */
 export async function verifySessionWithServer(
   session: AuthSessionUser
@@ -280,8 +427,11 @@ export async function verifySessionWithServer(
     };
   }
 
+  let endpoint = '/api/verify-token';
+
   try {
-    const res = await fetch(apiUrl('/api/verify-token'), {
+    endpoint = apiUrl('/api/verify-token');
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -293,36 +443,63 @@ export async function verifySessionWithServer(
       }),
     });
 
-    const data = (await res.json().catch(() => ({}))) as {
-      valid?: boolean;
-      expired?: boolean;
-      message?: string;
-      error?: string;
-      user?: string;
-      userName?: string;
-      plan?: SubscriptionPlan;
-      expiresAt?: string;
-      daysRemaining?: number;
-      hasYoutubeAccess?: boolean;
-      hasGeminiAccess?: boolean;
-      assignedApis?: AssignedApiSummary[];
-      allowedApis?: string[];
-      assignedServices?: AssignedServiceInfo[];
-    };
+    const { data, rawText } = await parseVerifyTokenResponse(
+      res,
+      endpoint,
+      'verifySessionWithServer'
+    );
+    const isExplicitlyInactive =
+      data.active === false || data.sessionUser?.active === false;
 
-    if (res.ok && data.valid) {
+    if (res.ok && data.valid === true && !isExplicitlyInactive) {
+      const nextExpiresAt =
+        data.expiresAt || data.sessionUser?.expiresAt || session.expiresAt;
+      const nextSignature =
+        data.sessionSignature ||
+        data.sessionProof ||
+        data.sessionUser?.sessionSignature ||
+        data.sessionUser?.sessionProof ||
+        session.sessionProof;
+
       const updatedUser: AuthSessionUser = {
         ...session,
-        plan: data.plan || session.plan,
-        expiresAt: data.expiresAt || session.expiresAt,
-        daysRemaining: typeof data.daysRemaining === 'number'
-          ? data.daysRemaining
-          : calculateDaysRemaining(data.expiresAt || session.expiresAt),
-        hasYoutubeAccess: data.hasYoutubeAccess ?? session.hasYoutubeAccess,
-        hasGeminiAccess: data.hasGeminiAccess ?? session.hasGeminiAccess,
-        assignedApis: data.assignedApis || session.assignedApis || [],
-        allowedApis: data.allowedApis || session.allowedApis,
-        assignedServices: data.assignedServices || session.assignedServices,
+        user:
+          data.userName ||
+          (typeof data.user === 'string'
+            ? data.user
+            : data.sessionUser?.user) ||
+          session.user,
+        plan: data.plan || data.sessionUser?.plan || session.plan,
+        expiresAt: nextExpiresAt,
+        daysRemaining:
+          typeof data.daysRemaining === 'number'
+            ? data.daysRemaining
+            : calculateDaysRemaining(nextExpiresAt),
+        active: data.active ?? data.sessionUser?.active ?? true,
+        token: data.token || data.sessionUser?.token || session.token,
+        sessionProof: nextSignature,
+        sessionSignature: nextSignature,
+        hasYoutubeAccess:
+          data.hasYoutubeAccess ??
+          data.sessionUser?.hasYoutubeAccess ??
+          session.hasYoutubeAccess,
+        hasGeminiAccess:
+          data.hasGeminiAccess ??
+          data.sessionUser?.hasGeminiAccess ??
+          session.hasGeminiAccess,
+        assignedApis:
+          data.assignedApis ||
+          data.sessionUser?.assignedApis ||
+          session.assignedApis ||
+          [],
+        allowedApis:
+          data.allowedApis ||
+          data.sessionUser?.allowedApis ||
+          session.allowedApis,
+        assignedServices:
+          data.assignedServices ||
+          data.sessionUser?.assignedServices ||
+          session.assignedServices,
       };
       seedUserPermissionsCache(updatedUser);
       return {
@@ -331,26 +508,59 @@ export async function verifySessionWithServer(
       };
     }
 
+    console.error('[verifySessionWithServer] Session verification failed:', {
+      url: endpoint,
+      status: res.status,
+      statusText: res.statusText,
+      response: Object.keys(data).length > 0 ? data : rawText.slice(0, 500) || null,
+    });
+
+    if (isExplicitlyInactive) {
+      return {
+        valid: false,
+        expired: false,
+        message: data.message || data.error || 'Token is inactive or revoked!',
+      };
+    }
+
     if (data.expired || res.status === 403 || res.status === 401) {
       return {
         valid: false,
         expired: Boolean(data.expired),
-        message: data.message || (data.expired ? 'Token is invalid or has expired!' : 'Token deactivated or revoked!'),
+        message:
+          data.message ||
+          data.error ||
+          (data.expired
+            ? 'Token is invalid or has expired!'
+            : 'Token deactivated or revoked!'),
       };
     }
 
     return {
       valid: false,
       expired: false,
-      message: data.message || data.error || 'Token validation failed',
+      message: buildVerifyErrorMessage(
+        res,
+        data,
+        rawText,
+        'Token validation failed'
+      ),
     };
-  } catch {
-    // If MongoDB server verification cannot be reached, do not grant bypass if expired
-    const isLocalExpired = session?.expiresAt ? Date.now() >= new Date(session.expiresAt).getTime() : false;
+  } catch (err: unknown) {
+    console.error('[verifySessionWithServer] Network or unexpected error verifying session:', {
+      url: endpoint,
+      error: err,
+    });
+    // If backend verification cannot be reached, do not grant bypass if locally expired
+    const isLocalExpired = session?.expiresAt
+      ? Date.now() >= new Date(session.expiresAt).getTime()
+      : false;
     return {
       valid: !isLocalExpired,
       expired: isLocalExpired,
-      message: isLocalExpired ? 'Token is invalid or has expired!' : 'Database connection error during verification',
+      message: isLocalExpired
+        ? 'Token is invalid or has expired!'
+        : 'Database connection error during verification',
     };
   }
 }
@@ -459,8 +669,10 @@ export async function fetchUserPermissions(
 
   _inFlightPermissionsUid = session.uid;
   _inFlightPermissionsPromise = (async () => {
+    let endpoint = '/api/user/permissions';
     try {
-      const res = await fetch(apiUrl('/api/user/permissions'), {
+      endpoint = apiUrl('/api/user/permissions');
+      const res = await fetch(endpoint, {
         headers: {
           Authorization: `Bearer ${session.sessionProof || session.token}`,
           'x-session-proof': session.sessionProof || '',
@@ -468,26 +680,57 @@ export async function fetchUserPermissions(
         },
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success) {
-          const apis = Array.isArray(data.assignedApis) ? data.assignedApis : [];
-          const snapshot: UserPermissionsSnapshot = {
-            hasYoutubeAccess: Boolean(data.hasYoutubeAccess),
-            hasGeminiAccess: Boolean(data.hasGeminiAccess),
-            activeCount: typeof data.activeCount === 'number' ? data.activeCount : apis.length,
-            assignedApis: apis,
-            allowedApis: Array.isArray(data.allowedApis) ? data.allowedApis : [],
-            assignedServices: Array.isArray(data.assignedServices) ? data.assignedServices : [],
-          };
-          _cachedPermissionsUid = session.uid;
-          _cachedPermissionsAt = Date.now();
-          _cachedPermissionsData = snapshot;
-          return snapshot;
+      const rawText = await res.text().catch(() => '');
+      let data: {
+        success?: boolean;
+        hasYoutubeAccess?: boolean;
+        hasGeminiAccess?: boolean;
+        activeCount?: number;
+        assignedApis?: AssignedApiSummary[];
+        allowedApis?: string[];
+        assignedServices?: AssignedServiceInfo[];
+        error?: string;
+      } = {};
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          console.error('[fetchUserPermissions] Non-JSON response:', {
+            url: endpoint,
+            status: res.status,
+            statusText: res.statusText,
+            body: rawText.slice(0, 500),
+          });
         }
       }
-    } catch {
-      // Silently fall back to cached session permissions on network hiccup
+
+      if (res.ok && data.success) {
+        const apis = Array.isArray(data.assignedApis) ? data.assignedApis : [];
+        const snapshot: UserPermissionsSnapshot = {
+          hasYoutubeAccess: Boolean(data.hasYoutubeAccess),
+          hasGeminiAccess: Boolean(data.hasGeminiAccess),
+          activeCount: typeof data.activeCount === 'number' ? data.activeCount : apis.length,
+          assignedApis: apis,
+          allowedApis: Array.isArray(data.allowedApis) ? data.allowedApis : [],
+          assignedServices: Array.isArray(data.assignedServices) ? data.assignedServices : [],
+        };
+        _cachedPermissionsUid = session.uid;
+        _cachedPermissionsAt = Date.now();
+        _cachedPermissionsData = snapshot;
+        return snapshot;
+      }
+
+      console.error('[fetchUserPermissions] Failed to fetch user permissions:', {
+        url: endpoint,
+        status: res.status,
+        statusText: res.statusText,
+        response: Object.keys(data).length > 0 ? data : rawText.slice(0, 500) || null,
+      });
+    } catch (err: unknown) {
+      console.error('[fetchUserPermissions] Network or unexpected error:', {
+        url: endpoint,
+        error: err,
+      });
     } finally {
       if (_inFlightPermissionsUid === session.uid) {
         _inFlightPermissionsUid = null;

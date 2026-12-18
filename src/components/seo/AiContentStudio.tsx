@@ -21,6 +21,7 @@ import {
   Send,
 } from 'lucide-react';
 import { useAppSelector } from '@/store/hooks';
+import { apiUrl } from '@/lib/api';
 import { LanguageSelector } from './LanguageSelector';
 import { ToneSelector } from './ToneSelector';
 import { getLanguageDisplayName } from '@/constants/languages';
@@ -179,7 +180,7 @@ ${generatedContent.tags}
     }, 6000);
 
     try {
-      const response = await fetch('/api/ai-content', {
+      const response = await fetch(apiUrl('/api/ai-content'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

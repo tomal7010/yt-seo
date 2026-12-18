@@ -1,3 +1,4 @@
+import { apiUrl } from '@/lib/api';
 import type {
   AuthSessionUser,
   AuthValidationResult,
@@ -128,7 +129,7 @@ export async function verifyToken(rawInput: string): Promise<AuthValidationResul
   }
 
   try {
-    const res = await fetch('/api/verify-token', {
+    const res = await fetch(apiUrl('/api/verify-token'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -280,7 +281,7 @@ export async function verifySessionWithServer(
   }
 
   try {
-    const res = await fetch('/api/verify-token', {
+    const res = await fetch(apiUrl('/api/verify-token'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -459,7 +460,7 @@ export async function fetchUserPermissions(
   _inFlightPermissionsUid = session.uid;
   _inFlightPermissionsPromise = (async () => {
     try {
-      const res = await fetch('/api/user/permissions', {
+      const res = await fetch(apiUrl('/api/user/permissions'), {
         headers: {
           Authorization: `Bearer ${session.sessionProof || session.token}`,
           'x-session-proof': session.sessionProof || '',

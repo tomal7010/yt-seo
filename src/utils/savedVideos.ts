@@ -1,3 +1,4 @@
+import { apiUrl } from '@/lib/api';
 import type { VideoItem } from '@/types';
 import { getStoredSession } from '@/services/tokenAuth';
 
@@ -136,7 +137,7 @@ export async function fetchSavedVideos(
   _activeFetchPromise = (async () => {
     try {
       const headers = getAuthHeaders(userUid);
-      const res = await fetch('/api/saved-videos', {
+      const res = await fetch(apiUrl('/api/saved-videos'), {
         method: 'GET',
         headers,
       });
@@ -216,7 +217,7 @@ export async function saveVideo(
   broadcastSavedVideosUpdated();
 
   try {
-    const res = await fetch('/api/saved-videos', {
+    const res = await fetch(apiUrl('/api/saved-videos'), {
       method: 'POST',
       headers: getAuthHeaders(userUid),
       body: JSON.stringify(normalized),
@@ -259,10 +260,13 @@ export async function removeVideo(
   broadcastSavedVideosUpdated();
 
   try {
-    const res = await fetch(`/api/saved-videos?videoId=${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-      headers: getAuthHeaders(userUid),
-    });
+    const res = await fetch(
+      apiUrl(`/api/saved-videos?videoId=${encodeURIComponent(id)}`),
+      {
+        method: 'DELETE',
+        headers: getAuthHeaders(userUid),
+      }
+    );
 
     if (!res.ok) {
       console.error('[removeVideo] API returned error status:', res.status);
@@ -288,7 +292,7 @@ export async function clearAllSavedVideos(userUid?: string): Promise<void> {
   broadcastSavedVideosUpdated();
 
   try {
-    const res = await fetch('/api/saved-videos?action=clear_all', {
+    const res = await fetch(apiUrl('/api/saved-videos?action=clear_all'), {
       method: 'DELETE',
       headers: getAuthHeaders(userUid),
     });

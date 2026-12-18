@@ -1,3 +1,5 @@
+import { apiUrl } from '@/lib/api';
+
 export interface AppSettingsData {
   whatsappUrl: string;
   telegramUrl: string;
@@ -23,7 +25,7 @@ export async function fetchAppSettings(forceRefresh = false): Promise<AppSetting
 
   _inFlightSettingsPromise = (async () => {
     try {
-      const res = await fetch('/api/settings');
+      const res = await fetch(apiUrl('/api/settings'));
       if (res.ok) {
         const data = await res.json();
         _cachedSettings = {

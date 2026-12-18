@@ -1,3 +1,4 @@
+import { apiUrl } from '@/lib/api';
 import type { AdItem, AdsApiResponse } from '@/types';
 
 /**
@@ -6,7 +7,7 @@ import type { AdItem, AdsApiResponse } from '@/types';
  */
 export async function fetchActiveAds(signal?: AbortSignal): Promise<AdItem[]> {
   try {
-    const response = await fetch('/api/ads', {
+    const response = await fetch(apiUrl('/api/ads'), {
       method: 'GET',
       cache: 'no-store',
       signal,

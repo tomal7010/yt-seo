@@ -17,6 +17,7 @@ import type {
   KeywordSeoMetrics,
   AuthSessionUser,
 } from '@/types';
+import { apiUrl } from '@/lib/api';
 import { fetchSavedVideos, getSavedVideoIds } from '@/utils/savedVideos';
 
 export const PAGE_SIZE = 24;
@@ -158,7 +159,9 @@ export const fetchVideosThunk = createAsyncThunk<
       headers['x-youtube-api-key'] = video.apiKey;
     }
 
-    const res = await fetch(`/api/videos?${searchParams.toString()}`, { headers });
+    const res = await fetch(apiUrl(`/api/videos?${searchParams.toString()}`), {
+      headers,
+    });
     const data = await res.json();
 
     if (!res.ok || !data.success) {
@@ -205,7 +208,10 @@ export const fetchSingleVideoThunk = createAsyncThunk<
       headers['x-youtube-api-key'] = video.apiKey;
     }
 
-    const res = await fetch(`/api/videos?id=${encodeURIComponent(videoId)}`, { headers });
+    const res = await fetch(
+      apiUrl(`/api/videos?id=${encodeURIComponent(videoId)}`),
+      { headers }
+    );
     const data = await res.json();
 
     if (!res.ok || !data.success || !data.video) {
@@ -259,9 +265,12 @@ export const fetchTrendingKeywordsThunk = createAsyncThunk<
       headers['x-youtube-api-key'] = video.apiKey;
     }
 
-    const response = await fetch(`/api/trending-keywords?${searchParams.toString()}`, {
-      headers,
-    });
+    const response = await fetch(
+      apiUrl(`/api/trending-keywords?${searchParams.toString()}`),
+      {
+        headers,
+      }
+    );
 
     const data = await response.json();
 

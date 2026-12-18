@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from '@reduxjs/toolkit';
+import { apiUrl } from '@/lib/api';
 import type { PlanDetails, SubscriptionCtaConfig } from '@/types';
 
 export const DEFAULT_CTA_CONFIG: SubscriptionCtaConfig = {
@@ -49,7 +50,7 @@ export const fetchSubscriptionPlans = createAsyncThunk<
   'plan/fetchSubscriptionPlans',
   async (_, { rejectWithValue }) => {
     try {
-      const response = await fetch('/api/plans', {
+      const response = await fetch(apiUrl('/api/plans'), {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',

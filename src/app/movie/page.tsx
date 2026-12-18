@@ -24,6 +24,7 @@ import { hydrateAuthThunk } from '@/store/slices/authSlice';
 import { Navbar } from '@/components/layout/Navbar';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { fetchActiveAds } from '@/services/adsApi';
+import { apiUrl } from '@/lib/api';
 import type { AdItem, MovieItem, MoviesApiResponse } from '@/types';
 import Link from 'next/link';
 
@@ -229,9 +230,9 @@ function MoviePageContent(): React.JSX.Element {
         setError(null);
 
         const trimmed = query.trim();
-        const endpoint = trimmed
-          ? `/api/movies?q=${encodeURIComponent(trimmed)}`
-          : '/api/movies';
+        const endpoint = apiUrl(
+          trimmed ? `/api/movies?q=${encodeURIComponent(trimmed)}` : '/api/movies'
+        );
 
         const response = await fetch(endpoint, {
           method: 'GET',

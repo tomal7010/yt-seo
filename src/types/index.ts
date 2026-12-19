@@ -254,11 +254,6 @@ export interface KeywordResearchApiResponse {
 export * from './aiContent';
 
 // ==========================================
-// Movie Hub Types
-// ==========================================
-export * from './movie';
-
-// ==========================================
 // Ads Management Types
 // ==========================================
 export * from './ad';

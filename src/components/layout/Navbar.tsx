@@ -28,6 +28,7 @@ import { SUBSCRIPTION_PLANS } from '../subscription/SubscriptionPlans';
 import { SavedModal } from '../modals/SavedModal';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { getSavedVideos, fetchSavedVideos, SAVED_VIDEOS_EVENT } from '@/utils/savedVideos';
+import { getMovieHubUrl } from '@/lib/movieHub';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 
@@ -81,7 +82,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   useEffect(() => {
     router.prefetch('/');
     router.prefetch('/youtube-seo');
-    router.prefetch('/movie');
     router.prefetch('/login');
   }, [router]);
 
@@ -237,6 +237,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const maskedTokenDisplay = user?.maskedToken || (user?.token ? maskToken(user.token) : 'bbt_****sbs');
   const displaySavedCount = isMounted ? liveSavedCount : savedCount;
+  const movieHubUrl = getMovieHubUrl();
 
   return (
     <>
@@ -523,7 +524,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           Boolean(pathname?.startsWith('/youtube-seo/')),
                       },
                       {
-                        href: '/movie',
+                        href: movieHubUrl,
                         label: 'Movie Hub',
                         badge: 'HD',
                         badgeClass:
@@ -531,27 +532,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                         subtitle: 'Stream & download curated movies',
                         titleAttr: 'Open Movie & Video Library',
                         Icon: Film,
-                        isActive:
-                          pathname === '/movie' ||
-                          Boolean(pathname?.startsWith('/movie/')),
+                        isActive: false,
+                        external: true,
                       },
                     ].map((item) => {
                       const ItemIcon = item.Icon;
-                      return (
-                        <button
-                          key={item.href}
-                          type="button"
-                          onClick={() => {
-                            setIsDropdownOpen(false);
-                            router.push(item.href);
-                          }}
-                          title={item.titleAttr}
-                          className={`w-full flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all cursor-pointer ${
-                            item.isActive
-                              ? 'bg-cyan-500/15 text-cyan-700 border-cyan-500/30 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-400/30 font-semibold'
-                              : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-900/60 dark:hover:bg-slate-800/70 dark:text-slate-200 dark:border-slate-800 font-medium'
-                          }`}
-                        >
+                      const itemClassName = `w-full flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all cursor-pointer ${
+                        item.isActive
+                          ? 'bg-cyan-500/15 text-cyan-700 border-cyan-500/30 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-400/30 font-semibold'
+                          : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-900/60 dark:hover:bg-slate-800/70 dark:text-slate-200 dark:border-slate-800 font-medium'
+                      }`;
+                      const itemContent = (
+                        <>
                           <div className="flex items-center gap-2.5 min-w-0">
                             <div
                               className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${
@@ -608,6 +600,42 @@ export const Navbar: React.FC<NavbarProps> = ({
                               →
                             </span>
                           </div>
+                        </>
+                      );
+
+                      if ('external' in item && item.external) {
+                        return (
+                          <a
+                            key={item.label}
+                            href={item.href || '#'}
+                            onClick={(e) => {
+                              if (!item.href) {
+                                e.preventDefault();
+                                return;
+                              }
+                              setIsDropdownOpen(false);
+                            }}
+                            aria-disabled={!item.href}
+                            title={item.titleAttr}
+                            className={itemClassName}
+                          >
+                            {itemContent}
+                          </a>
+                        );
+                      }
+
+                      return (
+                        <button
+                          key={item.href}
+                          type="button"
+                          onClick={() => {
+                            setIsDropdownOpen(false);
+                            router.push(item.href);
+                          }}
+                          title={item.titleAttr}
+                          className={itemClassName}
+                        >
+                          {itemContent}
                         </button>
                       );
                     })}

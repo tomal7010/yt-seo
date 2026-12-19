@@ -18,6 +18,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { SavedModal } from '@/components/modals/SavedModal';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { fetchActiveAds } from '@/services/adsApi';
+import { getMovieHubUrl } from '@/lib/movieHub';
 import type { AdItem } from '@/types';
 
 export default function HomeDashboardPage(): React.JSX.Element {
@@ -38,12 +39,12 @@ export default function HomeDashboardPage(): React.JSX.Element {
   const isAuthorizedSession = Boolean(
     isAuthReady && isAuthenticated && isValidSessionProof(user)
   );
+  const movieHubUrl = getMovieHubUrl();
 
   // 1. Client hydration & sibling route prefetch
   useEffect(() => {
     setIsMounted(true);
     router.prefetch('/youtube-seo');
-    router.prefetch('/movie');
     router.prefetch('/login');
     void dispatch(hydrateAuthThunk());
   }, [dispatch, router]);
@@ -153,9 +154,14 @@ export default function HomeDashboardPage(): React.JSX.Element {
             </button>
 
             {/* 2. Movie Hub */}
-            <button
-              type="button"
-              onClick={() => router.push('/movie')}
+            <a
+              href={movieHubUrl || '#'}
+              onClick={(e) => {
+                if (!movieHubUrl) {
+                  e.preventDefault();
+                }
+              }}
+              aria-disabled={!movieHubUrl}
               title="Open Movie & Video Library"
               className="group flex flex-col items-center justify-center text-center p-4 sm:p-6 rounded-2xl border bg-white dark:bg-[#0F172A] border-slate-200 dark:border-slate-800 hover:border-cyan-500/60 dark:hover:border-cyan-500/60 hover:-translate-y-0.5 transition-all cursor-pointer relative shadow-xs hover:shadow-md dark:shadow-none active:scale-[0.99]"
             >
@@ -171,7 +177,7 @@ export default function HomeDashboardPage(): React.JSX.Element {
               <span className="mt-1 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 line-clamp-1">
                 Stream &amp; download curated movies
               </span>
-            </button>
+            </a>
 
             {/* 3. Saved Videos */}
             <button
